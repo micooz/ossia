@@ -19,6 +19,7 @@ jobs:
       actions: write
     outputs:
       current: ${{ steps.current.outputs.current }}
+      object: ${{ steps.release.outputs.object }}
       tag: ${{ steps.release.outputs.tag }}
       version: ${{ steps.release.outputs.version }}
       prerelease: ${{ steps.release.outputs.prerelease }}
@@ -52,6 +53,8 @@ jobs:
           echo "prerelease=$(node scripts/release/version.mjs prerelease "$TAG")" >> "$GITHUB_OUTPUT"
 
           test "$(git cat-file -t "refs/tags/$TAG")" = tag
+          test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$GITHUB_SHA"
+          echo "object=$(git rev-parse "refs/tags/$TAG")" >> "$GITHUB_OUTPUT"
           git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
           git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main
 
@@ -103,50 +106,100 @@ jobs:
     if: needs.metadata.outputs.current == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      hash: ${{ steps.docs.outputs.hash }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: pnpm/setup@v3.1.2
         with:
           version: 12.4.1
-          runtime: node@24
+          runtime: node@24.22.2
           cache: true
           install: false
       - run: pnpm install --frozen-lockfile
-      - run: pnpm generate:docs
+      - id: docs
+        run: |
+          pnpm generate:docs
+          echo "hash=$(jq -r .contentHash vendor/docs/lilypond/*/manifest.json)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: offline-documentation
           if-no-files-found: error
           path: vendor/docs/lilypond
 
-  build:
-    needs: [metadata, documentation]
-    if: needs.metadata.outputs.current == 'true'
+  mini:
+    needs: [metadata, documentation, verify]
+    if: >-
+      github.repository == 'micooz/ossia' && needs.metadata.outputs.current == 'true' &&
+      vars.OSSIA_MINI_RELEASE_MODE == 'prefer'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    timeout-minutes: 53
+    continue-on-error: true
+    outputs:
+      arm64: ${{ steps.arm64.outcome }}
+      intel: ${{ steps.intel.outcome }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - id: dispatch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_OBJECT: ${{ needs.metadata.outputs.object }}
+          DOCS_HASH: ${{ needs.documentation.outputs.hash }}
+        run: node scripts/ci/dispatch-release.mjs
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.dispatch.outputs.id }}
+          name: candidates
+          path: ${{ runner.temp }}
+      - id: accept
+        env:
+          BINDING: ${{ steps.dispatch.outputs.binding }}
+          DOCS_HASH: ${{ needs.documentation.outputs.hash }}
+        run: python3 scripts/ci/accept-macos.py
+      - id: arm64
+        if: steps.accept.outputs.arm64 == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: build-macos-arm64
+          if-no-files-found: error
+          path: ${{ runner.temp }}/verified/arm64
+      - id: intel
+        if: steps.accept.outputs.x86_64 == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: build-macos-x86_64
+          if-no-files-found: error
+          path: ${{ runner.temp }}/verified/x86_64
+
+  hosted-macos:
+    needs: [metadata, documentation, verify, mini]
+    if: >-
+      !cancelled() && needs.metadata.outputs.current == 'true' &&
+      needs.documentation.result == 'success' && needs.verify.result == 'success' &&
+      (needs.mini.outputs.arm64 != 'success' || needs.mini.outputs.intel != 'success')
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: macos-arm64
-            os: macos-latest
-            target: aarch64-apple-darwin
-            engine: darwin-arm64
-          - name: macos-x86_64
-            os: macos-15-intel
-            target: x86_64-apple-darwin
-            engine: darwin-x86_64
-          - name: windows-x86_64
-            os: windows-2022
-            target: x86_64-pc-windows-msvc
-            engine: mingw-x86_64
-    runs-on: ${{ matrix.os }}
+        arch: ${{ fromJSON(needs.mini.outputs.arm64 == 'success' && '["x86_64"]' || needs.mini.outputs.intel == 'success' && '["arm64"]' || '["arm64","x86_64"]') }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'macos-latest' || 'macos-15-intel' }}
     timeout-minutes: 60
+    env:
+      TARGET: ${{ matrix.arch == 'arm64' && 'aarch64-apple-darwin' || 'x86_64-apple-darwin' }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
       - uses: dtolnay/rust-toolchain@1.92.0
         with:
-          targets: ${{ matrix.target }}
+          targets: ${{ env.TARGET }}
       - uses: pnpm/setup@v3.1.2
         with:
           version: 12.4.1
@@ -159,16 +212,50 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: ${{ runner.os }}-${{ matrix.target }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          key: ${{ runner.os }}-${{ env.TARGET }}-cargo-${{ hashFiles('**/Cargo.lock') }}
       - run: pnpm install --frozen-lockfile
-      - name: Install locked engine
-        if: runner.os != 'Windows'
-        run: node scripts/engine/engine.mjs install --target=${{ matrix.engine }} --download
+      - run: node scripts/engine/engine.mjs install --target=darwin-${{ matrix.arch }} --download
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: offline-documentation
+          path: vendor/docs/lilypond
+      - run: pnpm package --target=darwin-${{ matrix.arch }} --release-tag=${{ needs.metadata.outputs.tag }}
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: build-macos-${{ matrix.arch }}
+          overwrite: true
+          if-no-files-found: error
+          path: artifacts/macos-${{ matrix.arch }}
+
+  windows:
+    needs: [metadata, documentation]
+    if: needs.metadata.outputs.current == 'true'
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@1.92.0
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: pnpm/setup@v3.1.2
+        with:
+          version: 12.4.1
+          runtime: node@24
+          cache: true
+          install: false
+      - uses: actions/cache/restore@v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-x86_64-pc-windows-msvc-cargo-${{ hashFiles('**/Cargo.lock') }}
+      - run: pnpm install --frozen-lockfile
       - name: Install locked engine (Windows)
-        if: runner.os == 'Windows'
-        run: node scripts/engine/engine.mjs install --target=${{ matrix.engine }} --download --skip-native
+        run: node scripts/engine/engine.mjs install --target=mingw-x86_64 --download --skip-native
       - name: Prepare verified NSIS toolchain
-        if: runner.os == 'Windows'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
@@ -202,15 +289,20 @@ jobs:
           path: vendor/docs/lilypond
 
       - name: Package with offline documentation
-        run: pnpm package --target=${{ matrix.engine }} --release-tag=${{ needs.metadata.outputs.tag }}
+        run: pnpm package --target=mingw-x86_64 --release-tag=${{ needs.metadata.outputs.tag }}
       - uses: actions/upload-artifact@v7.0.2
         with:
-          name: build-${{ matrix.name }}
+          name: build-windows-x86_64
           if-no-files-found: error
-          path: artifacts/${{ matrix.name }}
+          path: artifacts/windows-x86_64
 
   sounds:
-    needs: [metadata, verify, build]
+    needs: [metadata, verify, windows, mini, hosted-macos]
+    if: >-
+      !cancelled() && needs.metadata.outputs.current == 'true' &&
+      needs.verify.result == 'success' && needs.windows.result == 'success' &&
+      (needs.hosted-macos.result == 'success' ||
+       (needs.mini.outputs.arm64 == 'success' && needs.mini.outputs.intel == 'success'))
     uses: ./.github/workflows/publish-mirror.yml
     with:
       sounds_tag: ${{ needs.metadata.outputs.tag }}
@@ -218,6 +310,7 @@ jobs:
 
   publish:
     needs: [metadata, sounds]
+    if: "!cancelled() && needs.sounds.result == 'success'"
     runs-on: ubuntu-latest
     concurrency:
       group: github-release-publication
@@ -265,7 +358,10 @@ jobs:
         id: before-stage
         env:
           TAG: ${{ needs.metadata.outputs.tag }}
-        run: node scripts/release/tags.mjs current "$TAG"
+          OBJECT: ${{ needs.metadata.outputs.object }}
+        run: |
+          node scripts/release/tags.mjs current "$TAG"
+          test "$(git ls-remote origin "refs/tags/$TAG" | cut -f1)" = "$OBJECT"
       - name: Stage release
         if: steps.before-stage.outputs.current == 'true'
         env:
@@ -290,7 +386,10 @@ jobs:
         if: steps.before-stage.outputs.current == 'true'
         env:
           TAG: ${{ needs.metadata.outputs.tag }}
-        run: node scripts/release/tags.mjs current "$TAG"
+          OBJECT: ${{ needs.metadata.outputs.object }}
+        run: |
+          node scripts/release/tags.mjs current "$TAG"
+          test "$(git ls-remote origin "refs/tags/$TAG" | cut -f1)" = "$OBJECT"
       - name: Publish release
         if: steps.before-publish.outputs.current == 'true'
         env:

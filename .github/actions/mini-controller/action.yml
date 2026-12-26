@@ -1,5 +1,5 @@
-name: Route macOS checks
-description: Dispatch a trusted check or a source-free diagnostic to ossia-ci
+name: Route macOS jobs
+description: Dispatch a trusted check, release build or source-free diagnostic to ossia-ci
 inputs:
   client-id:
     description: GitHub App client ID
@@ -17,6 +17,9 @@ outputs:
   route:
     description: Selected macOS path
     value: ${{ steps.route.outputs.route }}
+  candidate:
+    description: Verified private release run
+    value: ${{ steps.route.outputs.id }}
   reason:
     description: Reason for the routing decision
     value: ${{ steps.route.outputs.reason }}
@@ -39,3 +42,21 @@ runs:
         MINI_REVISION: ${{ inputs.revision }}
       shell: bash
       run: node scripts/ci/mini.mjs
+    - name: Fetch private candidate archive
+      if: steps.route.outputs.id != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ steps.app.outputs.token }}
+        RUN: ${{ steps.route.outputs.id }}
+      run: |
+        set -euo pipefail
+        api=repos/micooz/ossia-ci/actions
+        metadata=$(gh api "$api/runs/$RUN/artifacts" | jq -er --arg run "$RUN" '
+          [.artifacts[] | select(.name == ("mac-" + $run) and (.expired | not)
+            and .size_in_bytes < 1073741824 and (.workflow_run.id | tostring) == $run)]
+          | select(length == 1) | .[0] | [.id, .digest] | @tsv')
+        read -r id digest <<< "$metadata"
+        [[ "$id" =~ ^[0-9]+$ && "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+        curl -fsSL --retry 2 --max-time 180 -H "Authorization: Bearer $GH_TOKEN" \
+          "https://api.github.com/$api/artifacts/$id/zip" -o "$RUNNER_TEMP/candidates.zip"
+        echo "${digest#sha256:}  $RUNNER_TEMP/candidates.zip" | sha256sum -c -

@@ -1,0 +1,5 @@
+name: Upload Mac mini candidates
+description: Transfer only verified installers and their checksums to the private run
+runs:
+  using: node24
+  main: index.mjs

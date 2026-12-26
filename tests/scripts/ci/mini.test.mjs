@@ -67,8 +67,16 @@ async function simulate({
       case '/workflows/check.yml/dispatches':
         assert.deepEqual(body, {
           ref: 'main',
-          inputs:
-            overrides.GITHUB_EVENT_NAME === 'workflow_dispatch'
+          inputs: overrides.MINI_TAG
+            ? {
+                parent: '8',
+                attempt: '2',
+                sha: env.GITHUB_SHA,
+                expires: '120',
+                tag: overrides.MINI_TAG,
+                binding: overrides.MINI_BINDING,
+              }
+            : overrides.GITHUB_EVENT_NAME === 'workflow_dispatch'
               ? { parent: 'smoke', attempt: '8', sha: env.GITHUB_SHA, expires: '120' }
               : { parent: '8', attempt: '2', sha: env.GITHUB_SHA, expires: '120' },
         });
@@ -215,5 +223,30 @@ test('a queued dispatch may briefly show the workflow name but must resolve to t
     const rejected = await simulate({ run });
     assert.equal(rejected.reason, 'identity');
     assert.equal(rejected.clock, 0);
+  }
+});
+
+test('only a completed package and upload from the checked worker yield a release ID', async () => {
+  const overrides = {
+    GITHUB_EVENT_NAME: 'workflow_dispatch',
+    GITHUB_WORKFLOW_REF: 'micooz/ossia/.github/workflows/mini-release.yml@refs/heads/main',
+    MINI_TAG: 'v1.2.3-beta.4',
+    MINI_BINDING: 'c'.repeat(64),
+  };
+  const steps = [
+    ...job.steps.slice(0, -1),
+    ...['Package macOS', 'Upload candidates'].map((name) => ({ name, conclusion: 'success' })),
+  ];
+  assert.equal((await simulate({ overrides, jobs: [{ ...job, steps }] })).id, 4);
+  assert.equal((await simulate({ overrides })).id, undefined);
+  for (const change of [
+    { MINI_TAG: 'main' },
+    { MINI_BINDING: 'bad' },
+    { GITHUB_REF: 'refs/tags/v1.2.3' },
+  ])
+    assert.deepEqual((await simulate({ overrides: { ...overrides, ...change } })).calls, []);
+  for (const name of ['Package macOS', 'Upload candidates']) {
+    const failed = steps.map((s) => (s.name === name ? { name, conclusion: 'failure' } : s));
+    assert.equal((await simulate({ overrides, jobs: [{ ...job, steps: failed }] })).id, undefined);
   }
 });

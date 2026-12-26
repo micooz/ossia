@@ -19,6 +19,36 @@ runs independently on `main` when a Cargo lockfile or the workflow changes.
 Run it manually on `main` to refresh missing caches. Releases can proceed
 without waiting for it and build dependencies on a cache miss.
 
+## Mac mini packaging
+
+Set OSSIA_MINI_RELEASE_MODE to `prefer` on the public repository and
+enable ALLOW_SOURCE and ALLOW_RELEASE in the private controller repository.
+Set OSSIA_MINI_RELEASE_MODE to `off` to use only hosted release builds.
+These settings are independent of OSSIA_MINI_MODE for Check.
+
+The tag workflow waits for Check and offline documentation before it
+requests a [packaging run](../.github/workflows/mini-release.yml) on
+protected main. Only main can use the mini-controller environment and
+its App key. Keep MINI_REVISION pinned to the reviewed private main
+commit. The worker accepts only the checked public main tip. The tag
+supplies the version. If main has advanced, use hosted builders.
+
+The dedicated account needs a logged-in Finder session, Finder automation
+permission, Node 24.22.2, pnpm 12.4.1, Rust 1.92.0 and Rosetta for Intel.
+Keep the Node version used to generate release documentation in sync with
+the worker so the bundled SQLite versions match.
+
+The mini packages ARM64 and Intel serially, running the installed app,
+DMG and ZIP checks for each. It uploads candidate files to the private
+run. The controller checks the artifact digest and transfers the unopened
+archive. The tag workflow checks the release run and attempt, tag object,
+commit, documentation hash, engine IDs, filenames and checksums before
+accepting each pair. A busy or unavailable worker, failed dispatch, timeout
+or missing archive selects hosted macOS. An incomplete or invalid pair
+selects the hosted builder for that architecture. Windows runs independently.
+Only the tag workflow can publish. A manual packaging dispatch builds
+candidates without creating tags, releases or update manifests.
+
 ## Tag format
 
 Use annotated tags in one of these forms:
@@ -242,7 +272,7 @@ payload. They run the packaged executable with an isolated temporary `--home`.
 - The check waits for every starter score to appear in the library and its
   preview to reach `ready` before stopping the backend.
 
-Each target runs these checks on a native runner.
+Intel checks run under Rosetta on the mini or natively on the hosted Intel runner.
 
 - macOS verifies the copied `.app`, the app inside the mounted DMG and the ZIP.
 - Windows silently installs the NSIS package into a temporary directory, then

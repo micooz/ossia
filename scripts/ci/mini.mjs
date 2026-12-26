@@ -35,12 +35,17 @@ export async function routeMini(env, api = request, now = Date.now, sleep = dela
     env.GITHUB_EVENT_NAME === 'workflow_dispatch' &&
     env.GITHUB_WORKFLOW_REF ===
       'micooz/ossia/.github/workflows/mini-controller.yml@refs/heads/main';
+  const release =
+    env.GITHUB_EVENT_NAME === 'workflow_dispatch' &&
+    env.GITHUB_WORKFLOW_REF === 'micooz/ossia/.github/workflows/mini-release.yml@refs/heads/main' &&
+    /^v\d+\.\d+\.\d+(-beta\.\d+)?$/.test(env.MINI_TAG) &&
+    /^[0-9a-f]{64}$/.test(env.MINI_BINDING);
   const parent = smoke ? 'smoke' : runId;
   const attempt = smoke ? runId : runAttempt;
   const mode = smoke ? 'prefer' : configuredMode;
   if (
     !['prefer', 'shadow'].includes(mode) ||
-    (!smoke && env.GITHUB_EVENT_NAME !== 'push') ||
+    (!smoke && !release && env.GITHUB_EVENT_NAME !== 'push') ||
     env.GITHUB_REF !== 'refs/heads/main' ||
     env.GITHUB_REPOSITORY !== 'micooz/ossia' ||
     !/^[0-9a-f]{40}$/.test(env.MINI_REVISION) ||
@@ -66,6 +71,7 @@ export async function routeMini(env, api = request, now = Date.now, sleep = dela
     if (runner?.status !== 'online' || runner.busy !== false) return hosted('unavailable');
     const start = now();
     const inputs = { parent, attempt, sha, expires: String(Math.floor(start / 1000) + 120) };
+    if (release) Object.assign(inputs, { tag: env.MINI_TAG, binding: env.MINI_BINDING });
     const { workflow_run_id: id } = await api('/workflows/check.yml/dispatches', {
       ref: 'main',
       inputs,
@@ -122,10 +128,13 @@ export async function routeMini(env, api = request, now = Date.now, sleep = dela
           job?.conclusion === 'success' &&
           job.runner_id === runner.id &&
           ['Preflight', 'Validate source'].every((name) => step(name) === 'success') &&
-          ['Download source', 'Fetch trusted main', 'Check macOS'].every(
-            (name) => step(name) === (smoke ? 'skipped' : 'success'),
-          )
+          [
+            'Download source',
+            'Fetch trusted main',
+            ...(release ? ['Package macOS', 'Upload candidates'] : ['Check macOS']),
+          ].every((name) => step(name) === (smoke ? 'skipped' : 'success'))
         ) {
+          if (release) return { route: 'passed', reason: 'verified', id };
           return { route: 'passed', reason: 'verified' };
         }
         return failed('incomplete-or-failed');
@@ -133,7 +142,7 @@ export async function routeMini(env, api = request, now = Date.now, sleep = dela
       // Step logs can lag the worker while GitHub uploads results.
       if (job?.runner_id === runner.id && job.status === 'in_progress') started = true;
       if (!started && now() - start >= 75000) return hosted('queue-timeout');
-      if (now() - start >= 25 * 60000) return hosted('budget');
+      if (now() - start >= (release ? 45 : 25) * 60000) return hosted('budget');
       if (started) {
         const live = await findRunner();
         if (live?.id === runner.id && live.status === 'online') offline = undefined;
@@ -158,7 +167,8 @@ export async function routeMini(env, api = request, now = Date.now, sleep = dela
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { route, reason } = await routeMini(process.env);
+  const { route, reason, id } = await routeMini(process.env);
   appendFileSync(process.env.GITHUB_OUTPUT, `route=${route}\nreason=${reason}\n`);
+  if (id) appendFileSync(process.env.GITHUB_OUTPUT, `id=${id}\n`);
   console.log(`macOS route: ${route} (${reason})`);
 }

@@ -1,0 +1,62 @@
+name: Mac mini packaging
+run-name: Package ${{ inputs.tag }} ${{ inputs.binding }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        required: true
+        type: string
+        description: Package version, including v
+      binding:
+        required: true
+        type: string
+        description: SHA-256 of the release request
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  package:
+    if: >-
+      github.repository == 'micooz/ossia' && github.ref == 'refs/heads/main' &&
+      github.ref_protected && github.run_attempt == 1 &&
+      github.workflow_ref == 'micooz/ossia/.github/workflows/mini-release.yml@refs/heads/main' &&
+      vars.OSSIA_MINI_RELEASE_MODE == 'prefer'
+    runs-on: ubuntu-latest
+    timeout-minutes: 49
+    environment: mini-controller
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/ci/mini.mjs
+            /scripts/release/check-gate.mjs
+            /.github/actions/mini-controller/
+      - name: Require a checked main commit
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release/check-gate.mjs
+      - id: route
+        uses: ./.github/actions/mini-controller
+        env:
+          MINI_TAG: ${{ inputs.tag }}
+          MINI_BINDING: ${{ inputs.binding }}
+        with:
+          client-id: ${{ vars.MINI_CLIENT_ID }}
+          private-key: ${{ secrets.MINI_PRIVATE_KEY }}
+          revision: ${{ vars.MINI_REVISION }}
+          mode: prefer
+      - name: Return the unopened candidate archive
+        if: steps.route.outputs.candidate != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: candidates
+          path: ${{ runner.temp }}/candidates.zip
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
