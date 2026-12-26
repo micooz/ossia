@@ -572,7 +572,10 @@ impl Runtime {
             return Err(invalid("includeDrawing supports only PDF, PNG and SVG"));
         }
         let drawing = if args.include_drawing == Some(true) {
-            Some(self.library.drawing(document_id)?)
+            Some(
+                self.library
+                    .drawing_for_snapshot(self.engine.as_ref(), &snapshot)?,
+            )
         } else {
             None
         };

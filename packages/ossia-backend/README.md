@@ -24,7 +24,7 @@ Only pending preview jobs for the same document are coalesced. Superseded jobs a
 
 ## Document synchronization
 
-[`src/core/context.rs`](src/core/context.rs) combines persistent document state with runtime selection and render context. Context carries an instance ID and sequence; clients obtain a snapshot and then subscribe to events. The event buffer is bounded, so a stale cursor or restart requires a fresh snapshot. A source hash change clears shared selection and annotations.
+[`src/core/context.rs`](src/core/context.rs) combines persistent document state with runtime selection and render context. Context carries an instance ID and sequence; clients obtain a snapshot and then subscribe to events. The event buffer is bounded, so a stale cursor or restart requires a fresh snapshot. A source change clears the live selection. The next rendered context resolves saved annotation targets against the new engraving.
 
 The UI receives source-linked selection geometry and playback data produced by the score and engine layers. Backend render references include document ownership, so equal source in two documents does not make their public render identities interchangeable.
 

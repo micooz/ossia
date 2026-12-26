@@ -203,7 +203,7 @@ pub(super) async fn api(
     let query = request.uri().query().unwrap_or("").to_owned();
     let data = if method == "POST" || method == "PUT" {
         let limit = if method == "PUT"
-            && parts.len() == 3
+            && (3..=4).contains(&parts.len())
             && parts[0] == "documents"
             && parts[2] == "drawing"
         {
@@ -307,6 +307,36 @@ pub(super) async fn api(
                     json!({"revision":settings.revision}),
                 );
                 value(settings)?
+            }
+            ("GET", ["documents", doc, "memory", key]) => {
+                runtime.read_score_memory(id(doc)?, &key.to_string().try_into()?, &query)?
+            }
+            ("PUT" | "POST", ["documents", doc, "memory", key]) => runtime.update_score_memory(
+                id(doc)?,
+                &key.to_string().try_into()?,
+                data,
+                method == "POST",
+                &query,
+            )?,
+            ("GET" | "PUT", ["documents", doc, "drawing", render]) => {
+                let document = id(doc)?;
+                let key = render.to_string().try_into()?;
+                runtime.verify_memory_render(document, &key)?;
+                let change = if method == "PUT" {
+                    Some(decode(data)?)
+                } else {
+                    None
+                };
+                let drawing = runtime.library.drawing_for_render(document, &key, change)?;
+                if method == "PUT" {
+                    runtime.emit(
+                        "drawing-changed",
+                        Some(document),
+                        None,
+                        json!({"renderKey":key,"revision":drawing.revision}),
+                    );
+                }
+                value(drawing)?
             }
             ("GET", ["documents", doc, "drawing"]) => value(runtime.library.drawing(id(doc)?)?)?,
             ("PUT", ["documents", doc, "drawing"]) => {

@@ -41,6 +41,7 @@ impl Runtime {
 
     pub fn context(&self, document_id: DocumentId) -> Result<DocumentContext> {
         let document = self.observe(document_id)?;
+        self.activate_memory(&document)?;
         let (mut selection, mut regions, mut annotation_regions, mut seq) = {
             let mut state = self.state();
             if state
@@ -60,6 +61,51 @@ impl Runtime {
                 state.seq,
             )
         };
+        if selection.is_none() {
+            if let Some(manifest) = document
+                .last_successful_render
+                .as_ref()
+                .filter(|r| r.source_hash == document.source_hash)
+            {
+                let key = ossia_library::render_key(document_id, manifest);
+                let memory =
+                    self.library
+                        .score_memory(document_id, key.as_str(), &["annotations"])?;
+                if let Some(items) = memory["annotations"]
+                    .as_array()
+                    .filter(|items| !items.is_empty())
+                {
+                    let snapshot = self.library.source_snapshot(document_id)?;
+                    let index = self.score_index(&snapshot);
+                    let identity =
+                        ossia_score::music_identity_with_index(&index, snapshot.source());
+                    let geometry = self.score_geometry(&snapshot, manifest)?;
+                    let mut annotations = Vec::new();
+                    // Old element identifiers and marquee anchors are only valid on matching geometry.
+                    for item in items {
+                        let annotation: SelectionAnnotation =
+                            serde_json::from_value(item.clone()).map_err(storage)?;
+                        if let Ok(resolved) = annotation_regions_for_targets(
+                            &index,
+                            &identity,
+                            Some(&geometry),
+                            &annotation.targets,
+                        ) {
+                            annotations.push(annotation);
+                            annotation_regions.extend(resolved);
+                        }
+                    }
+                    if !annotations.is_empty() {
+                        selection = Some(Selection {
+                            document_id,
+                            source_hash: document.source_hash.clone(),
+                            targets: vec![],
+                            annotations,
+                        });
+                    }
+                }
+            }
+        }
         if regions
             .iter()
             .chain(&annotation_regions)

@@ -24,6 +24,7 @@ mod engine;
 mod evidence;
 mod jobs;
 mod management;
+mod memory;
 mod metadata;
 mod omr;
 mod score_copy;

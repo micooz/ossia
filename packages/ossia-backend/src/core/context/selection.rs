@@ -1,6 +1,27 @@
 use super::*;
 
 impl Runtime {
+    fn persist_annotations(
+        &self,
+        document: &DocumentState,
+        annotations: &[SelectionAnnotation],
+    ) -> Result<()> {
+        if let Some(render) = document
+            .last_successful_render
+            .as_ref()
+            .filter(|m| m.source_hash == document.source_hash)
+        {
+            let key = ossia_library::render_key(document.document_id, render);
+            self.library.save_score_memory(
+                document.document_id,
+                key.as_str(),
+                &json!({"annotations":annotations}),
+                false,
+            )?;
+        }
+        Ok(())
+    }
+
     pub fn selection(&self, selection: Selection) -> Result<DocumentContext> {
         self.selection_with_client(selection, None)
     }
@@ -17,6 +38,7 @@ impl Runtime {
         }
         validate_annotations(&mut selection.annotations)?;
         if selection.targets.is_empty() && selection.annotations.is_empty() {
+            self.persist_annotations(&document, &[])?;
             let mut state = self.state();
             state.selections.remove(&selection.document_id);
             self.emit_locked(
@@ -70,6 +92,7 @@ impl Runtime {
                 }
             }
         }
+        self.persist_annotations(&document, &selection.annotations)?;
         selection.targets = targets;
         {
             let target_count = regions.len();
@@ -113,6 +136,7 @@ impl Runtime {
 
     pub fn clear_selection(&self, document_id: DocumentId) -> Result<DocumentContext> {
         let document = self.library.get_document(document_id)?;
+        self.persist_annotations(&document, &[])?;
         let mut state = self.state();
         state.selections.remove(&document_id);
         self.emit_locked(
