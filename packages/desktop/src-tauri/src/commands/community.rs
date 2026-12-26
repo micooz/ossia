@@ -25,10 +25,17 @@ pub(crate) async fn get_community_channels(
 
 #[tauri::command]
 pub(crate) async fn refresh_community_channels(
+    window: tauri::WebviewWindow,
     state: tauri::State<'_, Management>,
     source: UpdateSource,
-) -> Result<Vec<Value>> {
-    run(&state, source, |service| service.channels(true)).await
+) -> Result<Option<Vec<Value>>> {
+    // Some WebViews keep reporting a visible document when hidden in the tray.
+    if !window.is_visible().map_err(storage)? || window.is_minimized().map_err(storage)? {
+        return Ok(None);
+    }
+    run(&state, source, |service| service.channels(true))
+        .await
+        .map(Some)
 }
 
 #[tauri::command]

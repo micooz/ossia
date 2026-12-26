@@ -21,7 +21,7 @@ const refreshInterval = 5 * 60_000;
 type DirectoryCache = {
   channels?: Channel[];
   refreshAt: number;
-  pending?: Promise<Channel[]>;
+  pending?: Promise<Channel[] | null>;
   images: Map<string, { data?: string; pending?: Promise<string> }>;
 };
 
@@ -34,15 +34,15 @@ const directories: Record<UpdateSource, DirectoryCache> = {
 function refresh(source: UpdateSource) {
   const cache = directories[source];
   if (!cache.pending) {
-    cache.pending = invoke<Channel[]>('refresh_community_channels', { source })
+    cache.pending = invoke<Channel[] | null>('refresh_community_channels', { source })
       .then((next) => {
+        if (next === null) return null;
         cache.channels = next;
         const paths = new Set(next.flatMap((c) => (c.type === 'qrcode' ? [c.image] : [])));
         for (const path of cache.images.keys()) if (!paths.has(path)) cache.images.delete(path);
         return next;
       })
       .finally(() => {
-        cache.refreshAt = Date.now() + refreshInterval;
         cache.pending = undefined;
       });
   }
@@ -186,6 +186,9 @@ export function CommunitySection({
     const cache = directories[source];
     let current = true;
     let timer: number;
+    let loading = false;
+    const visible = () => current && document.visibilityState === 'visible';
+
     async function load(selected: UpdateSource) {
       if (!cache.channels && !cache.pending && !cache.refreshAt) {
         try {
@@ -198,27 +201,40 @@ export function CommunitySection({
           // First launch has no verified directory on disk.
         }
       }
-      if (!current) return;
+      if (!visible()) return;
       if (Date.now() >= cache.refreshAt) {
         try {
           const next = await refresh(selected);
-          if (!current) return;
-          setNow(Date.now());
-          setChannels(next);
+          // A hidden native window skipped the request. Resume on focus or visibility.
+          if (next === null) return;
+          if (current) {
+            setNow(Date.now());
+            setChannels(next);
+          }
         } catch {
           // Retain the last verified list or built-in links while offline.
         }
+        cache.refreshAt = Date.now() + refreshInterval;
       }
-      if (current)
-        timer = window.setTimeout(
-          () => void load(selected),
-          Math.max(0, cache.refreshAt - Date.now()),
-        );
+      if (visible())
+        timer = window.setTimeout(syncRefresh, Math.max(0, cache.refreshAt - Date.now()));
     }
-    void load(source);
+    function syncRefresh() {
+      clearTimeout(timer);
+      if (!source || !visible() || loading) return;
+      loading = true;
+      void load(source).finally(() => {
+        loading = false;
+      });
+    }
+    document.addEventListener('visibilitychange', syncRefresh);
+    window.addEventListener('focus', syncRefresh);
+    syncRefresh();
     return () => {
       current = false;
       clearTimeout(timer);
+      document.removeEventListener('visibilitychange', syncRefresh);
+      window.removeEventListener('focus', syncRefresh);
     };
   }, [source]);
 

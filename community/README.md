@@ -4,8 +4,9 @@ When you open **Settings → About**, Ossia shows the verified channel list
 cached for the selected download source. If no verified copy is available,
 Ossia shows the built-in website and GitHub links.
 
-While About is open, Ossia refreshes the list in the background every five
-minutes. Reopening About within that interval reuses the list for the selected
+Ossia refreshes the list every five minutes while About is visible.
+Minimizing or hiding the window pauses refreshes. When the window returns,
+Ossia refreshes once if the previous interval has elapsed. Reopening About within that interval reuses the list for the selected
 source. Each QR code loads on first use. The window reuses the verified image
 until its content hash changes or the channel disappears. Expiry still hides
 the channel immediately.

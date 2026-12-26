@@ -172,3 +172,47 @@ test('centers the QR icon, reuses images and refreshes a changed hash in place',
     await expect(dialog.getByRole('img')).toBeVisible();
   }
 });
+
+test('About pauses refresh while hidden and only catches up once when due', async ({ page }) => {
+  await page.clock.install();
+  await mockManagement(page);
+  await page.goto('/main.html');
+  await page.evaluate(() => {
+    const host = window as Window & {
+      __TAURI_INTERNALS__?: { invoke: (command: string, args?: unknown) => Promise<unknown> };
+      refreshes?: number;
+    };
+    const bridge = host.__TAURI_INTERNALS__!;
+    const invoke = bridge.invoke;
+    host.refreshes = 0;
+    bridge.invoke = async (command, args) => {
+      if (command === 'refresh_community_channels') {
+        host.refreshes = (host.refreshes ?? 0) + 1;
+        return [];
+      }
+      return invoke(command, args);
+    };
+  });
+  const count = () => page.evaluate(() => (window as Window & { refreshes?: number }).refreshes);
+  const visible = (show: boolean) =>
+    page.evaluate((show) => {
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        value: show ? 'visible' : 'hidden',
+      });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, show);
+  await page.getByRole('button', { name: '关于', exact: true }).click();
+  await expect.poll(count).toBe(1);
+  await visible(false);
+  await page.clock.fastForward(60000);
+  await visible(true);
+  expect(await count()).toBe(1);
+  await visible(false);
+  await page.clock.fastForward(900000);
+  expect(await count()).toBe(1);
+  await visible(true);
+  await expect.poll(count).toBe(2);
+  await page.clock.fastForward(301000);
+  await expect.poll(count).toBe(3);
+});
