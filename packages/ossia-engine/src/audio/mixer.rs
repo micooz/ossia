@@ -147,6 +147,10 @@ pub(super) fn render(
                         gain *= 1.0 - (frame - choke) as f32 / fade as f32;
                     }
                 }
+                if plan.end_gain != 1. {
+                    let total = (plan.elapsed_frames + plan.hold_frames).max(1);
+                    gain *= 1. + (plan.end_gain - 1.) * (elapsed.min(total) as f32 / total as f32);
+                }
                 if elapsed < plan.fade_frames {
                     gain *= elapsed as f32 / plan.fade_frames as f32;
                 }

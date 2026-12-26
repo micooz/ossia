@@ -78,6 +78,7 @@ struct NotePlan {
     elapsed_frames: usize,
     sample_offset: usize,
     fade_frames: usize,
+    end_gain: f32,
     hold_frames: usize,
     stop_frames: usize,
     pitch_step: f64,
@@ -378,6 +379,14 @@ pub(crate) fn render(
                 piano_send: matches!(mix, Mix::Score) && instrument == "piano",
                 sample_offset,
                 fade_frames,
+                end_gain: note
+                    .expression
+                    .filter(|_| {
+                        matches!(mix, Mix::Score)
+                            && note.instrument.legato_seconds() > 0.
+                            && note.ornament_anchor.is_none()
+                    })
+                    .map_or(1., |e| e.end_gain as f32),
                 release: (!bank.one_shot).then_some(release),
                 choke: None,
                 gain: bank.gain * gain * tremolo.map_or(1., |t| t.gain as f32),

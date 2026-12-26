@@ -186,3 +186,56 @@ fn inferred_pedal_respects_the_keyboard_and_written_pedal() {
         .iter()
         .all(|n| n.piano_sustain_seconds.is_none()));
 }
+
+#[test]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
+fn sustained_expression_respects_slurs_hairpins_and_detached_attacks() {
+    let (_, midi, playback, _) = compile_playback(
+        r#"\version "2.27.6"
+\score {
+  \new Staff \with { midiInstrument = "flute" } {
+    c''1\p\< | d''4\f( e'' f'' g'') | a''4-. b''4-. c'''2 |
+    d'''4_\markup\italic "dim." e''' f''' g''' | a'''1\p
+  }
+  \layout {} \midi {}
+}"#,
+    );
+    let notes = &playback.notes;
+    assert!(notes[0].expression.unwrap().end_gain > 1.);
+    for (i, note) in notes[..8].iter().enumerate() {
+        assert_eq!(note.velocity, Some(original_velocity(&midi, note.pitch)));
+        assert_eq!(
+            note.expression.is_some_and(|e| e.legato),
+            (1..4).contains(&i)
+        );
+    }
+    assert!(notes[5].duration_seconds < notes[4].duration_seconds * 0.6);
+    for pair in notes[8..].windows(2) {
+        assert!(pair[0].velocity > pair[1].velocity);
+        assert!(pair[0].expression.unwrap().end_gain < 1.);
+    }
+}
+
+#[test]
+#[ignore = "requires OSSIA_TEST_LILYPOND_ROOT with the locked LilyPond distribution"]
+fn italic_chord_direction_stays_with_its_anonymous_branch() {
+    let (_, midi, playback, _) = compile_playback(
+        r#"\version "2.27.6"
+\score {
+  \new Staff <<
+    { <c'' e''>4_\markup { \italic "cresc." } q <d'' f''> <e'' g''> }
+    \\
+    { c'4 d' e' f' }
+  >>
+  \layout {} \midi {}
+}"#,
+    );
+    for note in &playback.notes {
+        let original = original_velocity(&midi, note.pitch);
+        if note.pitch >= 72 && note.start_seconds > 0. {
+            assert!(note.velocity.unwrap() > original, "{note:?}");
+        } else {
+            assert_eq!(note.velocity, Some(original));
+        }
+    }
+}

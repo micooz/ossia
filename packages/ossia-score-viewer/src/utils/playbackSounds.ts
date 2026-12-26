@@ -1,4 +1,4 @@
-import { sampleOverrides } from '../generated/protocol.ts';
+import { legatoSeconds, sampleOverrides } from '../generated/protocol.ts';
 import type {
   PlaybackNote,
   PlaybackNoteGroup,
@@ -24,13 +24,19 @@ export function playbackInstrument(
 }
 
 /** A missing gain in older scores still enables piano room sound. */
-export function pianoPerformance(note: PlaybackNote, instrument: SampleInstrument) {
-  return instrument === 'piano' ? { gain: note.pianoBalanceGain ?? 1 } : undefined;
+export function scorePerformance(note: PlaybackNote, instrument: SampleInstrument) {
+  if (instrument === 'piano') return { gain: note.pianoBalanceGain ?? 1 };
+  if (legatoSeconds[instrument] && note.expression && !note.ornamentAnchor)
+    return { gain: 1, endGain: note.expression.endGain };
 }
 
-/** Only score playback on the selected piano bank uses inferred pedal tails. */
+/** Resolve pedal tails and slur overlap against the selected bank. */
 export function soundingDuration(note: PlaybackNote, instrument: SampleInstrument) {
-  return note.durationSeconds + (instrument === 'piano' ? (note.pianoSustainSeconds ?? 0) : 0);
+  if (instrument === 'piano') return note.durationSeconds + (note.pianoSustainSeconds ?? 0);
+  return (
+    note.durationSeconds +
+    (note.expression?.legato && !note.ornamentAnchor ? legatoSeconds[instrument] : 0)
+  );
 }
 
 function auditionNote(timeline: ScorePlayback, member: PlaybackNoteGroup, pitch: number) {

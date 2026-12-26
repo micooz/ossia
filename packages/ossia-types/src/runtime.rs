@@ -694,10 +694,24 @@ pub struct PianoTremolo {
     pub fade_seconds: f64,
 }
 
+/// Continuous dynamics and slur connection for sustained sample banks.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct NoteExpression {
+    /// Linear amplitude at release relative to the unmodified attack.
+    pub end_gain: f64,
+    /// The next pitch in this voice continues the same slur.
+    pub legato: bool,
+}
+
 /// One scheduled MIDI note in wall-clock seconds.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct PlaybackNote {
+    /// Applied only by sustained instruments during score playback.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub expression: Option<NoteExpression>,
     /// Linear gain for piano accompaniment during score playback only.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -734,6 +748,8 @@ impl PlaybackNote {
     pub fn sounding_duration_seconds(&self) -> f64 {
         if self.instrument == SampleInstrument::Piano {
             self.duration_seconds + self.piano_sustain_seconds.unwrap_or_default()
+        } else if self.ornament_anchor.is_none() && self.expression.is_some_and(|e| e.legato) {
+            self.duration_seconds + self.instrument.legato_seconds()
         } else {
             self.duration_seconds
         }

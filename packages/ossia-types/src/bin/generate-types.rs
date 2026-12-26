@@ -61,6 +61,7 @@ fn main() {
         PageMark,
         DifferenceKind,
         PianoTremolo,
+        NoteExpression,
         PlaybackNote,
         PlaybackPart,
         PlaybackNoteGroup,
@@ -310,6 +311,13 @@ fn main() {
         .collect();
     text.push_str("export const sampleOverrides = ");
     text.push_str(&serde_json::to_string(&banks).unwrap());
+    text.push_str(" as const;\n\n");
+    let overlaps: BTreeMap<_, _> = SampleInstrument::ALL
+        .iter()
+        .map(|bank| (bank.catalog_key(), bank.legato_seconds()))
+        .collect();
+    text.push_str("export const legatoSeconds = ");
+    text.push_str(&serde_json::to_string(&overlaps).unwrap());
     text.push_str(" as const;\n\n");
     let check = std::env::args().any(|arg| arg == "--check");
     output("ossia-score-viewer", &text, check);

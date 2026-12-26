@@ -30,6 +30,7 @@ fn renders_stereo_pcm_wav_with_audible_piano_samples() {
         unpitched: None,
         velocity: None,
         piano_sustain_seconds: None,
+        expression: None,
         piano_balance_gain: None,
         tremolo: None,
         ornament_anchor: None,
@@ -74,6 +75,7 @@ fn renders_each_melodic_instrument_with_its_own_samples() {
             unpitched: None,
             velocity: None,
             piano_sustain_seconds: None,
+            expression: None,
             piano_balance_gain: None,
             tremolo: None,
             ornament_anchor: None,
@@ -121,6 +123,7 @@ fn orchestral_samples_sustain_transposed_notes_and_release_after_note_off() {
             unpitched: None,
             velocity: Some(velocity),
             piano_sustain_seconds: None,
+            expression: None,
             piano_balance_gain: None,
             tremolo: None,
             ornament_anchor: None,
@@ -159,6 +162,7 @@ fn catalog_gain_scales_rendered_samples() {
                 unpitched: None,
                 velocity: None,
                 piano_sustain_seconds: None,
+                expression: None,
                 piano_balance_gain: None,
                 tremolo: None,
                 ornament_anchor: None,
@@ -245,6 +249,7 @@ fn honours_cancellation_while_mixing() {
             unpitched: None,
             velocity: None,
             piano_sustain_seconds: None,
+            expression: None,
             piano_balance_gain: None,
             tremolo: None,
             ornament_anchor: None,
@@ -268,6 +273,7 @@ fn reports_missing_catalog_and_corrupt_sample_paths() {
         unpitched: None,
         velocity: None,
         piano_sustain_seconds: None,
+        expression: None,
         piano_balance_gain: None,
         tremolo: None,
         ornament_anchor: None,
@@ -295,6 +301,7 @@ fn stroke(pitch: u8, velocity: u8, start_seconds: f64) -> PlaybackNote {
         unpitched: ossia_types::DrumSound::from_midi(pitch).map(Into::into),
         velocity: Some(velocity),
         piano_sustain_seconds: None,
+        expression: None,
         piano_balance_gain: None,
         tremolo: None,
         ornament_anchor: None,
@@ -616,6 +623,7 @@ fn managed_render_lists_unavailable_banks_and_keeps_piano_independent() {
         unpitched: None,
         velocity: None,
         piano_sustain_seconds: None,
+        expression: None,
         piano_balance_gain: None,
         tremolo: None,
         ornament_anchor: None,
@@ -829,4 +837,29 @@ fn piano_balance_scales_both_layers_without_changing_other_instruments() {
     }
     let guitar = SampleInstrument::Guitar;
     assert!(render(guitar, Some(0.5)) == render(guitar, None));
+}
+
+#[test]
+fn sustained_expression_scales_the_waveform_through_release() {
+    let mut note = PlaybackNote {
+        instrument: SampleInstrument::Flute,
+        unpitched: None,
+        duration_seconds: 1.,
+        ..stroke(74, 70, 0.)
+    };
+    let plain = render_strokes(&audio_root(), vec![note.clone()]);
+    note.expression = Some(ossia_types::NoteExpression {
+        end_gain: 0.7,
+        legato: false,
+    });
+    let shaped = render_strokes(&audio_root(), vec![note.clone()]);
+    assert_eq!(plain.len(), shaped.len());
+    for (frame, (dry, wet)) in plain.iter().zip(&shaped).enumerate() {
+        let expected = f64::from(*dry) * (1. - 0.3 * (frame as f64 / 88200.).min(1.));
+        assert!((expected - f64::from(*wet)).abs() <= 2.);
+    }
+    note.instrument = SampleInstrument::Guitar;
+    let guitar = render_strokes(&audio_root(), vec![note.clone()]);
+    note.expression = None;
+    assert_eq!(guitar, render_strokes(&audio_root(), vec![note]));
 }

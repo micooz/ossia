@@ -34,6 +34,7 @@ fn piano_room_is_exclusive_to_score_playback() {
         duration_seconds: 0.12,
         velocity: Some(127),
         piano_sustain_seconds: None,
+        expression: None,
         piano_balance_gain: None,
         unpitched: None,
         ornament_anchor: None,

@@ -38,6 +38,18 @@ pub enum SampleInstrument {
 }
 
 impl SampleInstrument {
+    /// Gate overlap for connected pitches. Winds rearticulate faster than bowed strings.
+    /// Zero also excludes decaying and one-shot samples from continuous dynamics.
+    pub fn legato_seconds(self) -> f64 {
+        use SampleInstrument::*;
+        match self {
+            Violin | Viola | Cello | Contrabass | Strings | Erhu => 0.038,
+            Piccolo | Flute | Oboe | Clarinet | Bassoon => 0.018,
+            Horn | Trumpet | Trombone | Tuba => 0.026,
+            _ => 0.,
+        }
+    }
+
     /// Available banks in menu order.
     pub const ALL: &'static [Self] = &[
         Self::Piano,

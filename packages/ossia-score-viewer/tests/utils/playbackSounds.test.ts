@@ -1,6 +1,10 @@
 import { expect, test } from 'vite-plus/test';
 
-import { auditionAttacks, pianoPerformance } from '../../src/utils/playbackSounds.ts';
+import {
+  auditionAttacks,
+  scorePerformance,
+  soundingDuration,
+} from '../../src/utils/playbackSounds.ts';
 import { playback } from '../playback-data.ts';
 
 test('unison auditions keep each release and velocity regardless of MIDI order', () => {
@@ -38,8 +42,22 @@ test('a single-key audition omits the inferred pedal tail', () => {
 
 test('piano performance follows the selected bank and supports older scores', () => {
   const note = playback([]).notes[0]!;
-  expect(pianoPerformance(note, 'piano')).toEqual({ gain: 1 });
+  expect(scorePerformance(note, 'piano')).toEqual({ gain: 1 });
   note.pianoBalanceGain = 0.75;
-  expect(pianoPerformance(note, 'piano')).toEqual({ gain: 0.75 });
-  expect(pianoPerformance(note, 'guitar')).toBeUndefined();
+  expect(scorePerformance(note, 'piano')).toEqual({ gain: 0.75 });
+  expect(scorePerformance(note, 'guitar')).toBeUndefined();
+});
+
+test('slurs and envelopes follow the selected sustained bank and leave auditions dry', () => {
+  const timeline = playback([]);
+  const note = timeline.notes[0]!;
+  note.expression = { legato: true, endGain: 1.18 };
+  expect(scorePerformance(note, 'flute')).toEqual({ gain: 1, endGain: 1.18 });
+  expect(scorePerformance(note, 'guitar')).toBeUndefined();
+  expect(scorePerformance(note, 'piano')).toEqual({ gain: 1 });
+  expect(soundingDuration(note, 'violin')).toBeCloseTo(0.838);
+  expect(soundingDuration(note, 'flute')).toBeCloseTo(0.818);
+  expect(soundingDuration(note, 'horn')).toBeCloseTo(0.826);
+  expect(soundingDuration(note, 'guitar')).toBe(0.8);
+  expect(auditionAttacks(timeline, [timeline.groups[0]!], null)[0]?.duration).toBe(0.8);
 });

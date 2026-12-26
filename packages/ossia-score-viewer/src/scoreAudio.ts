@@ -53,7 +53,12 @@ interface Voice {
   source: AudioBufferSourceNode;
   gain: GainNode;
   when: number;
-  envelope?: { end: number; release: number; level: number };
+  envelope?: {
+    end: number;
+    release: number;
+    level: number;
+    ramp?: { start: number; level: number };
+  };
   stopAt?: number;
   boundary?: { fade: GainNode; time: number };
   choke?: { group: ChokeGroup; part: string; fade: GainNode; start?: number };
@@ -232,7 +237,7 @@ export class ScoreAudio {
     offset = 0,
     attack?: Attack,
     boundary?: number,
-    performance?: { gain: number },
+    performance?: { gain: number; endGain?: number },
   ) {
     const generation = this.generation;
     const state = this.loaded ?? (await this.load([instrument]));
@@ -277,14 +282,22 @@ export class ScoreAudio {
         if (sampleOffset >= buffer.duration) continue;
         // A seek into a resonant stroke resumes its fade at the elapsed level.
         const fade = Math.min(tremolo?.fadeSeconds ?? 0, offset + length);
-        if (offset < fade) {
+        const endGain = performance?.endGain ?? 1;
+        const releaseLevel = level * endGain;
+        let ramp;
+        if (endGain !== 1 && length > 0) {
+          const progress = offset / (offset + length);
+          ramp = { start: when, level: level + (releaseLevel - level) * progress };
+          gain.gain.setValueAtTime(ramp.level, when);
+          gain.gain.linearRampToValueAtTime(releaseLevel, when + length);
+        } else if (offset < fade) {
           gain.gain.setValueAtTime(level * (offset / fade), when);
           gain.gain.linearRampToValueAtTime(level, when + (fade - offset));
         } else gain.gain.setValueAtTime(level, when);
         if (!oneShot) {
-          gain.gain.setValueAtTime(level, when + length);
+          if (endGain === 1) gain.gain.setValueAtTime(level, when + length);
           gain.gain.exponentialRampToValueAtTime(
-            (0.001 * level) / MASTER_GAIN,
+            (0.001 * releaseLevel) / MASTER_GAIN,
             when + length + release,
           );
         }
@@ -308,7 +321,7 @@ export class ScoreAudio {
         if (space) output.connect(space);
         source.start(when, sampleOffset);
         if (!oneShot) {
-          voice.envelope = { end: when + length, release, level };
+          voice.envelope = { end: when + length, release, level: releaseLevel, ramp };
           voice.stopAt = when + length + release + 0.02;
           source.stop(voice.stopAt);
         }
@@ -372,11 +385,19 @@ export class ScoreAudio {
       }
       const envelope = voice.envelope;
       if (!envelope || envelope.end <= now) continue;
-      envelope.end = now + (envelope.end - now) * ratio;
+      const previousEnd = envelope.end;
+      envelope.end = now + (previousEnd - now) * ratio;
       const { end, release, level } = envelope;
       const gain = voice.gain.gain;
       gain.cancelScheduledValues(now);
-      gain.setValueAtTime(level, end);
+      const ramp = envelope.ramp;
+      if (ramp) {
+        // Anchor the interpolated level before replacing the rest of the ramp.
+        ramp.level += (level - ramp.level) * ((now - ramp.start) / (previousEnd - ramp.start));
+        ramp.start = now;
+        gain.setValueAtTime(ramp.level, now);
+        gain.linearRampToValueAtTime(level, end);
+      } else gain.setValueAtTime(level, end);
       gain.exponentialRampToValueAtTime((0.001 * level) / MASTER_GAIN, end + release);
       voice.stopAt = end + release + 0.02;
       voice.source.stop(voice.stopAt);

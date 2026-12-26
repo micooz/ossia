@@ -78,6 +78,7 @@ fn a_shared_anchor_requires_matching_piano_pitches_and_a_unique_attack() {
     let attack = |pitch, instrument, part: &str| {
         (
             PlaybackNote {
+                expression: None,
                 piano_balance_gain: None,
                 piano_sustain_seconds: None,
                 part_id: part.into(),

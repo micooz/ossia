@@ -153,6 +153,14 @@ fn clip_playback(
                 // attacks after applying the user's actual sample-bank overrides.
                 start_seconds: note.start_seconds - bounds.start,
                 duration_seconds: end - start,
+                // The clipped duration already includes any slur overlap. A
+                // right-edge cut must not compress the remaining crescendo.
+                expression: note.expression.map(|mut expression| {
+                    let progress = (end - note.start_seconds) / note.sounding_duration_seconds();
+                    expression.end_gain = 1. + (expression.end_gain - 1.) * progress;
+                    expression.legato = false;
+                    expression
+                }),
                 piano_sustain_seconds: None,
                 ..note
             })

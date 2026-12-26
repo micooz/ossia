@@ -332,3 +332,51 @@ test('calibrated piano preloads just the adjacent layers and blends from the sam
   ];
   expected.forEach((value, i) => expect(result.levels[i]).toBeCloseTo(value, 5));
 });
+
+test('a sustained crescendo resumes and changes speed without resetting its level', async ({
+  context,
+}) => {
+  const bank = {
+    samples: [{ pitch: 60, name: 'C4', ogg: 'salamander/C4.ogg', mp3: 'salamander/C4.mp3' }],
+  };
+  await context.route('**/audio/manifest.json', (route) =>
+    route.fulfill({ json: { instruments: { flute: bank } } }),
+  );
+  const { page } = await pageWithPlayback(context, playback([system(1, 0, 2)]));
+  const levels = await page.evaluate(
+    async (path) => {
+      const { ScoreAudio }: typeof import('@ossia/viewer/scoreAudio.ts') = await import(path);
+      const rate = 48000;
+      const clock = new OfflineAudioContext(1, 2 * rate, rate);
+      Object.defineProperty(window, 'AudioContext', {
+        value: function () {
+          return clock;
+        },
+      });
+      clock.decodeAudioData = async () => {
+        const sample = clock.createBuffer(1, 3 * rate, rate);
+        sample.getChannelData(0).fill(0.25);
+        return sample;
+      };
+      const audio = new ScoreAudio();
+      await audio.load(['flute']);
+      const note = { partId: 'woodwind', velocity: 127 };
+      // Start a quarter of the way through a two-second ramp, then double the tempo halfway.
+      await audio.play([60], 0, 1.5, 'flute', true, 0.5, note, undefined, {
+        gain: 1,
+        endGain: 1.4,
+      });
+      const paused = clock.suspend(0.5);
+      const rendered = clock.startRendering();
+      await paused;
+      audio.retime(clock.currentTime, 0.5);
+      await clock.resume();
+      const samples = (await rendered).getChannelData(0);
+      return [0, 0.49, 0.51, 0.75, 0.99].map((t) => samples[Math.round(t * rate)]! / samples[0]!);
+    },
+    await viewerModuleUrl(page, 'scoreAudio.ts'),
+  );
+  [1.1, 1.198, 1.204, 1.3, 1.396].forEach((gain, i) =>
+    expect(levels[i]).toBeCloseTo(gain / 1.1, 2),
+  );
+});

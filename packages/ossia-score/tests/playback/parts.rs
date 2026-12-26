@@ -73,6 +73,7 @@ fn piano_staves_share_a_setting_without_merging_other_instruments() {
         .map(|track| {
             (
                 PlaybackNote {
+                    expression: None,
                     piano_balance_gain: None,
                     piano_sustain_seconds: None,
                     unpitched: None,
@@ -168,6 +169,7 @@ fn program_change_is_applied_to_later_notes_even_with_a_named_staff() {
     let mut notes = vec![
         (
             PlaybackNote {
+                expression: None,
                 piano_balance_gain: None,
                 piano_sustain_seconds: None,
                 unpitched: None,
@@ -187,6 +189,7 @@ fn program_change_is_applied_to_later_notes_even_with_a_named_staff() {
         ),
         (
             PlaybackNote {
+                expression: None,
                 piano_balance_gain: None,
                 piano_sustain_seconds: None,
                 unpitched: None,
@@ -259,6 +262,7 @@ fn context_identifier_does_not_override_explicit_midi_instrument() {
     let programs = crate::instruments::ProgramTimeline::new(&midi);
     let mut notes = vec![(
         PlaybackNote {
+            expression: None,
             piano_balance_gain: None,
             piano_sustain_seconds: None,
             unpitched: None,
@@ -323,6 +327,7 @@ fn unique_staff_identity_survives_reordering_and_ambiguous_identity_does_not() {
             .map(|track| {
                 (
                     PlaybackNote {
+                        expression: None,
                         piano_balance_gain: None,
                         piano_sustain_seconds: None,
                         unpitched: None,
@@ -389,6 +394,7 @@ fn staff_label_cannot_replace_a_program_without_a_matching_bank() {
     let programs = crate::ProgramTimeline::new(&midi);
     let mut notes = [(
         PlaybackNote {
+            expression: None,
             piano_balance_gain: None,
             piano_sustain_seconds: None,
             unpitched: None,

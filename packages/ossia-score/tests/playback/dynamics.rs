@@ -112,3 +112,32 @@ fn do_not_spread_accented_or_custom_levels() {
         );
     }
 }
+
+#[test]
+fn italic_directions_shape_steady_attacks_only_on_their_own_staff() {
+    for (direction, target, mid) in [("dim.", 69, 77), ("cresc.", 95, 91)] {
+        let upper = format!(
+            r#"c'4_\markup\italic "{direction}" d'4 e'4\{}"#,
+            if target == 69 { "p" } else { "f" }
+        );
+        assert_eq!(
+            play(&upper, r"c4\mf d4 e4", [86, 86, target, 86, 86, 86]),
+            [86, 86, 86, mid, 86, target]
+        );
+        assert_eq!(
+            play(&upper, r"c4\mf d4 e4", [86, 82, target, 86, 86, 86]),
+            [86, 86, 86, 82, 86, target]
+        );
+    }
+}
+
+#[test]
+fn text_does_not_add_a_second_ramp_to_an_explicit_hairpin() {
+    for upper in [
+        r#"c'4_\markup\italic "cresc."\< d'4 e'4\!"#,
+        r#"c'4\<_\markup { \italic "dim." } d'4 e'4\!"#,
+        r#"c'4^\markup { \italic "dim." "the lights" } d'4 e'4"#,
+    ] {
+        assert_eq!(play(upper, "c4 d4 e4", [90; 6]), [90; 6]);
+    }
+}

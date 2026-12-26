@@ -14,6 +14,7 @@ fn play(upper: &[&[u8]], lower: &[&[u8]]) -> [Vec<Option<f64>>; 2] {
                     PlaybackNote {
                         pitch,
                         piano_sustain_seconds: None,
+                        expression: None,
                         piano_balance_gain: None,
                         instrument: SampleInstrument::Piano,
                         part_id: "piano".into(),

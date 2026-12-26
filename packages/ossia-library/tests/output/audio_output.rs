@@ -16,6 +16,7 @@ fn clips_playback_to_overlapping_measure_range() {
                 unpitched: None,
                 velocity: None,
                 piano_sustain_seconds: None,
+                expression: None,
                 piano_balance_gain: None,
                 tremolo: None,
                 ornament_anchor: None,
@@ -29,6 +30,7 @@ fn clips_playback_to_overlapping_measure_range() {
                 unpitched: None,
                 velocity: None,
                 piano_sustain_seconds: None,
+                expression: None,
                 piano_balance_gain: None,
                 tremolo: None,
                 ornament_anchor: None,
@@ -42,6 +44,7 @@ fn clips_playback_to_overlapping_measure_range() {
                 unpitched: None,
                 velocity: None,
                 piano_sustain_seconds: None,
+                expression: None,
                 piano_balance_gain: None,
                 tremolo: None,
                 ornament_anchor: None,
@@ -55,6 +58,7 @@ fn clips_playback_to_overlapping_measure_range() {
                 unpitched: None,
                 velocity: None,
                 piano_sustain_seconds: None,
+                expression: None,
                 piano_balance_gain: None,
                 tremolo: None,
                 ornament_anchor: None,
@@ -80,6 +84,18 @@ fn clips_playback_to_overlapping_measure_range() {
             y1: 1.0,
         }],
     };
+    let mut held = playback.clone();
+    let violin = &mut held.notes[2];
+    violin.expression = Some(NoteExpression {
+        end_gain: 1.4,
+        legato: true,
+    });
+    violin.duration_seconds = 4.0 - SampleInstrument::Violin.legato_seconds();
+    let excerpt = clip_playback(held, 3.5..4.5, 3).unwrap();
+    let held = &excerpt.notes[0];
+    assert_eq!(held.start_seconds, -1.);
+    assert_eq!(held.sounding_duration_seconds(), 1.);
+    assert_eq!(held.expression.unwrap().end_gain, 1.2);
     let clipped = clip_playback(playback, 2.0..6.0, 3).unwrap();
     assert_eq!(clipped.notes[2].part_id, "b");
     assert_eq!(clipped.notes[2].instrument, SampleInstrument::Violin);
@@ -110,6 +126,7 @@ fn excerpt_distinguishes_earlier_hits_and_preserves_compatible_settings() {
                 unpitched: DrumSound::from_midi(38).map(Into::into),
                 velocity: Some(98),
                 piano_sustain_seconds: None,
+                expression: None,
                 piano_balance_gain: None,
                 tremolo: None,
                 ornament_anchor: None,
@@ -181,6 +198,7 @@ fn excerpt_clips_inferred_pedal_after_resolving_the_instrument() {
             piano_sustain_seconds: Some(0.45),
             unpitched: None,
             velocity: Some(69),
+            expression: None,
             piano_balance_gain: None,
             tremolo: None,
             ornament_anchor: None,

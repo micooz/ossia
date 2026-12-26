@@ -7,6 +7,7 @@ mod balance;
 mod columns;
 mod dynamics;
 mod engraved;
+mod expression;
 mod fallback;
 mod fermatas;
 mod geometry;
@@ -269,6 +270,7 @@ fn build_timeline(
                 .ok_or_else(|| unsupported("playback requires note-off timing"))?;
             notes.push((
                 PlaybackNote {
+                    expression: None,
                     piano_balance_gain: None,
                     piano_sustain_seconds: None,
                     unpitched: note.unpitched(),
@@ -360,11 +362,19 @@ fn build_timeline(
                 .iter()
                 .flat_map(|p| &p.objects)
                 .any(|o| o.kind == "DynamicText");
+    let expression = piano_balance
+        || index.source().contains(r"\markup")
+        || index.source().contains("_\"")
+        || index.source().contains("^\"")
+        || index.source().contains("-\"")
+        || notes
+            .iter()
+            .any(|(n, ..)| n.instrument.legato_seconds() > 0.);
     let has_unpitched = notes.iter().any(|(note, ..)| note.unpitched.is_some());
     if !pages.is_empty()
         && !groups.is_empty()
         && !notes.is_empty()
-        && (piano_dynamics || has_unpitched || has_graces || !ornaments.is_empty())
+        && (expression || piano_dynamics || has_unpitched || has_graces || !ornaments.is_empty())
     {
         let mut attacks = matching::head_attacks(
             layout,
@@ -382,6 +392,9 @@ fn build_timeline(
                 &mut notes,
                 if piano_balance { &timeline.times } else { &[] },
             );
+        }
+        if expression {
+            expression::apply(index, &attacks, &groups, &mut notes, ppqn);
         }
         if has_unpitched {
             // Recover the written technique, then exclude percussion from melodic ornaments.
