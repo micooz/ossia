@@ -7,9 +7,23 @@ import { expect, test, type Page } from '@playwright/test';
 const slug = 'fur-elise';
 const url = '/scores/' + slug + '/';
 const session: ReturnType<Crypto['randomUUID']> = 'ea9656fb-87f7-4665-8dbc-7250252aecf8';
-const endpoint =
-  'http://127.0.0.1:3213/v1/import/' + createHash('sha256').update(session).digest('hex');
+function importEndpoint(id: string) {
+  return 'http://127.0.0.1:3213/v1/import/' + createHash('sha256').update(id).digest('hex');
+}
+const endpoint = importEndpoint(session);
 const hello = { session, importProtocol: 1, supportedSnapshotVersions: [1], existing: false };
+
+// The first launch keeps polling while the dialog is open. Only the next
+// launch should receive the simulated desktop response.
+async function mockRetry(page: Page, status: 200 | 426) {
+  const retrySession: ReturnType<Crypto['randomUUID']> = '96d8f891-ef9b-45db-838a-df985391bc41';
+  await page.route(importEndpoint(retrySession), (route) =>
+    route.fulfill({ status, json: { ...hello, session: retrySession, existing: status === 200 } }),
+  );
+  await page.evaluate((id) => {
+    crypto.randomUUID = () => id;
+  }, retrySession);
+}
 
 async function open(page: Page, enable = true, ly?: string) {
   const sourceHash = ly && createHash('sha256').update(ly).digest('hex');
@@ -233,14 +247,11 @@ test('only a repeated unconfirmed launch offers offline import and dismissal res
 test('a retry can still confirm an incompatible app instead of offering an offline file', async ({
   page,
 }) => {
-  let outdated = false;
-  await page.route(endpoint, (route) =>
-    outdated ? route.fulfill({ status: 426, json: hello }) : route.abort(),
-  );
+  await page.route(endpoint, (route) => route.abort());
   await open(page);
   const again = page.getByRole('button', { name: '重新打开' });
   await expect(again).toBeVisible();
-  outdated = true;
+  await mockRetry(page, 426);
   await again.click();
   const dialog = page.getByRole('dialog', { name: '需要更新 Ossia' });
   await expect(dialog).toBeVisible();
@@ -360,10 +371,7 @@ test('installation dialog closes, reopens and retries without native dialog meth
     for (const key of ['show', 'showModal', 'close'])
       Reflect.deleteProperty(HTMLDialogElement.prototype, key);
   });
-  let connected = false;
-  await page.route(endpoint, (route) =>
-    connected ? route.fulfill({ json: { ...hello, existing: true } }) : route.abort(),
-  );
+  await page.route(endpoint, (route) => route.abort());
   const button = await open(page);
   const dialog = page.getByRole('dialog', { name: '没有打开 Ossia？' });
   await expect(dialog).toBeVisible();
@@ -375,7 +383,7 @@ test('installation dialog closes, reopens and retries without native dialog meth
   await expect(dialog).toBeHidden();
   await button.click();
   await expect(dialog).toBeVisible();
-  connected = true;
+  await mockRetry(page, 200);
   await dialog.getByRole('button', { name: '重新打开' }).click();
   await expect(button).toBeEnabled();
   await expect(page.locator('.import-dialog')).toBeHidden();
