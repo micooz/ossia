@@ -232,7 +232,7 @@ async fn verify_reopened_import(offline: bool) {
         .is_none());
 }
 
-#[cfg(all(debug_assertions, target_os = "macos"))]
+#[cfg(all(debug_assertions, any(target_os = "macos", windows)))]
 #[test]
 fn local_publications_are_exclusive_to_the_project_library() {
     let project = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -240,11 +240,18 @@ fn local_publications_are_exclusive_to_the_project_library() {
         .nth(2)
         .unwrap();
     assert_eq!(development_root(&project.join(".ossia")), Some(project));
+    let canonical = project.canonicalize().unwrap().join(".ossia");
+    assert_eq!(development_root(&canonical), Some(project));
+    assert_eq!(
+        development_root(Path::new(&path_text(&canonical))),
+        Some(project)
+    );
+    assert!(development_root(&project.join(".ossia-dev")).is_none());
     let other = tempfile::tempdir().unwrap();
     assert!(development_root(&other.path().join(".ossia")).is_none());
 }
 
-#[cfg(all(debug_assertions, target_os = "macos"))]
+#[cfg(all(debug_assertions, any(target_os = "macos", windows)))]
 #[test]
 fn development_publications_only_read_bounded_local_score_assets() {
     let root = tempfile::tempdir().unwrap();

@@ -71,14 +71,17 @@ fn unavailable(error: impl std::fmt::Display) -> AppError {
     AppError::new(ErrorCode::RuntimeUnavailable, error.to_string())
 }
 
-#[cfg(all(debug_assertions, target_os = "macos"))]
+#[cfg(all(debug_assertions, any(target_os = "macos", windows)))]
 fn development_root(home: &Path) -> Option<&'static Path> {
     // The same backend may be started by the CLI, dev server or Finder.
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().nth(2)?;
-    (home == root.join(".ossia")).then_some(root)
+    // Windows canonicalizes the runtime directory with a verbatim prefix.
+    // Resolve the checkout only, never follow a library symlink into another home.
+    let checkout = root.canonicalize().ok()?;
+    (path_text(home) == path_text(checkout.join(".ossia"))).then_some(root)
 }
 
-#[cfg(all(debug_assertions, target_os = "macos"))]
+#[cfg(all(debug_assertions, any(target_os = "macos", windows)))]
 fn development_file(root: &Path, slug: &str, file: &str, max: u64) -> Result<Vec<u8>> {
     check_slug(slug)?;
     if !matches!(file, "manifest.json" | "score.ly") {
@@ -172,7 +175,7 @@ impl Runtime {
     pub(crate) fn website_import(&self, request: Request) -> Result<Value> {
         self.import_published(request, |slug, file, limit| {
             // Never accept a source path or server from a link or browser.
-            #[cfg(all(debug_assertions, target_os = "macos"))]
+            #[cfg(all(debug_assertions, any(target_os = "macos", windows)))]
             if let Some(root) = development_root(self.library.home()) {
                 return development_file(root, slug, file, limit);
             }
