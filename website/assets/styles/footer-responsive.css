@@ -37,6 +37,27 @@ footer {
   color: #fff;
   text-decoration: underline;
 }
+html:not([data-page='scores']) .catalog-notice,
+html[lang='zh'] .catalog-notice [lang='en'],
+html[lang='en'] .catalog-notice [lang='zh'] {
+  display: none;
+}
+.catalog-notice {
+  margin-block: 0.75rem 0;
+  color: #b7b09e;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.catalog-notice a {
+  color: #ded8c7;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  white-space: nowrap;
+}
+.catalog-notice a:hover {
+  color: #fff;
+}
 html:has(.lightbox[open]) {
   /* Leave the backdrop the full viewport and reserve the gutter inside the page. */
   overflow: hidden;
