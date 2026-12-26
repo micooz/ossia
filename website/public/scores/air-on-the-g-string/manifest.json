@@ -1,26 +1,26 @@
 {
   "schemaVersion": 1,
-  "revision": "abd49e65de1521d087f61e0cab64aeb30370fef44f0dabf2e24dd5b8c2b90b74",
+  "revision": "f48bfacf5095067e9ba4a2bf408b45ee0e99fc5ec3f47c5ac62ca6920d272832",
   "instruments": [
     "guitar"
   ],
   "render": {
-    "renderKey": "fa13fbcb61695e0c20d0c57e6c59e80c01ef7ff53dc29776fdd7ea6ebf31b744",
+    "renderKey": "3047ee125710bae94a59503c42fe614696b53002f3cf81717e58263fd31c89e8",
     "manifest": {
-      "sourceHash": "27e31a1ec42b74fa68926fd140d1df2138556f86b226b061a8ba320e8d74d18a",
-      "optionsHash": "88484793f7dc3a87a5a5bc2421e589cce501012aca80a3932bad6d0231a455be",
+      "sourceHash": "a7bc75c25dd07a8e7aec2fa3ffb96b18410a2afc8cff5cd53829c475a81c69df",
+      "optionsHash": "8d1bb5e24274b57c7c3fef62b2edd7f579b7bd980d61c6f16fab72a2c3b658be",
       "engineBuildId": "",
       "pages": [
         {
           "page": 1,
           "path": "pages/1.svg",
-          "sha256": "9fa41ecef3e9da16c57931ad8e59f92e267a83725cb9163c0a35c924e2ed8672",
+          "sha256": "56e58f4eaaf5c20246a4288249debf4bac8eee6cafb672a6906835838b8e81aa",
           "bytes": 446334
         },
         {
           "page": 2,
           "path": "pages/2.svg",
-          "sha256": "b13ce0a65e726c90efd569306a1757415052c3f680c3d59e64f18e80c1d7d5cb",
+          "sha256": "3d08df91399ac9a2c7f17aa63783ef86a524ab7d5158c1ae11736c426c3d13ae",
           "bytes": 473387
         }
       ],
@@ -46,5 +46,10 @@
   "categories": [
     "guitar"
   ],
-  "order": 8
+  "order": 8,
+  "import": {
+    "source": "score.ly",
+    "sourceHash": "a7bc75c25dd07a8e7aec2fa3ffb96b18410a2afc8cff5cd53829c475a81c69df",
+    "instruments": {}
+  }
 }

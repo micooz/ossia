@@ -46,5 +46,10 @@
   "source": {
     "zh": "视频配乐",
     "en": "Video soundtrack"
+  },
+  "import": {
+    "source": "score.ly",
+    "sourceHash": "04fc70cc91098b0eb7bf7d911515256ce0a33305e432a2bcf326c4b8db5d53ff",
+    "instruments": {}
   }
 }

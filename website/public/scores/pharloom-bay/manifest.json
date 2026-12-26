@@ -44,5 +44,10 @@
   "source": {
     "zh": "《空洞骑士：丝之歌》",
     "en": "Hollow Knight: Silksong"
+  },
+  "import": {
+    "source": "score.ly",
+    "sourceHash": "dc25f71b228ef639834e800e798584e80c33e74a2bbad0f1ac49987dcd316d03",
+    "instruments": {}
   }
 }

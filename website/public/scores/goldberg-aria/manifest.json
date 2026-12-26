@@ -46,5 +46,10 @@
   "categories": [
     "piano"
   ],
-  "order": 3
+  "order": 3,
+  "import": {
+    "source": "score.ly",
+    "sourceHash": "1bb75f210734d2916fcbd634647af38f150a33223e1c86965a6f8baedf29e725",
+    "instruments": {}
+  }
 }

@@ -50,5 +50,10 @@
   "categories": [
     "guitar"
   ],
-  "order": 6
+  "order": 6,
+  "import": {
+    "source": "score.ly",
+    "sourceHash": "8ba0662473542b500c6b833674dd371cefc78b047fee2fcd84f977cf81b71718",
+    "instruments": {}
+  }
 }

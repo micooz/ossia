@@ -44,5 +44,10 @@
   "source": {
     "zh": "《影之刃零》",
     "en": "Phantom Blade Zero"
+  },
+  "import": {
+    "source": "score.ly",
+    "sourceHash": "88524d6c5f2282b4e6d2def320a1f91916523f4024cbbf8ea5295d6fbc3c5911",
+    "instruments": {}
   }
 }

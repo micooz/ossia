@@ -59,5 +59,10 @@
   "categories": [
     "ensemble"
   ],
-  "order": 7
+  "order": 7,
+  "import": {
+    "source": "score.ly",
+    "sourceHash": "5b6df6e376678ffcce380c3be69970fb1294b766acc67ccd2241c884a188494e",
+    "instruments": {}
+  }
 }
