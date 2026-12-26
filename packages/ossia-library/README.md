@@ -10,6 +10,27 @@ A document's current file and its version head are distinct. Outside tools may m
 
 A new library carries `seeds/starter-scores.pending` until the embedded starter manifest has imported. Existing libraries are never backfilled; interrupted batches skip entries whose initial source is already present.
 
+## Practice state
+
+Opening a version 4 library upgrades it to schema 5 in a transaction. Older
+builds limited to schema 4 cannot open it afterward. To test a downgrade,
+use a separate copy made while the old backend is stopped.
+
+The document owns tempo, volume, metronome and minimap preferences. Render
+keys scope view positions, loops, annotations and archived ink. Historical
+views can save their own viewport and loop for a specific version. An explicit
+clear remains a stored value so migration from another browser cannot revive
+it. These writes leave the source, modification time and version history alone.
+
+The current drawing uses its existing revision guard. Changing the active
+render saves the outgoing strokes and installs the incoming drawing in one
+transaction. The original website snapshot stays private to the library,
+including items that could not safely be mapped onto the local engraving.
+
+A website slug identifies the newest active import in the library. Moving a
+copy to the trash keeps its origin and practice data. Purging the document
+removes both. Restoring an older copy leaves a newer active import preferred.
+
 ## Edit, check and commit
 
 An edit capability identifies the owner of an active edit. Source writes require that capability, the expected source hash and, for range edits, the expected original text. Batched ranges must not overlap. Unknown workspace changes require explicit adoption.

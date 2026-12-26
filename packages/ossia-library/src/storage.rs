@@ -220,10 +220,31 @@ pub(crate) fn migrate(conn: &mut Connection, from: u32) -> Result<()> {
          PRAGMA user_version = 3;",
     ).map_err(storage_error)?;
     }
-    tx.execute_batch(
+    if from <= 3 {
+        tx.execute_batch(
         "CREATE TABLE score_settings (document_id TEXT PRIMARY KEY NOT NULL REFERENCES documents(document_id) ON DELETE CASCADE, revision INTEGER NOT NULL CHECK(revision > 0), body TEXT NOT NULL);
          PRAGMA user_version = 4;",
     ).map_err(storage_error)?;
+    }
+    tx.execute_batch(
+        "CREATE TABLE IF NOT EXISTS website_imports (
+    document_id TEXT PRIMARY KEY NOT NULL REFERENCES documents(document_id) ON DELETE CASCADE,
+    slug TEXT NOT NULL,
+    revision TEXT NOT NULL,
+    pending TEXT
+);
+CREATE INDEX IF NOT EXISTS website_slug ON website_imports(slug);
+CREATE TABLE IF NOT EXISTS score_memory (
+    document_id TEXT NOT NULL REFERENCES documents(document_id) ON DELETE CASCADE,
+    scope TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    revision INTEGER NOT NULL CHECK(revision > 0),
+    body TEXT NOT NULL,
+    PRIMARY KEY(document_id, scope, kind)
+);
+PRAGMA user_version = 5;",
+    )
+    .map_err(storage_error)?;
     tx.commit().map_err(storage_error)?;
     Ok(())
 }

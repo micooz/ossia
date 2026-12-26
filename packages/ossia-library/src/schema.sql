@@ -37,6 +37,21 @@ CREATE TABLE score_settings (
     revision INTEGER NOT NULL CHECK(revision > 0),
     body TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS website_imports (
+    document_id TEXT PRIMARY KEY NOT NULL REFERENCES documents(document_id) ON DELETE CASCADE,
+    slug TEXT NOT NULL,
+    revision TEXT NOT NULL,
+    pending TEXT
+);
+CREATE INDEX IF NOT EXISTS website_slug ON website_imports(slug);
+CREATE TABLE IF NOT EXISTS score_memory (
+    document_id TEXT NOT NULL REFERENCES documents(document_id) ON DELETE CASCADE,
+    scope TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    revision INTEGER NOT NULL CHECK(revision > 0),
+    body TEXT NOT NULL,
+    PRIMARY KEY(document_id, scope, kind)
+);
 CREATE TABLE edits (
     edit_id TEXT PRIMARY KEY NOT NULL,
     document_id TEXT NOT NULL REFERENCES documents(document_id),

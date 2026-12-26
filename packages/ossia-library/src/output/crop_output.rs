@@ -25,7 +25,7 @@ impl Library {
         directory_name: &str,
         context: &RunContext,
     ) -> Result<OutputBatchOutcome> {
-        let drawing = self.drawing_for_output(request)?;
+        let drawing = self.drawing_for_output(engine, request)?;
         self.crop_into(
             engine,
             request,
@@ -46,7 +46,7 @@ impl Library {
         output_path: &Path,
         context: &RunContext,
     ) -> Result<OutputBatchOutcome> {
-        let drawing = self.drawing_for_output(request)?;
+        let drawing = self.drawing_for_output(engine, request)?;
         self.crop_into(
             engine,
             request,

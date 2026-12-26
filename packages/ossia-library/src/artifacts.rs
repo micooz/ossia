@@ -3,13 +3,21 @@ use std::io::Write;
 
 /// Includes document ownership so identical sources in different documents cannot be confused.
 pub fn render_key(document: DocumentId, render: &RenderManifest) -> ContentHash {
-    ContentHash::of(
-        format!(
-            "{document}:{}:{}:{}",
-            render.source_hash, render.engine_build_id, render.options_hash
-        )
-        .as_bytes(),
+    render_identity(
+        document,
+        &render.source_hash,
+        &render.engine_build_id,
+        &render.options_hash,
     )
+}
+
+pub(crate) fn render_identity(
+    document: DocumentId,
+    source: &ContentHash,
+    engine: &str,
+    options: &ContentHash,
+) -> ContentHash {
+    ContentHash::of(format!("{document}:{source}:{engine}:{options}").as_bytes())
 }
 
 impl Library {
@@ -180,7 +188,7 @@ impl Library {
         destination: &Path,
         context: &RunContext,
     ) -> Result<OutputOutcome> {
-        let drawing = self.drawing_for_output(request)?;
+        let drawing = self.drawing_for_output(engine, request)?;
         self.output_with_drawing(engine, request, destination, context, drawing.as_ref())
     }
 
