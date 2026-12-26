@@ -49,5 +49,14 @@
     "source": "score.ly",
     "sourceHash": "d28e036cd23d9179edc3ba3e424f1b2bd47f869d63bf6754d6459d85587e265f",
     "instruments": {}
+  },
+  "rights": {
+    "composition": "public-domain",
+    "edition": "John Barrow, Travels in China (1804), p. 316",
+    "sourceUrl": "https://www.gutenberg.org/files/28729/28729-h/images/i_mooleewha.png",
+    "adaptation": {
+      "zh": "本版将原书中题为《Moo-Lee-Wha》的旋律下移纯四度，整理为 D 调笛子简谱。",
+      "en": "The historical melody printed as “Moo-Lee-Wha” was lowered a fourth and set in numbered notation for dizi in D."
+    }
   }
 }

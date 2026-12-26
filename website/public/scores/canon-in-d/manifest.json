@@ -64,5 +64,14 @@
     "source": "score.ly",
     "sourceHash": "5b6df6e376678ffcce380c3be69970fb1294b766acc67ccd2241c884a188494e",
     "instruments": {}
+  },
+  "rights": {
+    "composition": "public-domain",
+    "edition": "Gustav Beckmann, Archiv für Musikwissenschaft I (1919), pp. 271–274",
+    "sourceUrl": "https://archive.org/details/ArchivFrMusikwissenschaft011918-19/page/271/mode/2up",
+    "adaptation": {
+      "zh": "三把小提琴保留原曲的卡农声部，大提琴演奏通奏低音。播放速度由本版设定。",
+      "en": "Three violins retain the canon, with cello playing the continuo. The playback tempo is editorial."
+    }
   }
 }

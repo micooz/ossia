@@ -12,6 +12,7 @@ import { ExportPreview } from './ExportPreview.tsx';
 import { ScoreExportButton } from './ScoreExportButton.tsx';
 import { ScoreHeaderActions } from './ScoreHeaderActions.tsx';
 import { ScoreHelpDialog } from './ScoreHelpDialog.tsx';
+import { ScoreInfoDialog } from './ScoreInfoDialog.tsx';
 import { ScoreQrCode } from './ScoreQrCode.tsx';
 import { ScoreSettingsDialog } from './ScoreSettingsDialog.tsx';
 import { ScoreTitleSelector } from './ScoreTitleSelector.tsx';
@@ -88,7 +89,7 @@ export function PublishedHeader({
   ];
   return (
     <>
-      <header className="bar score-topbar">
+      <header className="bar score-topbar" data-score-info={score.rights ? true : undefined}>
         <div className="score-document-controls">
           {navigation}
           <ScoreTitleSelector
@@ -105,10 +106,12 @@ export function PublishedHeader({
             )}
             onSelect={(item) => window.location.assign(item.href)}
           />
+          {score.rights && <ScoreInfoDialog score={score} rights={score.rights} />}
         </div>
         <div className="score-feature-slot">{children}</div>
         <ScoreHeaderActions
           versionControl={versionControl}
+          preferCompactVersion={!!score.rights}
           actions={actions}
           qrOpen={qrOpen}
           overflowOpen={overflowOpen}

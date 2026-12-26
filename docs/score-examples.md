@@ -111,6 +111,38 @@ the catalog cover. The revision covers all these resources, so a label-only
 change preserves the revision. Do not format or edit the generated resources
 by hand. Keep additional files outside the public score directory.
 
+## Credit a public domain composition
+
+For a verified public domain composition, set the bilingual `author` and
+add `rights` to its manifest. The title bar shows copyright information when
+this record is present. Within `rights`, only `adaptation` takes both `zh` and
+`en` text. Both languages share the citation, links and license details.
+Updates preserve the record, so review it whenever the source edition changes.
+
+```json
+{
+  "rights": {
+    "composition": "public-domain",
+    "edition": "Mutopia No. 979, based on the Bach-Gesellschaft edition",
+    "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=979",
+    "adaptation": {
+      "zh": "Ossia 更新了 LilyPond 语法，并调整了两页的排版。",
+      "en": "Ossia updated the LilyPond syntax and balanced the two-page layout."
+    },
+    "license": {
+      "credit": "© 2013 JD Erickson · The Mutopia Project",
+      "name": "CC BY-SA 3.0 Unported",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  }
+}
+```
+
+The public domain designation applies to the composition. Include the
+edition’s `license` when applicable, and preserve attribution, change
+notices and license links in distributed source files. Use HTTPS links.
+An absent license field makes no claim about reuse of the edition.
+
 ## Verify the site
 
 ```sh

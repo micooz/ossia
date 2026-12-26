@@ -164,6 +164,11 @@ export const enUS = {
   showScoreControls: 'Show controls in the bottom right',
   showScoreControlsHint:
     'Show layout, zoom and minimap controls in the bottom-right corner of the score page.',
+  copyrightInformation: 'Copyright information',
+  publicDomainComposition: 'Public domain composition',
+  sourceEdition: 'Source edition',
+  ossiaStatement: 'Ossia statement',
+  editionLicense: 'Edition license',
   helpAction: 'Help',
   helpTitle: 'Help',
   helpPlayback: 'Playback',

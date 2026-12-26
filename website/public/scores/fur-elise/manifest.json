@@ -57,5 +57,14 @@
     "source": "score.ly",
     "sourceHash": "050b31dab2a5036e4e08df52dfb1ea6f89b156bc1dfc5ca56974eb12f18f748f",
     "instruments": {}
+  },
+  "rights": {
+    "composition": "public-domain",
+    "edition": "Beethovens Werke, series 25, no. 298, pp. 354–356, plate B.298",
+    "sourceUrl": "https://imslp.org/wiki/F%C3%BCr_Elise,_WoO_59_(Beethoven,_Ludwig_van)",
+    "adaptation": {
+      "zh": "本版依据布赖特科普夫与黑特尔版重新制谱，并对照路德维希·诺尔 1867 年的初版校订。",
+      "en": "Engraved from the Breitkopf & Härtel edition and checked against Ludwig Nohl’s first edition (1867)."
+    }
   }
 }

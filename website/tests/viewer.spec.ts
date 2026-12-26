@@ -604,3 +604,68 @@ test('copy the title and open the current score from its row action', async ({ p
   await expect(await opened).toHaveURL(score);
   await expect(page).toHaveURL(score);
 });
+
+test('display one source citation in both languages and distinguish the edition license', async ({
+  page,
+}) => {
+  const edition = 'Reference edition (1885)';
+  const sourceUrl = 'https://example.org/source';
+  const license = {
+    credit: 'Example engraver',
+    name: 'CC BY-SA 3.0',
+    url: 'https://creativecommons.org/licenses/by-sa/3.0/',
+  };
+  const rights = {
+    composition: 'public-domain',
+    edition,
+    sourceUrl,
+    adaptation: { zh: '本版为吉他独奏改编谱。', en: 'Solo guitar arrangement.' },
+    license,
+  };
+  let show = true;
+  await page.route(score + 'manifest.json', async (route) => {
+    const manifest = await (await route.fetch()).json();
+    await route.fulfill({
+      json: {
+        ...manifest,
+        author: { zh: '作曲者', en: 'Composer' },
+        rights: show ? rights : undefined,
+      },
+    });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [language, label] of [
+    ['zh', '版权信息'],
+    ['en', 'Copyright information'],
+  ] as const) {
+    await page.goto(score);
+    await page.evaluate((lang) => localStorage.setItem('ossia-site-language', lang), language);
+    await page.reload();
+    const button = page.getByRole('button', { name: label, exact: true });
+    await expect(button).toBeInViewport({ ratio: 1 });
+    await button.click();
+    const dialog = page.getByRole('dialog', { name: label });
+    await expect(dialog.getByRole('link', { name: edition })).toHaveAttribute('href', sourceUrl);
+    await expect(dialog.locator('h3')).toHaveText(
+      language === 'zh'
+        ? ['谱源', '制谱许可', 'Ossia 声明']
+        : ['Source edition', 'Edition license', 'Ossia statement'],
+    );
+    await expect(dialog.getByText(rights.adaptation[language], { exact: true })).toHaveAttribute(
+      'lang',
+      language,
+    );
+    await expect(dialog).not.toContainText(rights.adaptation[language === 'zh' ? 'en' : 'zh']);
+    await expect(dialog).toContainText(license.credit);
+    await expect(dialog.getByRole('link', { name: license.name })).toHaveAttribute(
+      'href',
+      license.url,
+    );
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  }
+  show = false;
+  await page.reload();
+  await expect(page.locator('.score-playback-toggle')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Copyright information' })).toHaveCount(0);
+});

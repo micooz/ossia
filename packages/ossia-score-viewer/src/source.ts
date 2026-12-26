@@ -6,6 +6,14 @@ export interface ViewerScore extends ScoreSource {
   slug: string;
   title: { zh: string; en: string };
   revision: string;
+  author?: ViewerScore['title'];
+  rights?: {
+    composition: 'public-domain';
+    edition: string;
+    sourceUrl: string;
+    adaptation: ViewerScore['title'];
+    license?: { credit: string; name: string; url: string };
+  };
   render: RenderReference;
   audioBase: URL;
   /** A published, editable source is available for this revision. */
@@ -15,7 +23,10 @@ export interface ViewerScore extends ScoreSource {
 /** Resolve all assets for a score on mount. The viewer cancels pending reads on unmount. */
 export type ViewerSource = (signal: AbortSignal) => Promise<ViewerScore>;
 
-interface PublishedScore extends Pick<ViewerScore, 'slug' | 'title' | 'revision' | 'render'> {
+interface PublishedScore extends Pick<
+  ViewerScore,
+  'slug' | 'title' | 'revision' | 'render' | 'author' | 'rights'
+> {
   schemaVersion: number;
   import?: { source: string; sourceHash: string; instruments?: Record<string, string> };
 }
@@ -69,6 +80,8 @@ export function createStaticSource(
       revision,
       render,
       audioBase,
+      author: data.author,
+      rights: data.rights,
       editableSource:
         data.import?.source === 'score.ly' &&
         /^[0-9a-f]{64}$/.test(data.import.sourceHash) &&

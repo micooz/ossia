@@ -55,5 +55,14 @@
     "source": "score.ly",
     "sourceHash": "8ba0662473542b500c6b833674dd371cefc78b047fee2fcd84f977cf81b71718",
     "instruments": {}
+  },
+  "rights": {
+    "composition": "public-domain",
+    "edition": "The First Nowell, Christmas Carols (1922)",
+    "sourceUrl": "https://www.gutenberg.org/files/72492/72492-h/images/firstnowell.jpg",
+    "adaptation": {
+      "zh": "本版将传统旋律从 C 大调移至 G 大调，编配为指弹吉他独奏。",
+      "en": "The traditional melody was transposed from C to G major and arranged for fingerstyle guitar."
+    }
   }
 }

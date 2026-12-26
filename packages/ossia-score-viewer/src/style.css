@@ -32,6 +32,9 @@
     grid-template-columns: minmax(0, 1fr) min(52%, 250px);
     padding: 0.5rem 0.75rem;
   }
+  .ossia-viewer .score-topbar[data-score-info] {
+    grid-template-columns: minmax(0, 1fr) clamp(112px, 100% - 260px, 250px);
+  }
   .ossia-viewer .topbar-right {
     grid-column: 2;
   }

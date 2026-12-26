@@ -67,8 +67,30 @@ function revision(files) {
   return digest(JSON.stringify([...files].map(([name, content]) => [name, digest(content)])));
 }
 
+function nonempty(value) {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
 function bilingual(value) {
-  return ['zh', 'en'].every((key) => typeof value?.[key] === 'string' && value[key].trim());
+  return ['zh', 'en'].every((key) => nonempty(value?.[key]));
+}
+
+function sourceLink(value) {
+  if (typeof value !== 'string' || !URL.canParse(value)) return false;
+  const url = new URL(value);
+  return url.protocol === 'https:' && !url.username && !url.password;
+}
+
+function validRights(rights) {
+  const license = rights?.license;
+  return (
+    rights?.composition === 'public-domain' &&
+    nonempty(rights.edition) &&
+    sourceLink(rights.sourceUrl) &&
+    bilingual(rights.adaptation) &&
+    (license === undefined ||
+      (nonempty(license?.credit) && nonempty(license.name) && sourceLink(license.url)))
+  );
 }
 
 function checkSource(bytes, manifest, playback) {
@@ -113,6 +135,8 @@ function readScore(root, slug) {
     manifest.slug !== slug ||
     !bilingual(manifest.title) ||
     'category' in manifest ||
+    (manifest.rights !== undefined &&
+      (!bilingual(manifest.author) || !validRights(manifest.rights))) ||
     (manifest.categories !== undefined &&
       (!Array.isArray(manifest.categories) ||
         manifest.categories.some(

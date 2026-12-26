@@ -46,6 +46,27 @@ test('publish two pages with compatible sound overrides, portable metadata and s
   score.source = { zh: '曲集', en: 'Collection' };
   score.subtitle = { zh: '二重奏', en: 'Duet' };
   score.author = { zh: '原作者', en: 'Composer' };
+  score.rights = {
+    composition: 'public-domain',
+    edition: 'Example edition (1885)',
+    sourceUrl: 'https://example.org/edition',
+    adaptation: { zh: '吉他改编版。', en: 'Edited for guitar.' },
+    license: { credit: 'Editor', name: 'Example license', url: 'https://example.org/license' },
+  };
+  for (const invalid of [
+    { edition: { en: 'Edition' } },
+    { adaptation: 'Edited for guitar.' },
+    { adaptation: { en: 'Edited for guitar.' } },
+    { adaptation: { zh: '吉他改编版。', en: '  ' } },
+    { composition: 'unknown' },
+    { sourceUrl: 'javascript:void(0)' },
+    { license: null },
+    { license: { ...score.rights.license, url: 'file:///private' } },
+    { license: { ...score.rights.license, credit: '' } },
+  ]) {
+    writeFileSync(path, JSON.stringify({ ...score, rights: { ...score.rights, ...invalid } }));
+    assert.throws(() => readScores(root), /Invalid score manifest/);
+  }
   writeFileSync(path, JSON.stringify({ ...score, author: { zh: '原作者' } }));
   assert.throws(() => readScores(root), /Invalid score manifest/);
   writeFileSync(path, JSON.stringify(score));

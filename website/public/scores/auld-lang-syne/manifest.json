@@ -50,5 +50,14 @@
     "source": "score.ly",
     "sourceHash": "5f2f408635f171ab796b48512c679a1c5196194ffad97da381651e78f560b598",
     "instruments": {}
+  },
+  "rights": {
+    "composition": "public-domain",
+    "edition": "G. Willig, Philadelphia, before 1820 · Library of Congress",
+    "sourceUrl": "https://blogs.loc.gov/music/2018/12/auld-lang-syne-sharing-a-cup-of-kindness-with-old-friends/",
+    "adaptation": {
+      "zh": "第一段和副歌采用罗伯特·彭斯的歌词。旋律从 F 大调移至 G 大调，简化了装饰音，将音符时值加倍，并新配了指弹吉他伴奏。",
+      "en": "The first verse and refrain use words by Robert Burns. The tune moves from F to G major with simplified ornaments, doubled note values and a new fingerpicked accompaniment."
+    }
   }
 }
