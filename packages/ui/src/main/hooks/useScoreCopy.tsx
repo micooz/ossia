@@ -1,5 +1,5 @@
 import { describe } from '@ossia/viewer/errors.ts';
-import { Copy, X } from 'lucide-react';
+import { Copy, FileUp, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import type { useToasts } from '../../components/Toast.tsx';
@@ -14,6 +14,7 @@ import {
   scoreDragPreview,
   scoreDropKind,
 } from '../utils/scoreCopy.ts';
+import { dropScorePackage } from '../utils/scorePackage.ts';
 
 export function useScoreCopy(
   native: boolean,
@@ -24,11 +25,18 @@ export function useScoreCopy(
 ) {
   const { t } = useI18n();
   const [dropTarget, setDropTarget] = useState<EventTarget | null>(null);
+  const [packageDrop, setPackageDrop] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [imported, setImported] = useState<{ documentId: string } | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [progress, setProgress] = useState<{ offset: number; total: number } | null>(null);
   const active = useRef<AbortController | null>(null);
   const dragging = useRef(false);
-  useEffect(() => () => active.current?.abort(), [instance]);
+  // The first instance poll may complete while a file is already being read.
+  useEffect(() => () => active.current?.abort(), []);
+  useEffect(() => {
+    if (instance) return () => active.current?.abort();
+  }, [instance]);
   useEffect(() => {
     if (!copied) return;
     const timer = window.setTimeout(() => setCopied(null), 3000);
@@ -84,7 +92,11 @@ export function useScoreCopy(
       const kind = scoreDropKind(event.dataTransfer, event.target);
       if (kind === 'text') return;
       event.preventDefault();
-      const allowed = kind === 'score' && instance && !active.current && !dragging.current;
+      const allowed =
+        (kind === 'package' || (kind === 'score' && instance)) &&
+        !active.current &&
+        !dragging.current;
+      setPackageDrop(kind === 'package');
       event.dataTransfer.dropEffect = allowed ? 'copy' : 'none';
       setDropTarget(allowed ? event.target : null);
     }
@@ -97,6 +109,36 @@ export function useScoreCopy(
       dragging.current = false;
       setDropTarget(null);
     }
+    async function importFile(file: File) {
+      if (file.size > 57 * 1024 * 1024) {
+        notify(t('packageLimit'), 'error');
+        return;
+      }
+      const controller = new AbortController();
+      active.current = controller;
+      const timer = window.setTimeout(() => setImporting(true), 350);
+      try {
+        const result = await dropScorePackage(native, file, controller.signal, (slug) =>
+          window.confirm(t('packageConfirm', { slug })),
+        );
+        if (result) {
+          setCopied(null);
+          setImported(result);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          const message = describe(error);
+          notify(
+            message === 'local-library-only' ? t('packageLocal') : t('packageFailed', { message }),
+            'error',
+          );
+        }
+      } finally {
+        window.clearTimeout(timer);
+        active.current = null;
+        setImporting(false);
+      }
+    }
     function drop(event: DragEvent) {
       setDropTarget(null);
       if (!event.dataTransfer) return;
@@ -104,7 +146,16 @@ export function useScoreCopy(
       const offer = readScoreOffer(event.dataTransfer);
       if (!offer && scoreDropKind(event.dataTransfer, event.target) === 'text') return;
       event.preventDefault();
-      if (!offer || !instance || active.current) return;
+      if (active.current) return;
+      if (!offer && event.dataTransfer.types.includes('Files')) {
+        if (dragging.current) return;
+        const file = event.dataTransfer.files[0];
+        if (file && scoreDropKind(event.dataTransfer, event.target) === 'package')
+          void importFile(file);
+        else notify(t('packageInvalid'), 'error');
+        return;
+      }
+      if (!offer || !instance) return;
       if (offer.source === instance) {
         failure('score-copy-self');
         return;
@@ -154,14 +205,22 @@ export function useScoreCopy(
   }, [native, instance, origin, t, notify, openLibrary]);
   return {
     copied,
+    imported,
+    clearImported: () => setImported(null),
     overlay: (
       <>
         {dropTarget && (
           <div className="score-copy-drop" role="status">
             <div>
-              <Copy aria-hidden="true" />
-              {t('scoreCopyDrop')}
+              {packageDrop ? <FileUp aria-hidden="true" /> : <Copy aria-hidden="true" />}
+              {t(packageDrop ? 'packageDrop' : 'scoreCopyDrop')}
             </div>
+          </div>
+        )}
+        {importing && (
+          <div className="score-copy-progress" role="status">
+            <strong>{t('packageImporting')}</strong>
+            <progress />
           </div>
         )}
         {progress && (

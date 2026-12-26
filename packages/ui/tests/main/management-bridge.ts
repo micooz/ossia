@@ -98,6 +98,12 @@ export function installManagementBridge(raw: string, createModels: typeof create
       },
     ) => {
       commands.push(command);
+      if (command === 'management_drop_score') {
+        if (!(args instanceof Uint8Array) || args[0] !== 31 || args[1] !== 139)
+          throw new Error('Expected a binary package');
+        ownWindow.emitWebsiteScore?.(scores[0]!.documentId);
+        return;
+      }
       if (command === 'management_take_website_score') {
         const id = websiteScore;
         websiteScore = null;

@@ -63,6 +63,8 @@ function Library() {
           runtimeInstanceId={instance}
           lanBaseUrl={lanBaseUrl}
           copiedId={copy.copied}
+          websiteScore={copy.imported}
+          onRevealed={copy.clearImported}
           startingService={false}
           notify={show}
           onStartService={() => {}}

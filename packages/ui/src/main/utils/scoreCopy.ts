@@ -42,12 +42,13 @@ function localNetworkOrigin(origin: string) {
 // type but keep the plain ticket alongside Chrome's HTML preview.
 export function scoreDropKind(data: DataTransfer, target: EventTarget | null) {
   if (data.types.includes(MIME)) return 'score';
-  if (
-    data.types.includes('Files') ||
-    data.types.includes('text/uri-list') ||
-    !data.types.includes('text/plain')
-  )
-    return 'reject';
+  // Dragged filenames can be hidden until drop in protected data mode.
+  if (data.types.includes('Files')) {
+    const file = data.files[0];
+    if (file && (data.files.length !== 1 || !/\.ossia$/i.test(file.name))) return 'reject';
+    return 'package';
+  }
+  if (data.types.includes('text/uri-list') || !data.types.includes('text/plain')) return 'reject';
   if (target instanceof Element && target.closest('input,textarea,[contenteditable]'))
     return 'text';
   return 'score';

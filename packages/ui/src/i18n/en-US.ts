@@ -183,6 +183,14 @@ export const enUS = {
   allowLanScoreCopy: 'Allow score copying over LAN',
   allowLanScoreCopyNote:
     'When enabled on both devices, you can drag and drop to copy complete scores between them, including version history and drafts. Use only on a trusted network.',
+  packageDrop: 'Drop to import an .ossia score',
+  packageInvalid: 'Drop one .ossia score file at a time.',
+  packageLimit: 'The score file cannot exceed 57 MiB.',
+  packageLocal: 'Open the library and drop the file on the computer running Ossia.',
+  packageConfirm:
+    'Import local score?\n\nThis file contains LilyPond source that may run code during compilation. Continue only if you trust the file’s origin.\n\nScore ID: {slug}',
+  packageFailed: 'Could not import score. {message}',
+  packageImporting: 'Importing score…',
   scoreCopyDrop: 'Drop to copy score',
   scoreCopying: 'Copying score…',
   scoreCopied: 'Copied “{title}”',

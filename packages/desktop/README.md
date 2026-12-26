@@ -64,6 +64,12 @@ are selected on GET. A new score consumes one JSON POST, limited to 32 MiB.
 The [loopback envelope](../../tests/fixtures/contracts/website-import.json)
 uses version 1 and rejects embedded source.
 
+Dropping one `.ossia` file anywhere in the management window sends its
+bytes through `management_drop_score`. The command shares the file-open
+decoder, existing-score lookup, native trust prompt and library selection.
+The [browser library](../ossia-backend/README.md#website-imports) accepts
+the same files on the computer running Ossia.
+
 An `.ossia` file contains exactly one gzip member with a UTF-8
 [version 1 JSON payload](../../tests/fixtures/contracts/website-score.json).
 It embeds LilyPond source, localized titles and instrument overrides alongside

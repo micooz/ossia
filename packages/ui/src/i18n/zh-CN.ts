@@ -170,6 +170,14 @@ export const zhCN: Record<MessageKey, string> = {
   allowLanScoreCopy: '允许局域网复制乐谱',
   allowLanScoreCopyNote:
     '双方开启后，可互相拖拽复制完整乐谱，包括历史版本和草稿。请只在可信网络中使用。',
+  packageDrop: '松开以导入 .ossia 乐谱',
+  packageInvalid: '请一次拖入一个 .ossia 乐谱文件。',
+  packageLimit: '乐谱文件不能超过 57 MiB。',
+  packageLocal: '请在运行 Ossia 的电脑上打开乐谱库并拖入文件。',
+  packageConfirm:
+    '导入本地乐谱？\n\n这份文件包含 LilyPond 源谱，编译时可能运行代码。请仅在信任文件来源时继续。\n\n乐谱标识：{slug}',
+  packageFailed: '无法导入乐谱。{message}',
+  packageImporting: '正在导入乐谱…',
   scoreCopyDrop: '松开以复制乐谱',
   scoreCopying: '正在复制乐谱…',
   scoreCopied: '已复制《{title}》',

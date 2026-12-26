@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { gzipSync } from 'node:zlib';
 
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { unzipSync } from 'fflate';
@@ -833,4 +834,40 @@ test('@ci-native drum kit auditions individual heads and plays the rock groove',
   expect(await cursor.evaluate((line) => line.getBoundingClientRect().height)).toBeGreaterThan(0);
   await expect.poll(async () => Number(await cursor.getAttribute('x1'))).toBeGreaterThan(start);
   await page.screenshot({ path: test.info().outputPath('drum-playback.png') });
+});
+
+test('@ci-native browser library imports a dropped offline package once', async ({ page }) => {
+  const { runtime } = JSON.parse(await fs.readFile(path.join(home, 'run/runtime.json'), 'utf8'));
+  const bytes = gzipSync(
+    await fs.readFile(path.join(root, 'tests/fixtures/contracts/website-score.json')),
+  );
+  await page.goto(runtime.webBaseUrl);
+  await expect(page.getByPlaceholder('搜索乐谱')).toBeVisible();
+  let prompts = 0;
+  page.on('dialog', async (dialog) => {
+    prompts++;
+    expect(dialog.message()).toContain('memory-check');
+    await dialog.accept();
+  });
+  const file = await page.evaluateHandle((bytes) => {
+    const data = new DataTransfer();
+    data.items.add(new File([new Uint8Array(bytes)], '练习.ossia'));
+    return data;
+  }, Array.from(bytes));
+  for (let n = 0; n < 2; n++) {
+    await page.locator('body').dispatchEvent('dragover', { dataTransfer: file });
+    await expect(page.locator('.score-copy-drop')).toBeVisible();
+    if (n === 1) await page.screenshot({ path: test.info().outputPath('library-real.png') });
+    await page.locator('body').dispatchEvent('drop', { dataTransfer: file });
+    await expect(page.locator('[data-highlighted=true]')).toHaveCount(1, { timeout: 30000 });
+    if (n === 0) {
+      await page.screenshot({ path: test.info().outputPath('imported-real.png') });
+      await expect(page.locator('[data-highlighted=true]')).toHaveCount(0, { timeout: 8000 });
+    }
+  }
+  expect(prompts).toBe(1);
+  const docs = await cli<DocumentPage>('list');
+  expect(docs.items.filter((doc) => ['Memory check', '记忆测试'].includes(doc.title))).toHaveLength(
+    1,
+  );
 });
