@@ -17,9 +17,11 @@ const link = {
   label: 'Site',
 };
 const config = (revision, channel = link) => ({ schemaVersion: 1, revision, channels: [channel] });
-const mock = `globalThis.fetch=async url=>{
+const mock = `globalThis.fetch=async (url,options)=>{
  const server=new URL(url).hostname==='ossia.apporz.com'?'OFFICIAL':'MIRROR';
  const envelope=process.env[server];
+ if(envelope==='blocked'||!new Headers(options.headers).get('user-agent')?.startsWith('ossia-community/'))
+   return new Response(null,{status:403,headers:{'cf-ray':'example-ray','cf-mitigated':'challenge'}});
  return envelope?new Response(envelope):new Response(null,{status:404});
 }`;
 function fixture({ onTestFinished }) {
@@ -66,6 +68,13 @@ function fixture({ onTestFinished }) {
     );
   return { file, commit, envelope, build };
 }
+
+test('publication identifies itself and reports denied requests without treating them as missing', (ctx) => {
+  const { commit, build } = fixture(ctx);
+  commit(config(1));
+  build();
+  expect(() => build('blocked')).toThrow(/HTTP 403.*example-ray.*challenge/);
+});
 
 test('revision one can launch after a higher draft but cannot replace a live revision', (ctx) => {
   const { commit, build, envelope } = fixture(ctx);

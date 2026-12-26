@@ -87,13 +87,28 @@ function retainedImages() {
   return paths;
 }
 
-async function checkPublished(origin) {
-  const response = await fetch(origin + '/community/' + name, {
+async function fetchCommunity(origin, path) {
+  const url = origin + '/community/' + path;
+  const response = await fetch(url, {
+    headers: {
+      'User-Agent': 'ossia-community/1.0 (+https://github.com/micooz/ossia)',
+      Accept: path === name ? 'application/json' : 'image/png',
+    },
     cache: 'no-store',
     signal: AbortSignal.timeout(15000),
   });
+  if (!response.ok && response.status !== 404) {
+    const details = ['server', 'cf-ray', 'cf-mitigated', 'x-github-request-id', 'x-cos-request-id']
+      .filter((key) => response.headers.has(key))
+      .map((key) => key + '=' + response.headers.get(key));
+    throw new Error([url, 'HTTP ' + response.status, ...details].join(' '));
+  }
+  return response;
+}
+
+async function checkPublished(origin) {
+  const response = await fetchCommunity(origin, name);
   if (response.status === 404) return;
-  if (!response.ok) throw new Error(origin + ': HTTP ' + response.status);
   const envelope = await response.json();
   const bytes = Buffer.from(envelope.payload, 'base64');
   if (!verify(null, bytes, publicKey, Buffer.from(envelope.signature, 'base64')))
@@ -116,9 +131,7 @@ async function checkPublication() {
 async function check(origin, path, sha) {
   for (let attempt = 0; attempt < 8; attempt++) {
     try {
-      const response = await fetch(origin + '/community/' + path, {
-        signal: AbortSignal.timeout(15000),
-      });
+      const response = await fetchCommunity(origin, path);
       const bytes = Buffer.from(await response.arrayBuffer());
       if (!response.ok || digest(bytes) !== sha)
         throw new Error('Unexpected content for ' + path + ' on ' + origin);
