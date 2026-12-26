@@ -66,7 +66,7 @@ pub fn synthesize(
         groups: Vec::new(),
         systems: Vec::new(),
     };
-    audio::render_wav_with_gains(&playback, samples, context, Some(&gains))
+    audio::render(&playback, samples, context, audio::Mix::BeatInput(&gains))
 }
 
 #[cfg(test)]

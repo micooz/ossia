@@ -18,7 +18,7 @@ mod resources;
 mod source;
 mod verify;
 
-pub use audio::render_wav;
+pub use audio::{render_sound_preview, render_wav};
 pub use compile::render_options_hash;
 pub use musicxml_direct::run_worker as run_musicxml_worker;
 /// LilyPond version required by the bundled engine.

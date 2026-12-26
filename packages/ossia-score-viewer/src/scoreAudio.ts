@@ -2,6 +2,7 @@ import type { SampleInstrument, UiLanguage } from './generated/protocol.ts';
 import { type soundReasons, soundWarning } from './sounds.ts';
 import { cachedRequest, LruCache } from './utils/cache.ts';
 import { reportBrowserFailure, documentIdFromLocation } from './utils/diagnostics.ts';
+import { createPianoSpace } from './utils/pianoSpace.ts';
 import {
   sampleLayers,
   type Sample,
@@ -27,6 +28,7 @@ export async function soundCatalog(base?: URL): Promise<AudioCatalog> {
 interface AudioState {
   context: AudioContext;
   master: GainNode;
+  pianoSpace?: ConvolverNode;
   catalog: AudioCatalog;
   base: URL;
   format: 'ogg' | 'mp3';
@@ -220,7 +222,7 @@ export class ScoreAudio {
     return this.clock?.currentTime ?? 0;
   }
 
-  /** Resume gated samples at the given offset. One-shots only start at their attack. */
+  /** Resume gated samples at the given offset. Omit performance for a dry audition. */
   async play(
     pitches: readonly number[],
     start: number,
@@ -257,6 +259,11 @@ export class ScoreAudio {
         })),
       );
       if (generation !== this.generation) return;
+      // Loop boundaries must silence the entire previous pass, including its room return.
+      const space =
+        piano && boundary === undefined
+          ? (state.pianoSpace ??= createPianoSpace(state.context, state.master))
+          : undefined;
       const when = Math.max(start, state.context.currentTime);
       for (const group of bank.chokeGroups ?? []) {
         if (group.triggers.includes(ready[0]!.sample.pitch)) this.choke(group, part, when);
@@ -298,6 +305,7 @@ export class ScoreAudio {
           this.fadeBoundary(voice, when);
         }
         output.connect(state.master);
+        if (space) output.connect(space);
         source.start(when, sampleOffset);
         if (!oneShot) {
           voice.envelope = { end: when + length, release, level };
@@ -381,6 +389,11 @@ export class ScoreAudio {
     this.rotations.clear();
     this.upcoming.clear();
     if (keepTails) return;
+    // A seek or stop must also discard samples already in the convolution kernel.
+    if (this.loaded?.pianoSpace) {
+      this.loaded.pianoSpace.disconnect();
+      this.loaded.pianoSpace = undefined;
+    }
     for (const voice of this.voices) {
       voice.source.stop();
       voice.source.disconnect();

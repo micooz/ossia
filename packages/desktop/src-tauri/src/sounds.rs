@@ -355,7 +355,7 @@ pub(crate) fn preview(config: &Config, instrument: SampleInstrument) -> Result<V
         groups: vec![],
         systems: vec![],
     };
-    ossia_engine::render_wav(&playback, &audio(config)?, &context)
+    ossia_engine::render_sound_preview(&playback, &audio(config)?, &context)
 }
 
 #[cfg(test)]

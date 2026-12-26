@@ -1,4 +1,4 @@
-use ossia_engine::{render_wav, RunContext};
+use ossia_engine::{render_sound_preview, render_wav, RunContext};
 use ossia_types::{ContentHash, ErrorCode, PlaybackNote, SampleInstrument, ScorePlayback};
 use std::{io::Cursor, path::PathBuf, time::Duration};
 
@@ -153,7 +153,8 @@ fn catalog_gain_scales_rendered_samples() {
     .unwrap();
     std::fs::write(dir.path().join("manifest.json"), r#"{"instruments":{"piano":{"samples":[{"pitch":69,"ogg":"sample.ogg"}]},"violin":{"gain":2.0,"samples":[{"pitch":69,"ogg":"sample.ogg"}]}}}"#).unwrap();
     let render = |instrument| {
-        let bytes = render_wav(
+        // Compare raw bank levels before piano-specific acoustics.
+        let bytes = render_sound_preview(
             &playback(vec![PlaybackNote {
                 unpitched: None,
                 velocity: None,
@@ -699,14 +700,25 @@ fn piano_tremolo_uses_sample_offset_and_fade_in_wav() {
         duration_seconds: 0.4,
         ..stroke(69, 127, 0.)
     };
-    let original = render_strokes(root.path(), vec![note.clone()]);
+    // Crop the dry sample before the room response adds its own history.
+    let dry = |stroke| {
+        let wav =
+            render_sound_preview(&playback(vec![stroke]), root.path(), &RunContext::default())
+                .unwrap();
+        hound::WavReader::new(Cursor::new(wav))
+            .unwrap()
+            .samples::<i16>()
+            .map(Result::unwrap)
+            .collect::<Vec<_>>()
+    };
+    let original = dry(note.clone());
     note.velocity = Some(32);
     note.tremolo = Some(ossia_types::PianoTremolo {
         gain: 0.5,
         offset_seconds: 0.1,
         fade_seconds: 0.05,
     });
-    let rendered = render_strokes(root.path(), vec![note]);
+    let rendered = dry(note);
     assert_eq!(original.len(), rendered.len());
     assert!(rendered.iter().any(|v| v.unsigned_abs() > 100));
     for frame in 0..8820 {

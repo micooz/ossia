@@ -1,6 +1,6 @@
 use super::{
-    audio_error, seconds_to_frames, DecodedSample, NotePlan, OUTPUT_RATE, RELEASE_SECONDS,
-    STOP_TAIL_SECONDS,
+    audio_error, piano_space::PianoSpace, seconds_to_frames, DecodedSample, NotePlan, OUTPUT_RATE,
+    RELEASE_SECONDS, STOP_TAIL_SECONDS,
 };
 use crate::RunContext;
 use ossia_types::{AppError, ErrorCode, ScorePlayback};
@@ -89,6 +89,10 @@ pub(super) fn render(
         hound::WavWriter::new(&mut wav, spec).map_err(|error| audio_error(error.to_string()))?;
     context.report_progress("audio", Some((0, 100)));
     let mut mixed = vec![0.0f32; CHUNK_FRAMES * usize::from(OUTPUT_CHANNELS)];
+    let mut piano = plans
+        .iter()
+        .any(|plan| plan.piano_send)
+        .then(|| (PianoSpace::new(), vec![0.0f32; CHUNK_FRAMES]));
     let mut start = 0usize;
     while start < frames {
         context.check()?;
@@ -103,6 +107,7 @@ pub(super) fn render(
             let sample = &samples[plan.sample];
             let sample_frames = sample.samples.len() / sample.channels;
             let step = plan.pitch_step * f64::from(sample.rate) / f64::from(OUTPUT_RATE);
+            let mut send = piano.as_mut().filter(|_| plan.piano_send);
             for frame in overlap_start..overlap_end {
                 let local = frame - plan.start_frame;
                 let elapsed = local + plan.elapsed_frames;
@@ -149,6 +154,24 @@ pub(super) fn render(
                 let offset = (frame - start) * 2;
                 mixed[offset] += left * gain;
                 mixed[offset + 1] += right * gain;
+                if let Some((_, bus)) = &mut send {
+                    bus[frame - start] += (left + right) * (0.5 * gain);
+                }
+            }
+        }
+        if let Some((space, bus)) = &mut piano {
+            // Let reflections decay across chunks. Excerpts fade the complete
+            // mix below. A full export keeps its existing duration and dry tail.
+            for (i, input) in bus[..count].iter_mut().enumerate() {
+                let wet = space.next(std::mem::take(input));
+                let remaining = frames - (start + i + 1);
+                let fade = if excerpt_fade == 0 && remaining < OUTPUT_RATE as usize / 100 {
+                    remaining as f32 / (OUTPUT_RATE / 100) as f32
+                } else {
+                    1.
+                };
+                mixed[i * 2] += wet[0] * fade;
+                mixed[i * 2 + 1] += wet[1] * fade;
             }
         }
         if start + count > frames - excerpt_fade {

@@ -1,5 +1,6 @@
 mod layers;
 mod mixer;
+mod piano_space;
 
 use super::RunContext;
 use ossia_types::{AppError, ErrorCode, ScorePlayback};
@@ -70,6 +71,7 @@ struct DecodedSample {
 }
 
 struct NotePlan {
+    piano_send: bool,
     gain: f32,
     sample: usize,
     start_frame: usize,
@@ -237,20 +239,39 @@ pub fn render_wav(
     audio_root: &Path,
     context: &RunContext,
 ) -> Result<Vec<u8>, AppError> {
-    render_wav_with_gains(playback, audio_root, context, None)
+    render(playback, audio_root, context, Mix::Score)
 }
 
-pub(crate) fn render_wav_with_gains(
+/// Audition an instrument bank without the score's piano acoustics.
+pub fn render_sound_preview(
     playback: &ScorePlayback,
     audio_root: &Path,
     context: &RunContext,
-    velocity_gains: Option<&[f32]>,
+) -> Result<Vec<u8>, AppError> {
+    render(playback, audio_root, context, Mix::Preview)
+}
+
+pub(crate) enum Mix<'a> {
+    Score,
+    Preview,
+    BeatInput(&'a [f32]),
+}
+
+pub(crate) fn render(
+    playback: &ScorePlayback,
+    audio_root: &Path,
+    context: &RunContext,
+    mix: Mix<'_>,
 ) -> Result<Vec<u8>, AppError> {
     if playback.notes.is_empty() {
         return Err(AppError::unsupported(
             "audio output requires at least one sounding note",
         ));
     }
+    let velocity_gains = match mix {
+        Mix::BeatInput(gains) => Some(gains),
+        Mix::Score | Mix::Preview => None,
+    };
     if velocity_gains.is_some_and(|gains| {
         gains.len() != playback.notes.len()
             || gains
@@ -354,6 +375,7 @@ pub(crate) fn render_wav_with_gains(
                     sample_names.len() - 1
                 };
             plans.push(NotePlan {
+                piano_send: matches!(mix, Mix::Score) && instrument == "piano",
                 sample_offset,
                 fade_frames,
                 release: (!bank.one_shot).then_some(release),

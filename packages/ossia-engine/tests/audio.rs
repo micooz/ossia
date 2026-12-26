@@ -7,3 +7,81 @@ fn pitch_step_matches_equal_temperament() {
     assert!((pitch_step(81, 69) - 2.0).abs() < 1e-12);
     assert!((pitch_step(57, 69) - 0.5).abs() < 1e-12);
 }
+
+#[test]
+fn piano_room_is_exclusive_to_score_playback() {
+    use super::*;
+    use ossia_types::{ContentHash, PlaybackNote, SampleInstrument};
+    let root = tempfile::tempdir().unwrap();
+    fs::copy(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../ui/public/audio/salamander/A4.ogg"),
+        root.path().join("strike.ogg"),
+    )
+    .unwrap();
+    fs::write(
+        root.path().join("manifest.json"),
+        r#"{"instruments":{
+      "piano":{"samples":[{"pitch":69,"ogg":"strike.ogg"}]},
+      "violin":{"samples":[{"pitch":69,"ogg":"strike.ogg"}]}
+    }}"#,
+    )
+    .unwrap();
+    let note = |instrument| PlaybackNote {
+        instrument,
+        pitch: 69,
+        part_id: "keys".into(),
+        start_seconds: 0.,
+        duration_seconds: 0.12,
+        velocity: Some(127),
+        piano_sustain_seconds: None,
+        piano_balance_gain: None,
+        unpitched: None,
+        ornament_anchor: None,
+        tremolo: None,
+    };
+    let hash = ContentHash::of(b"room");
+    let mut timeline = ScorePlayback {
+        render_key: hash.clone(),
+        source_hash: hash,
+        duration_seconds: 0.12,
+        columns: None,
+        beats: None,
+        parts: vec![],
+        notes: vec![note(SampleInstrument::Piano)],
+        groups: vec![],
+        systems: vec![],
+    };
+    let ctx = RunContext::default();
+    let render = |timeline: &ScorePlayback| render_wav(timeline, root.path(), &ctx).unwrap();
+    let piano = render(&timeline);
+    let dry = super::render(&timeline, root.path(), &ctx, Mix::BeatInput(&[1.])).unwrap();
+    assert!(dry == render_sound_preview(&timeline, root.path(), &ctx).unwrap());
+    assert_eq!(piano.len(), dry.len());
+    assert!(piano != dry);
+    timeline.notes = vec![note(SampleInstrument::Violin)];
+    assert!(render(&timeline) == dry);
+    timeline.notes.push(note(SampleInstrument::Piano));
+    let combined = render(&timeline);
+    let pcm = |bytes: Vec<u8>| {
+        hound::WavReader::new(Cursor::new(bytes))
+            .unwrap()
+            .samples::<i16>()
+            .map(Result::unwrap)
+            .collect::<Vec<_>>()
+    };
+    let mut excerpt = ctx.clone();
+    excerpt.audio_excerpt = true;
+    let clipped = pcm(render_wav(&timeline, root.path(), &excerpt).unwrap());
+    let combined = pcm(combined);
+    assert_eq!(clipped.len(), 5292 * 2);
+    let end = clipped.len() - 441 * 2;
+    assert!(clipped[..end] == combined[..end]);
+    assert_eq!(&clipped[clipped.len() - 2..], &[0, 0]);
+    assert!(combined.iter().all(|s| s.unsigned_abs() < i16::MAX as u16));
+
+    // A mixed score must equal the wet piano and dry violin summed before PCM rounding.
+    let expected = pcm(piano).into_iter().zip(pcm(dry));
+    for (actual, (a, b)) in combined.into_iter().zip(expected) {
+        assert!((i32::from(actual) - i32::from(a) - i32::from(b)).abs() <= 1);
+    }
+}
