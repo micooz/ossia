@@ -216,3 +216,47 @@ test('About pauses refresh while hidden and only catches up once when due', asyn
   await page.clock.fastForward(301000);
   await expect.poll(count).toBe(3);
 });
+
+test('About resumes when focus arrives before a skipped native refresh resolves', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await mockManagement(page);
+  await page.goto('/main.html');
+  type Host = Window & {
+    __TAURI_INTERNALS__?: { invoke: (cmd: string, args?: unknown) => Promise<unknown> };
+    calls?: number;
+    skip?: () => void;
+  };
+  await page.evaluate(() => {
+    const host = window as Host;
+    const bridge = host.__TAURI_INTERNALS__!;
+    const invoke = bridge.invoke;
+    host.calls = 0;
+    bridge.invoke = async (cmd, args) => {
+      if (cmd !== 'refresh_community_channels') return invoke(cmd, args);
+      host.calls = (host.calls ?? 0) + 1;
+      if (host.calls === 1)
+        return new Promise((resolve) => {
+          host.skip = () => resolve(null);
+        });
+      if (host.calls === 2) return null;
+      return [];
+    };
+  });
+  const count = () => page.evaluate(() => (window as Host).calls);
+  await page.getByRole('button', { name: '关于', exact: true }).click();
+  await expect.poll(count).toBe(1);
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event('focus'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    (window as Host).skip!();
+  });
+  await expect.poll(count, { timeout: 1500 }).toBe(2);
+  await page.clock.fastForward(901000);
+  expect(await count()).toBe(2);
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect.poll(count).toBe(3);
+  await page.clock.fastForward(301000);
+  await expect.poll(count).toBe(4);
+});

@@ -187,6 +187,7 @@ export function CommunitySection({
     let current = true;
     let timer: number;
     let loading = false;
+    let resumePending = false;
     const visible = () => current && document.visibilityState === 'visible';
 
     async function load(selected: UpdateSource) {
@@ -221,10 +222,17 @@ export function CommunitySection({
     }
     function syncRefresh() {
       clearTimeout(timer);
-      if (!source || !visible() || loading) return;
+      if (!source || !visible()) return;
+      if (loading) {
+        // A focus event can precede the native window's skipped-refresh reply.
+        resumePending = true;
+        return;
+      }
+      resumePending = false;
       loading = true;
       void load(source).finally(() => {
         loading = false;
+        if (resumePending && visible()) syncRefresh();
       });
     }
     document.addEventListener('visibilitychange', syncRefresh);
