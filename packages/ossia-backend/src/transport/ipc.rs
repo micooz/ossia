@@ -188,6 +188,7 @@ pub async fn call(endpoint: &str, method: &str, params: Value) -> Result<Value> 
     )
     .await?;
     let response_timeout = match method {
+        "website.import" | "website.lookup" => Duration::from_secs(200),
         "docs" => Duration::from_secs(60),
         "utils" => Duration::from_secs(120),
         "convert"
@@ -312,6 +313,8 @@ pub fn dispatch(runtime: &Runtime, method: &str, params: Value) -> Result<Value>
             let _: EmptyArgs = decode(params)?;
             value(runtime.storage_cleanup()?)
         }
+        "website.lookup" => runtime.website_lookup(decode(params)?),
+        "website.import" => runtime.website_import(decode(params)?),
         "management-score-copy" => value(runtime.score_copy(decode(params)?)?),
         "management-scores" => value(runtime.management_scores(decode(params)?)?),
         "management-archived-scores" => value(runtime.management_archived_scores(decode(params)?)?),

@@ -118,6 +118,7 @@ fn instrument_options_are_canonical_and_model_specific() {
 #[test]
 fn long_score_import_has_more_time_than_an_ordinary_check() {
     let work = Work::Import(ImportWork {
+        website: None,
         musicxml_converter: None,
         midi_notation: None,
         audio_options: None,

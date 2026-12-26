@@ -43,6 +43,7 @@ pub(crate) enum OutputDestination {
 }
 
 pub(crate) struct ImportWork {
+    pub(super) website: Option<Box<ossia_library::WebsiteImport>>,
     pub(super) midi_notation: Option<ossia_types::MidiNotation>,
     pub(super) musicxml_converter: Option<ossia_types::MusicXmlConverter>,
     pub(super) audio_options: Option<ossia_types::AudioOptions>,

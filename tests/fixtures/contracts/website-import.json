@@ -1,0 +1,75 @@
+{
+  "v": 1,
+  "slug": "memory-check",
+  "revision": "725506e8f83a06244a6db727d222b1a3fa8699775c6f73c02fef469decfac240",
+  "snapshot": {
+    "sourceHash": "d89be956ddd90cab02de3b95695ff7bc0ba8288523fb480ae887a12ba24e9464",
+    "drawing": {
+      "revision": 1,
+      "strokes": [
+        {
+          "page": 1,
+          "color": "red",
+          "width": 0.002,
+          "points": [
+            {
+              "x": 0.13,
+              "y": 0.06
+            },
+            {
+              "x": 0.18,
+              "y": 0.06
+            }
+          ]
+        }
+      ]
+    },
+    "annotations": [
+      {
+        "id": "note",
+        "text": "Practice here",
+        "targets": [
+          {
+            "elementId": "633276bbdb789128c51c5bbbab97aaec0f8bccbd74266eb4f954de5ec5e2c91f",
+            "kind": "element"
+          }
+        ],
+        "boxes": []
+      }
+    ],
+    "view": {
+      "layout": "vertical",
+      "zoom": 120,
+      "x": 0,
+      "y": 0
+    },
+    "tempo": {
+      "visual": true,
+      "accents": [
+        0
+      ],
+      "rate": 0.75,
+      "scoreVolume": 90,
+      "volume": 70,
+      "bpm": 80
+    },
+    "minimap": true,
+    "geometryHash": "0bb62c3fd055f6cdcc5bb3fc0df4bbdc966ab1d07cf731e894fa2243f5d2356e",
+    "loop": {
+      "sourceHash": "d89be956ddd90cab02de3b95695ff7bc0ba8288523fb480ae887a12ba24e9464",
+      "active": false,
+      "staffIndex": null,
+      "staffEnd": null,
+      "first": [
+        0,
+        1,
+        1
+      ],
+      "last": [
+        1,
+        2,
+        2
+      ]
+    }
+  }
+}

@@ -16,6 +16,25 @@ If the local listener is unavailable, the receiving UI relays 512 KiB blocks via
 
 The [snapshot format](../ossia-library/src/snapshot.rs) preserves source history, workspace and original bytes, with a checksum for corruption detection. The receiver stages files, checks source hashes and publishes fresh document and version IDs in one transaction. A recovery marker covers the gap between the directory rename and commit. Runtime jobs, edit ownership, render caches and output paths stay on the source.
 
+## Website imports
+
+The [desktop bridge](../desktop/src-tauri/src/website/) calls `website.lookup`
+and `website.import` over private IPC. These operations are unavailable on
+the library HTTP server. [Publication](../../docs/score-examples.md) controls
+which scores include source. The backend accepts a slug, a revision and a
+practice snapshot. For direct opens it obtains the manifest and source over HTTPS from
+`ossia.apporz.com`, rejects redirects and checks the revision and source
+digest before compilation. Both files depend on the integrity of the official
+host. Never publish unreviewed LilyPond programs for automatic import.
+
+An active copy wins even if the site has changed. First imports and retries
+use the same import queue as local files. Publication records the snapshot
+and origin atomically with the document. A subsequent lookup finishes any
+pending restoration before revealing the document. Direct opens require a
+matching website revision. For local `.ossia` files the desktop confirms trust
+before passing the embedded source over IPC. The backend checks its size
+and snapshot digest, then compiles without fetching the website.
+
 ## Jobs and immutable inputs
 
 [`src/core/jobs.rs`](src/core/jobs.rs) queues imports, checks, restores, version renders and outputs. The library persists job state and captured source snapshots; the runtime schedules work and propagates cancellation to the engine. Job results describe the captured input, which may no longer be the current source when work completes.

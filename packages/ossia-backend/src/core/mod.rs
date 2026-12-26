@@ -31,6 +31,7 @@ mod score_copy;
 mod storage;
 mod trash;
 mod watch;
+mod website;
 pub(crate) use engine::RuntimeEngine;
 use jobs::Pending;
 
@@ -70,6 +71,7 @@ pub struct Runtime {
     pub(crate) local_info: RuntimeInfo,
     web_access: std::sync::RwLock<Arc<WebAccess>>,
     state: Mutex<State>,
+    website_imports: website::Imports,
     copies: score_copy::Copies,
     analysis: Mutex<analysis::AnalysisCache>,
     ui_language: std::sync::RwLock<Option<UiLanguage>>,
@@ -170,6 +172,7 @@ impl Runtime {
             library: Arc::new(library),
             engine,
             analysis: Mutex::new(analysis::AnalysisCache::default()),
+            website_imports: Default::default(),
             copies: Default::default(),
             state: Mutex::new(State {
                 selections: HashMap::new(),

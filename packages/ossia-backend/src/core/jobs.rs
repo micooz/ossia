@@ -393,7 +393,16 @@ impl Runtime {
         self.wait_for_job(job.job_id, Some(wait_ms))
     }
 
-    pub fn import(&self, mut args: ImportArgs, bytes: Vec<u8>) -> Result<Job> {
+    pub fn import(&self, args: ImportArgs, bytes: Vec<u8>) -> Result<Job> {
+        self.enqueue_import(args, bytes, None)
+    }
+
+    pub(super) fn enqueue_import(
+        &self,
+        mut args: ImportArgs,
+        bytes: Vec<u8>,
+        website: Option<Box<ossia_library::WebsiteImport>>,
+    ) -> Result<Job> {
         self.available()?;
         if args.expect.is_some() && args.reference.is_some() {
             return Err(invalid("expect and reference cannot be used together"));
@@ -503,6 +512,7 @@ impl Runtime {
         let job = self.enqueue(
             job,
             Work::Import(ImportWork {
+                website,
                 midi_notation: args.midi_notation,
                 musicxml_converter: args.musicxml_converter,
                 audio_options: args.audio_options,
