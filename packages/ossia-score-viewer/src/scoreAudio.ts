@@ -230,6 +230,7 @@ export class ScoreAudio {
     offset = 0,
     attack?: Attack,
     boundary?: number,
+    performance?: { gain: number },
   ) {
     const generation = this.generation;
     const state = this.loaded ?? (await this.load([instrument]));
@@ -239,6 +240,9 @@ export class ScoreAudio {
     if (oneShot && offset > 0) return;
     const part = attack?.partId ?? '';
     const release = (bank.releaseMs ?? 350) / 1000;
+    const piano = instrument === 'piano' ? performance : undefined;
+    const balance =
+      piano && Number.isFinite(piano.gain) && piano.gain > 0 && piano.gain <= 1 ? piano.gain : 1;
 
     const length = exactDuration ? duration : Math.max(0.05, duration);
     for (const pitch of pitches) {
@@ -248,7 +252,7 @@ export class ScoreAudio {
       const ready = await Promise.all(
         layers.map(async ({ sample, gain }) => ({
           sample,
-          level: MASTER_GAIN * bank.gain * gain * (tremolo?.gain ?? 1),
+          level: MASTER_GAIN * bank.gain * gain * (tremolo?.gain ?? 1) * balance,
           buffer: await this.buffer(state, this.url(state, bank, sample), !!bank.pianoVelocities),
         })),
       );

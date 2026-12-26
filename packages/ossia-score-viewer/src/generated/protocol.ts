@@ -145,6 +145,10 @@ x?: number, startSeconds: number, elementId: string, };
 
 export type PlaybackNote = {
 /**
+ * Linear gain for piano accompaniment during score playback only.
+ */
+pianoBalanceGain?: number,
+/**
  * Extra seconds of inferred damper sustain for piano playback only.
  */
 pianoSustainSeconds?: number,

@@ -30,6 +30,7 @@ fn renders_stereo_pcm_wav_with_audible_piano_samples() {
         unpitched: None,
         velocity: None,
         piano_sustain_seconds: None,
+        piano_balance_gain: None,
         tremolo: None,
         ornament_anchor: None,
         part_id: "part".into(),
@@ -73,6 +74,7 @@ fn renders_each_melodic_instrument_with_its_own_samples() {
             unpitched: None,
             velocity: None,
             piano_sustain_seconds: None,
+            piano_balance_gain: None,
             tremolo: None,
             ornament_anchor: None,
             part_id: "part".into(),
@@ -119,6 +121,7 @@ fn orchestral_samples_sustain_transposed_notes_and_release_after_note_off() {
             unpitched: None,
             velocity: Some(velocity),
             piano_sustain_seconds: None,
+            piano_balance_gain: None,
             tremolo: None,
             ornament_anchor: None,
             part_id: "solo".into(),
@@ -155,6 +158,7 @@ fn catalog_gain_scales_rendered_samples() {
                 unpitched: None,
                 velocity: None,
                 piano_sustain_seconds: None,
+                piano_balance_gain: None,
                 tremolo: None,
                 ornament_anchor: None,
                 part_id: "part".into(),
@@ -240,6 +244,7 @@ fn honours_cancellation_while_mixing() {
             unpitched: None,
             velocity: None,
             piano_sustain_seconds: None,
+            piano_balance_gain: None,
             tremolo: None,
             ornament_anchor: None,
             part_id: "part".into(),
@@ -262,6 +267,7 @@ fn reports_missing_catalog_and_corrupt_sample_paths() {
         unpitched: None,
         velocity: None,
         piano_sustain_seconds: None,
+        piano_balance_gain: None,
         tremolo: None,
         ornament_anchor: None,
         part_id: "part".into(),
@@ -288,6 +294,7 @@ fn stroke(pitch: u8, velocity: u8, start_seconds: f64) -> PlaybackNote {
         unpitched: ossia_types::DrumSound::from_midi(pitch).map(Into::into),
         velocity: Some(velocity),
         piano_sustain_seconds: None,
+        piano_balance_gain: None,
         tremolo: None,
         ornament_anchor: None,
         part_id: "kit".into(),
@@ -608,6 +615,7 @@ fn managed_render_lists_unavailable_banks_and_keeps_piano_independent() {
         unpitched: None,
         velocity: None,
         piano_sustain_seconds: None,
+        piano_balance_gain: None,
         tremolo: None,
         ornament_anchor: None,
         part_id: "test".into(),
@@ -781,4 +789,32 @@ fn inferred_piano_sustain_extends_the_export_and_survives_the_release() {
         }],
     );
     assert!(sustained == held);
+}
+
+#[test]
+fn piano_balance_scales_both_layers_without_changing_other_instruments() {
+    let render = |instrument, piano_balance_gain| {
+        let note = PlaybackNote {
+            instrument,
+            unpitched: None,
+            duration_seconds: 0.3,
+            piano_balance_gain,
+            ..stroke(60, 64, 0.)
+        };
+        render_strokes(&audio_root(), vec![note])
+    };
+    let piano = SampleInstrument::Piano;
+    let full = render(piano, None);
+    let half = render(piano, Some(0.5));
+    assert_eq!(full.len(), half.len());
+    assert!(full.iter().any(|x| x.unsigned_abs() > 100));
+    assert!(full
+        .iter()
+        .zip(half)
+        .all(|(&a, b)| (i32::from(a) - 2 * i32::from(b)).abs() <= 1));
+    for gain in [0., -1., 1.5, f64::NAN] {
+        assert!(render(piano, Some(gain)) == full);
+    }
+    let guitar = SampleInstrument::Guitar;
+    assert!(render(guitar, Some(0.5)) == render(guitar, None));
 }

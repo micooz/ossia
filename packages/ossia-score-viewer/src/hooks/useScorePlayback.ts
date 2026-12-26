@@ -24,7 +24,12 @@ import {
   type PlaybackLoop,
 } from '../utils/playbackLoop.ts';
 import { prepareWindow, scheduleWindow } from '../utils/playbackSchedule.ts';
-import { auditionAttacks, playbackInstrument, soundingDuration } from '../utils/playbackSounds.ts';
+import {
+  auditionAttacks,
+  pianoPerformance,
+  playbackInstrument,
+  soundingDuration,
+} from '../utils/playbackSounds.ts';
 import {
   adjacentAuditionGroup,
   auditionMembers,
@@ -261,6 +266,7 @@ export function useScorePlayback(
             offset / rate,
             note,
             anchorRef.current + end / rate,
+            pianoPerformance(note, instrument),
           )
           .catch(onError);
       }
@@ -279,6 +285,8 @@ export function useScorePlayback(
             !!note.ornamentAnchor,
             0,
             note,
+            undefined,
+            pianoPerformance(note, instrument),
           )
           .catch(onError);
       }
@@ -376,6 +384,7 @@ export function useScorePlayback(
             offset / rateRef.current,
             note,
             loop ? anchorRef.current + loop.end / rateRef.current : undefined,
+            pianoPerformance(note, instrument),
           )
           .catch(onError);
       }

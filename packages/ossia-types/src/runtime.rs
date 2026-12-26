@@ -698,6 +698,10 @@ pub struct PianoTremolo {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct PlaybackNote {
+    /// Linear gain for piano accompaniment during score playback only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub piano_balance_gain: Option<f64>,
     /// Extra seconds of inferred damper sustain for piano playback only.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]

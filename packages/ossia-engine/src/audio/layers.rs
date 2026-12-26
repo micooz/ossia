@@ -127,6 +127,11 @@ impl Instrument {
             let steps = f32::from(PIANO_FORTE.saturating_sub(velocity));
             gain *= (-steps / PIANO_HALF_GAIN_STEPS).exp2();
         }
+        if piano {
+            if let Some(balance) = note.piano_balance_gain.filter(|&g| g > 0. && g <= 1.) {
+                gain *= balance as f32;
+            }
+        }
         for (sample, weight) in &mut layers {
             if !sample.gain.is_finite() || sample.gain <= 0.0 {
                 return Err(audio_error(format!(

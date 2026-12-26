@@ -3,6 +3,7 @@ use ossia_types::{AppError, ContentHash, ErrorCode, MeasureRange, PlaybackNote, 
 use std::ops::Range;
 
 mod auto_pedal;
+mod balance;
 mod columns;
 mod dynamics;
 mod engraved;
@@ -268,6 +269,7 @@ fn build_timeline(
                 .ok_or_else(|| unsupported("playback requires note-off timing"))?;
             notes.push((
                 PlaybackNote {
+                    piano_balance_gain: None,
                     piano_sustain_seconds: None,
                     unpitched: note.unpitched(),
                     velocity: Some(note.velocity),
@@ -346,12 +348,18 @@ fn build_timeline(
         .as_ref()
         .map_or(&identity, |visits| &visits.offsets);
     let (ornaments, has_graces) = ornaments::collect(index, layout);
-    let piano_dynamics = index.staves.iter().any(|s| s.piano_group.is_some())
-        && layout
-            .pages
-            .iter()
-            .flat_map(|p| &p.objects)
-            .any(|o| o.kind == "DynamicText");
+    let piano_balance = index.staves.len() == 2
+        && parts.len() == 1
+        && parts[0].midi_program.is_none_or(|p| p <= 3)
+        && index.staves[0].piano_group.is_some()
+        && index.staves[0].piano_group == index.staves[1].piano_group;
+    let piano_dynamics = piano_balance
+        || index.staves.iter().any(|s| s.piano_group.is_some())
+            && layout
+                .pages
+                .iter()
+                .flat_map(|p| &p.objects)
+                .any(|o| o.kind == "DynamicText");
     let has_unpitched = notes.iter().any(|(note, ..)| note.unpitched.is_some());
     if !pages.is_empty()
         && !groups.is_empty()
@@ -368,7 +376,12 @@ fn build_timeline(
             offsets,
         );
         if piano_dynamics {
-            dynamics::apply(index, &attacks, &mut notes);
+            dynamics::apply(
+                index,
+                &attacks,
+                &mut notes,
+                if piano_balance { &timeline.times } else { &[] },
+            );
         }
         if has_unpitched {
             // Recover the written technique, then exclude percussion from melodic ornaments.

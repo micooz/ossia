@@ -1,6 +1,6 @@
 import { expect, test } from 'vite-plus/test';
 
-import { auditionAttacks } from '../../src/utils/playbackSounds.ts';
+import { auditionAttacks, pianoPerformance } from '../../src/utils/playbackSounds.ts';
 import { playback } from '../playback-data.ts';
 
 test('unison auditions keep each release and velocity regardless of MIDI order', () => {
@@ -34,4 +34,12 @@ test('a single-key audition omits the inferred pedal tail', () => {
   const timeline = playback([]);
   timeline.notes[0]!.pianoSustainSeconds = 0.18;
   expect(auditionAttacks(timeline, [timeline.groups[0]!], null)[0]?.duration).toBe(0.8);
+});
+
+test('piano performance follows the selected bank and supports older scores', () => {
+  const note = playback([]).notes[0]!;
+  expect(pianoPerformance(note, 'piano')).toEqual({ gain: 1 });
+  note.pianoBalanceGain = 0.75;
+  expect(pianoPerformance(note, 'piano')).toEqual({ gain: 0.75 });
+  expect(pianoPerformance(note, 'guitar')).toBeUndefined();
 });

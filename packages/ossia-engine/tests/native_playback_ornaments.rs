@@ -745,3 +745,6 @@ music = \new Staff \with { midiInstrument = "violin" } { \repeat tremolo 8 { a'3
 
 #[path = "native_playback_ornaments/dynamics.rs"]
 mod dynamics;
+
+#[path = "native_playback_ornaments/balance.rs"]
+mod balance;

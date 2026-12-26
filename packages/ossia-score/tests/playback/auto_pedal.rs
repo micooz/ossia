@@ -7,6 +7,7 @@ fn test_beat(events: &[(u8, usize, f64, f64)], length: f64, blocked: &[&str]) ->
     for &(pitch, staff, start, duration) in events {
         if pitch != 0 {
             notes.push(PlaybackNote {
+                piano_balance_gain: None,
                 piano_sustain_seconds: None,
                 velocity: Some(72),
                 tremolo: None,

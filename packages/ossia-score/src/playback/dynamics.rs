@@ -142,6 +142,7 @@ fn share(
     let (marked, plain) = match (first.marks.is_empty(), second.marks.is_empty()) {
         (true, false) => (second, first),
         (false, true) => (first, second),
+        (true, true) if notes.iter().all(|n| n.0.velocity == Some(DEFAULT)) => (first, second),
         _ => return None,
     };
     let first_attack = marked.by_source.values().flatten().next()?;
@@ -160,6 +161,9 @@ fn share(
             }
         }
         performer?;
+    }
+    if marked.marks.is_empty() {
+        return Some(());
     }
     // Preserve performed MIDI. LilyPond adds four for staccato notes;
     // keep such articulation increments only when confirmed in the source.
@@ -202,7 +206,12 @@ fn share(
     Some(())
 }
 
-pub(super) fn apply(index: &ScoreIndex, heads: &HeadIndex<'_>, notes: &mut [Attack]) {
+pub(super) fn apply(
+    index: &ScoreIndex,
+    heads: &HeadIndex<'_>,
+    notes: &mut [Attack],
+    balance_times: &[super::MeasureTime],
+) {
     let syntax = Syntax::new(index.source());
     if syntax.malformed
         || syntax.tokens.iter().any(|t| {
@@ -237,7 +246,19 @@ pub(super) fn apply(index: &ScoreIndex, heads: &HeadIndex<'_>, notes: &mut [Atta
     }
     for staves in groups.values() {
         if let &[a, b] = staves.as_slice() {
-            share(index, &syntax, [a, b], &mut hands, notes);
+            if share(index, &syntax, [a, b], &mut hands, notes).is_some()
+                && !balance_times.is_empty()
+            {
+                let parts = [a, b].map(|staff| {
+                    hands[staff.staff_index]
+                        .by_source
+                        .values()
+                        .flatten()
+                        .copied()
+                        .collect()
+                });
+                super::balance::apply(parts, balance_times, notes);
+            }
         }
     }
 }

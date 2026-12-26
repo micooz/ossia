@@ -23,6 +23,11 @@ export function playbackInstrument(
   return override && compatibleBanks(instrument).includes(override) ? override : instrument;
 }
 
+/** A missing gain in older scores still enables piano room sound. */
+export function pianoPerformance(note: PlaybackNote, instrument: SampleInstrument) {
+  return instrument === 'piano' ? { gain: note.pianoBalanceGain ?? 1 } : undefined;
+}
+
 /** Only score playback on the selected piano bank uses inferred pedal tails. */
 export function soundingDuration(note: PlaybackNote, instrument: SampleInstrument) {
   return note.durationSeconds + (instrument === 'piano' ? (note.pianoSustainSeconds ?? 0) : 0);

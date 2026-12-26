@@ -301,6 +301,7 @@ pub(crate) fn preview(config: &Config, instrument: SampleInstrument) -> Result<V
             part_id: "preview".into(),
             instrument,
             piano_sustain_seconds: None,
+            piano_balance_gain: None,
             tremolo: None,
             ornament_anchor: None,
             unpitched: None,
