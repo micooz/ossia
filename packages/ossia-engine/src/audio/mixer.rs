@@ -91,14 +91,14 @@ pub(super) fn render(
     let mut mixed = vec![0.0f32; CHUNK_FRAMES * usize::from(OUTPUT_CHANNELS)];
     let mut piano = plans
         .iter()
-        .any(|plan| plan.piano_send)
-        .then(|| (PianoSpace::new(), vec![0.0f32; CHUNK_FRAMES]));
+        .any(|plan| plan.piano_send || plan.room_send)
+        .then(|| (PianoSpace::new(), vec![[0.0f32; 2]; CHUNK_FRAMES]));
     let mut start = 0usize;
     while start < frames {
         context.check()?;
         let count = CHUNK_FRAMES.min(frames - start);
         mixed[..count * 2].fill(0.0);
-        for plan in &plans {
+        for plan in &mut plans {
             let overlap_start = plan.start_frame.max(start);
             let overlap_end = (plan.start_frame + plan.stop_frames).min(start + count);
             if overlap_start >= overlap_end {
@@ -107,7 +107,9 @@ pub(super) fn render(
             let sample = &samples[plan.sample];
             let sample_frames = sample.samples.len() / sample.channels;
             let step = plan.pitch_step * f64::from(sample.rate) / f64::from(OUTPUT_RATE);
-            let mut send = piano.as_mut().filter(|_| plan.piano_send);
+            let mut send = piano.as_mut().filter(|_| plan.piano_send || plan.room_send);
+            // StereoPannerNode with an explicit stereo input, including dual mono.
+            let (cross, keep) = (plan.pan.abs() * std::f32::consts::FRAC_PI_2).sin_cos();
             for frame in overlap_start..overlap_end {
                 let local = frame - plan.start_frame;
                 let elapsed = local + plan.elapsed_frames;
@@ -156,10 +158,25 @@ pub(super) fn render(
                 }
                 let gain = gain * plan.gain;
                 let offset = (frame - start) * 2;
-                mixed[offset] += left * gain;
-                mixed[offset + 1] += right * gain;
+                let resonance = plan
+                    .string
+                    .as_mut()
+                    .map_or(0., |mode| mode.next((left + right) * 0.5, elapsed));
+                let (left, right) = (left + resonance, right + resonance);
+                if plan.pan < 0. {
+                    mixed[offset] += (left + cross * right) * gain;
+                    mixed[offset + 1] += right * keep * gain;
+                } else {
+                    mixed[offset] += left * keep * gain;
+                    mixed[offset + 1] += (right + cross * left) * gain;
+                }
                 if let Some((_, bus)) = &mut send {
-                    bus[frame - start] += (left + right) * (0.5 * gain);
+                    let mono = (left + right) * (0.5 * gain);
+                    let frame = &mut bus[frame - start];
+                    if plan.piano_send {
+                        frame[0] += mono;
+                    }
+                    frame[1] += mono;
                 }
             }
         }
@@ -167,7 +184,8 @@ pub(super) fn render(
             // Let reflections decay across chunks. Excerpts fade the complete
             // mix below. A full export keeps its existing duration and dry tail.
             for (i, input) in bus[..count].iter_mut().enumerate() {
-                let wet = space.next(std::mem::take(input));
+                let [body, room] = std::mem::take(input);
+                let wet = space.next(body, room);
                 let remaining = frames - (start + i + 1);
                 let fade = if excerpt_fade == 0 && remaining < OUTPUT_RATE as usize / 100 {
                     remaining as f32 / (OUTPUT_RATE / 100) as f32

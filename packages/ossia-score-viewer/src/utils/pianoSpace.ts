@@ -26,11 +26,11 @@ const REFLECTIONS = [
 ] as const;
 
 /** Generate the stereo wet impulse at the actual device's sample rate. */
-export function pianoResponse(rate: number) {
+export function pianoResponse(rate: number, body = true) {
   const frames = Math.ceil(rate * 0.125);
   const left = new Float32Array(frames);
   const right = new Float32Array(frames);
-  for (const [hz, ms, l, r] of BODY_MODES) {
+  for (const [hz, ms, l, r] of body ? BODY_MODES : []) {
     const decay = (rate * ms) / 1000;
     const phase = (2 * Math.PI * hz) / rate;
     // Normalize modal gain across sample rates and decay lengths.
@@ -54,9 +54,9 @@ export function pianoResponse(rate: number) {
   return [left, right] as const;
 }
 
-/** Feed one mono sum into a stereo return shared by all piano voices. */
-export function createPianoSpace(context: BaseAudioContext, master: GainNode) {
-  const [left, right] = pianoResponse(context.sampleRate);
+/** Feed one mono sum into a stereo return with the same reflections for all instruments. */
+export function createPianoSpace(context: BaseAudioContext, master: GainNode, body = true) {
+  const [left, right] = pianoResponse(context.sampleRate, body);
   const impulse = context.createBuffer(2, left.length, context.sampleRate);
   impulse.copyToChannel(left, 0);
   impulse.copyToChannel(right, 1);

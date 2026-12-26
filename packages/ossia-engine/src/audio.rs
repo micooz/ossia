@@ -1,6 +1,7 @@
 mod layers;
 mod mixer;
 mod piano_space;
+mod stage;
 
 use super::RunContext;
 use ossia_types::{AppError, ErrorCode, ScorePlayback};
@@ -72,6 +73,9 @@ struct DecodedSample {
 
 struct NotePlan {
     piano_send: bool,
+    room_send: bool,
+    pan: f32,
+    string: Option<piano_space::StringMode>,
     gain: f32,
     sample: usize,
     start_frame: usize,
@@ -297,6 +301,8 @@ pub(crate) fn render(
     let catalog = effective_catalog(audio_root, context, &required)?;
     let mut sample_names = Vec::<&str>::new();
     let mut plans = Vec::<NotePlan>::with_capacity(playback.notes.len());
+    let stages = matches!(mix, Mix::Score)
+        .then(|| stage::arrange(&playback.notes, &catalog, context.audio_excerpt));
     let mut rotations = HashMap::new();
     let mut ringing = HashMap::<(&str, &str, usize), Vec<usize>>::new();
     for (index, note) in playback.notes.iter().enumerate() {
@@ -374,6 +380,10 @@ pub(crate) fn render(
         let sample_offset = seconds_to_frames(tremolo.map_or(0., |t| t.offset_seconds))?;
         let fade_frames = seconds_to_frames(tremolo.map_or(0., |t| t.fade_seconds))?
             .min(elapsed_frames + hold_frames);
+        let stage = stages.as_ref().map(|s| s[index]).unwrap_or_default();
+        let trim = (1. + 0.25 * stage.players.saturating_sub(1) as f32)
+            .sqrt()
+            .recip();
         for (entry, gain) in layers {
             let name = entry.ogg.as_str();
             let sample =
@@ -384,6 +394,9 @@ pub(crate) fn render(
                     sample_names.len() - 1
                 };
             plans.push(NotePlan {
+                pan: stage.pan,
+                room_send: stage.players > 1,
+                string: stage.string.map(piano_space::StringMode::new),
                 piano_send: matches!(mix, Mix::Score) && instrument == "piano",
                 sample_offset,
                 fade_frames,
@@ -397,7 +410,7 @@ pub(crate) fn render(
                     .map_or(1., |e| e.end_gain as f32),
                 release: (!bank.one_shot).then_some(release),
                 choke: None,
-                gain: bank.gain * gain * tremolo.map_or(1., |t| t.gain as f32),
+                gain: trim * bank.gain * gain * tremolo.map_or(1., |t| t.gain as f32),
                 sample,
                 start_frame,
                 elapsed_frames,

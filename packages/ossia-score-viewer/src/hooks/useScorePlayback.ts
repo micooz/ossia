@@ -27,6 +27,7 @@ import { attackTiming, prepareWindow, scheduleWindow } from '../utils/playbackSc
 import {
   auditionAttacks,
   scorePerformance,
+  scoreMix,
   playbackInstrument,
   soundingDuration,
 } from '../utils/playbackSounds.ts';
@@ -105,6 +106,7 @@ export function useScorePlayback(
     session.render.manifest.sourceHash === latestRender?.manifest.sourceHash
       ? session.render
       : latestRender;
+  const mixRef = useRef<ReturnType<typeof scoreMix>>(new Map());
   const timelineRef = useRef<ScorePlayback | null>(null);
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -267,7 +269,7 @@ export function useScorePlayback(
               offset / rate,
               note,
               anchorRef.current + end / rate,
-              scorePerformance(note, instrument),
+              scorePerformance(note, instrument, mixRef.current.get(note), rate),
             )
             .catch(onError);
         }
@@ -300,7 +302,7 @@ export function useScorePlayback(
               0,
               note,
               undefined,
-              scorePerformance(note, instrument),
+              scorePerformance(note, instrument, mixRef.current.get(note), rate),
             )
             .catch(onError);
         }
@@ -380,6 +382,7 @@ export function useScorePlayback(
         setPhase('paused');
         return;
       }
+      mixRef.current = scoreMix(timeline.notes, settingsRef.current);
       preloadIndexRef.current = initial.nextIndex;
       anchorRef.current = scoreAudio.now() + START_LEAD_SECONDS - safeOffset / rateRef.current;
       if (timeline.beats?.length)
@@ -401,7 +404,7 @@ export function useScorePlayback(
             timing.offset / rateRef.current,
             note,
             loop ? anchorRef.current + loop.end / rateRef.current : undefined,
-            scorePerformance(note, instrument),
+            scorePerformance(note, instrument, mixRef.current.get(note), rateRef.current),
           )
           .catch(onError);
       }
@@ -721,6 +724,7 @@ export function useScorePlayback(
     loopRef.current = null;
     attacksRef.current = [];
     timelineRef.current = null;
+    mixRef.current.clear();
     auditionRef.current = null;
     auditionGroupRef.current = null;
     playheadGroupRef.current = null;

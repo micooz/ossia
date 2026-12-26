@@ -23,11 +23,97 @@ export function playbackInstrument(
   return override && compatibleBanks(instrument).includes(override) ? override : instrument;
 }
 
+/** Score-only seating and open piano strings, aligned with audio/stage.rs. */
+export interface Stage {
+  pan?: number;
+  players?: number;
+  string?: { hz: number; time: number };
+}
+
+/** Use the selected banks and only the performers in the audible timeline. */
+export function scoreMix(notes: readonly PlaybackNote[], settings: ScoreSettings | null) {
+  const banks = notes.map((n) => playbackInstrument(n.instrument, n.partId, settings));
+  const seats = notes.map((n, i) => {
+    const key = banks[i]!;
+    if (key === 'drums') return;
+    const section = ['violin', 'viola', 'guitar', 'harp'].includes(key)
+      ? 0
+      : ['cello', 'contrabass', 'bassoon', 'tuba'].includes(key)
+        ? 2
+        : 1;
+    return section + '/' + key + '/' + n.partId;
+  });
+  const players = [...new Set(seats.filter((s) => s !== undefined))].sort();
+  const positions = new Map(
+    players.map((key, i) => [key, 0.22 * ((2 * i) / Math.max(1, players.length - 1) - 1)]),
+  );
+  const result = new Map<PlaybackNote, Stage>();
+  const held = new Map<string, Map<number, number>>();
+  let first = 0;
+  while (first < notes.length) {
+    let next = first;
+    const start = notes[first]!.startSeconds;
+    do {
+      const note = notes[next]!;
+      const seat = seats[next];
+      const stage: Stage = {};
+      if (seat && players.length > 1) {
+        stage.pan = positions.get(seat);
+        stage.players = players.length;
+      }
+      if (banks[next] === 'piano') {
+        const keys = held.get(note.partId);
+        if (keys)
+          for (const [offset, partial] of [
+            [12, 1],
+            [19, 1],
+            [24, 1],
+            [-12, 2],
+            [7, 2],
+            [-7, 3],
+          ] as const) {
+            const end = keys.get(note.pitch - offset);
+            if (end === undefined) continue;
+            const time = end - start - (note.pianoDelaySeconds ?? 0);
+            const hz = 440 * 2 ** ((note.pitch - 69) / 12) * partial;
+            if (time >= 0.08 && hz >= 80 && hz <= 2000) {
+              stage.string = { hz, time };
+              break;
+            }
+          }
+      }
+      if (stage.players || stage.string) result.set(note, stage);
+      next++;
+    } while (next < notes.length && notes[next]!.startSeconds === start);
+    // Keep simultaneous attacks independent of MIDI event order.
+    for (; first < next; first++) {
+      if (banks[first] !== 'piano') continue;
+      const n = notes[first]!;
+      const keys = held.get(n.partId) ?? new Map<number, number>();
+      keys.set(n.pitch, Math.max(keys.get(n.pitch) ?? 0, start + soundingDuration(n, 'piano')));
+      held.set(n.partId, keys);
+    }
+  }
+  return result;
+}
+
 /** A missing gain in older scores still enables piano room sound. */
-export function scorePerformance(note: PlaybackNote, instrument: SampleInstrument) {
-  if (instrument === 'piano') return { gain: note.pianoBalanceGain ?? 1 };
+export function scorePerformance(
+  note: PlaybackNote,
+  instrument: SampleInstrument,
+  stage?: Stage,
+  rate = 1,
+) {
+  if (instrument === 'piano') {
+    const result = { gain: note.pianoBalanceGain ?? 1, ...stage };
+    // The soundboard decay uses wall time. A supporting key may close sooner.
+    if (stage?.string)
+      result.string = { hz: stage.string.hz, time: Math.min(0.32, stage.string.time / rate) };
+    return result;
+  }
   if (legatoSeconds[instrument] && note.expression && !note.ornamentAnchor)
-    return { gain: 1, endGain: note.expression.endGain };
+    return { gain: 1, endGain: note.expression.endGain, ...stage };
+  if (stage) return { gain: 1, ...stage };
 }
 
 /** Resolve pedal tails and slur overlap against the selected bank. */

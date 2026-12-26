@@ -603,13 +603,17 @@ fn excerpt_skips_prior_one_shots_before_rotation_but_keeps_gated_notes() {
     let earlier = note(SampleInstrument::Guitar, -0.2);
     let next = note(SampleInstrument::Guitar, 0.25);
     let held = note(SampleInstrument::Violin, -0.2);
-    let actual = render(vec![earlier.clone(), held, next.clone()]);
+    let actual = render(vec![earlier.clone(), held.clone(), next.clone()]);
+    // Skipping a prior one-shot changes neither seating nor take rotation.
+    assert!(actual == render(vec![held.clone(), next.clone()]));
+    let solo = render(vec![held.clone()]);
+    assert!(solo == render(vec![earlier.clone(), held]));
     // The clipped note has 150 ms left after entering at 200 ms.
     let mut full = note(SampleInstrument::Violin, 0.0);
     full.duration_seconds = 0.35;
     let full = render_strokes(root.path(), vec![full]);
     let offset = 8820 * 2;
-    let excerpt = hound::WavReader::new(Cursor::new(&actual))
+    let excerpt = hound::WavReader::new(Cursor::new(&solo))
         .unwrap()
         .samples::<i16>()
         .take(8000)
@@ -884,4 +888,41 @@ fn pace_piano_delay_shifts_the_waveform_but_keeps_the_release() {
     let onset = |samples: &[i16]| samples.iter().position(|v| *v != 0).unwrap();
     assert_eq!(onset(&shifted) - onset(&plain), 2 * 882);
     assert!(plain.len().abs_diff(shifted.len()) <= 2);
+}
+
+#[test]
+fn held_piano_string_responds_to_an_octave_only_while_open() {
+    let support = PlaybackNote {
+        instrument: SampleInstrument::Piano,
+        unpitched: None,
+        duration_seconds: 0.1,
+        piano_sustain_seconds: Some(0.3),
+        ..stroke(57, 70, 0.)
+    };
+    let attack = PlaybackNote {
+        instrument: SampleInstrument::Piano,
+        unpitched: None,
+        duration_seconds: 0.6,
+        ..stroke(69, 85, 0.2)
+    };
+    let root = audio_root();
+    let bass = render_strokes(&root, vec![support.clone()]);
+    let top = render_strokes(&root, vec![attack.clone()]);
+    let duet = render_strokes(&root, vec![support.clone(), attack.clone()]);
+    let mut peak = 0;
+    for (i, &value) in duet.iter().enumerate() {
+        let difference =
+            (i32::from(value) - i32::from(*bass.get(i).unwrap_or(&0)) - i32::from(top[i])).abs();
+        if i < 8820 * 2 || i > 24000 * 2 {
+            assert!(difference <= 1);
+        }
+        peak = peak.max(difference);
+    }
+    assert!(peak > 5);
+    let held = PlaybackNote {
+        duration_seconds: 0.4,
+        piano_sustain_seconds: None,
+        ..support
+    };
+    assert!(render_strokes(&root, vec![held, attack]) == duet);
 }

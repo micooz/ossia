@@ -35,3 +35,11 @@ test.each([44100, 48000, 96000])(
     }
   },
 );
+
+test('shared ensemble reflections have no piano body', () => {
+  const [left, right] = pianoResponse(44100, false);
+  const first = Math.round(0.0187 * 44100);
+  expect(left.findIndex((v) => v !== 0)).toBe(first);
+  expect(left[first]).toBeCloseTo(0.056 * 0.25, 6);
+  expect(right.findIndex((v) => v !== 0)).toBe(Math.round(0.0239 * 44100));
+});

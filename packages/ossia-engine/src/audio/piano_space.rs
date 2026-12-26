@@ -47,7 +47,7 @@ impl Resonance {
 pub(super) struct PianoSpace {
     modes: [Resonance; 3],
     reflections: [[(usize, f32); 5]; 2],
-    history: Vec<[f32; 2]>,
+    history: Vec<[f32; 3]>,
     cursor: usize,
 }
 
@@ -77,19 +77,19 @@ impl PianoSpace {
                 Resonance::new(317., 12., 0.066, 0.047),
             ],
             reflections,
-            history: vec![[0.; 2]; CAPACITY],
+            history: vec![[0.; 3]; CAPACITY],
             cursor: 0,
         }
     }
 
-    pub(super) fn next(&mut self, input: f32) -> [f32; 2] {
+    pub(super) fn next(&mut self, input: f32, room: f32) -> [f32; 2] {
         let pos = self.cursor + CAPACITY;
         let expired = self.history[(pos - LENGTH) & MASK][0];
         // Soften the early reflections once, before the stereo taps.
         let filtered =
-            (input + 2. * self.history[(pos - 1) & MASK][0] + self.history[(pos - 2) & MASK][0])
+            (room + 2. * self.history[(pos - 1) & MASK][2] + self.history[(pos - 2) & MASK][2])
                 * 0.25;
-        self.history[self.cursor] = [input, filtered];
+        self.history[self.cursor] = [input, filtered, room];
         self.cursor = (self.cursor + 1) & MASK;
         let mut out = [0.; 2];
         for mode in &mut self.modes {
@@ -103,6 +103,41 @@ impl PianoSpace {
             }
         }
         out
+    }
+}
+
+/// Constant-peak bandpass matching Web Audio's BiquadFilterNode. The
+/// short fade damps the shared partial when its supporting key closes.
+pub(super) struct StringMode {
+    coeff: [f64; 3],
+    state: [f64; 2],
+    frames: f64,
+}
+
+impl StringMode {
+    pub(super) fn new((hz, seconds): (f64, f64)) -> Self {
+        let (sin, cos) = (TAU * hz / RATE).sin_cos();
+        let alpha = sin / (2. * 36.);
+        Self {
+            coeff: [
+                alpha / (1. + alpha),
+                2. * cos / (1. + alpha),
+                (alpha - 1.) / (1. + alpha),
+            ],
+            state: [0.; 2],
+            frames: seconds * RATE,
+        }
+    }
+
+    pub(super) fn next(&mut self, mono: f32, elapsed: usize) -> f32 {
+        if elapsed as f64 >= self.frames {
+            return 0.;
+        }
+        let [b, a1, a2] = self.coeff;
+        let input = b * f64::from(mono);
+        let y = input + self.state[0];
+        self.state = [a1 * y + self.state[1], a2 * y - input];
+        (0.065 * y * (1. - elapsed as f64 / self.frames)) as f32
     }
 }
 

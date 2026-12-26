@@ -84,9 +84,15 @@ fn piano_room_is_exclusive_to_score_playback() {
     assert_eq!(&clipped[clipped.len() - 2..], &[0, 0]);
     assert!(combined.iter().all(|s| s.unsigned_abs() < i16::MAX as u16));
 
-    // A mixed score must equal the wet piano and dry violin summed before PCM rounding.
-    let expected = pcm(piano).into_iter().zip(pcm(dry));
-    for (actual, (a, b)) in combined.into_iter().zip(expected) {
-        assert!((i32::from(actual) - i32::from(a) - i32::from(b)).abs() <= 1);
+    // Before the first reflection, the opposite pans cross-feed the dry
+    // channels and only the piano contributes a body response.
+    let (cross, keep) = (0.22 * std::f32::consts::FRAC_PI_2).sin_cos();
+    let dry = pcm(dry);
+    let piano = pcm(piano);
+    for i in 0..800 * 2 {
+        let expected =
+            (f32::from(piano[i]) + keep * f32::from(dry[i]) + cross * f32::from(dry[i ^ 1]))
+                / 1.25_f32.sqrt();
+        assert!((f32::from(combined[i]) - expected).abs() < 2.);
     }
 }

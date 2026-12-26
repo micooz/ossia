@@ -3,6 +3,7 @@ import { type soundReasons, soundWarning } from './sounds.ts';
 import { cachedRequest, LruCache } from './utils/cache.ts';
 import { reportBrowserFailure, documentIdFromLocation } from './utils/diagnostics.ts';
 import { createPianoSpace } from './utils/pianoSpace.ts';
+import type { Stage } from './utils/playbackSounds.ts';
 import {
   sampleLayers,
   type Sample,
@@ -29,6 +30,7 @@ interface AudioState {
   context: AudioContext;
   master: GainNode;
   pianoSpace?: ConvolverNode;
+  room?: ConvolverNode;
   catalog: AudioCatalog;
   base: URL;
   format: 'ogg' | 'mp3';
@@ -237,7 +239,7 @@ export class ScoreAudio {
     offset = 0,
     attack?: Attack,
     boundary?: number,
-    performance?: { gain: number; endGain?: number },
+    performance?: Stage & { gain: number; endGain?: number },
   ) {
     const generation = this.generation;
     const state = this.loaded ?? (await this.load([instrument]));
@@ -251,6 +253,8 @@ export class ScoreAudio {
     const balance =
       piano && Number.isFinite(piano.gain) && piano.gain > 0 && piano.gain <= 1 ? piano.gain : 1;
 
+    const pan = performance?.pan ?? 0;
+    const trim = 1 / Math.sqrt(1 + 0.25 * ((performance?.players ?? 1) - 1));
     const length = exactDuration ? duration : Math.max(0.05, duration);
     for (const pitch of pitches) {
       const tremolo = instrument === 'piano' ? attack?.tremolo : undefined;
@@ -259,16 +263,20 @@ export class ScoreAudio {
       const ready = await Promise.all(
         layers.map(async ({ sample, gain }) => ({
           sample,
-          level: MASTER_GAIN * bank.gain * gain * (tremolo?.gain ?? 1) * balance,
+          level: trim * MASTER_GAIN * bank.gain * gain * (tremolo?.gain ?? 1) * balance,
           buffer: await this.buffer(state, this.url(state, bank, sample), !!bank.pianoVelocities),
         })),
       );
       if (generation !== this.generation) return;
       // Loop boundaries must silence the entire previous pass, including its room return.
       const space =
-        piano && boundary === undefined
-          ? (state.pianoSpace ??= createPianoSpace(state.context, state.master))
-          : undefined;
+        boundary !== undefined
+          ? undefined
+          : piano
+            ? (state.pianoSpace ??= createPianoSpace(state.context, state.master))
+            : performance?.players
+              ? (state.room ??= createPianoSpace(state.context, state.master, false))
+              : undefined;
       const when = Math.max(start, state.context.currentTime);
       for (const group of bank.chokeGroups ?? []) {
         if (group.triggers.includes(ready[0]!.sample.pitch)) this.choke(group, part, when);
@@ -302,6 +310,21 @@ export class ScoreAudio {
           );
         }
         source.connect(gain);
+        // Feed the existing voice envelope so stop, seek and release also
+        // silence the resonant partial. No additional sample source is needed.
+        const string = piano?.string;
+        if (space && string && offset < string.time) {
+          const mode = state.context.createBiquadFilter();
+          mode.type = 'bandpass';
+          mode.channelCountMode = 'explicit';
+          mode.channelCount = 1;
+          mode.frequency.value = string.hz;
+          mode.Q.value = 36;
+          const damping = state.context.createGain();
+          damping.gain.setValueAtTime(0.065 * (1 - offset / string.time), when);
+          damping.gain.linearRampToValueAtTime(0, when + string.time - offset);
+          source.connect(mode).connect(damping).connect(gain);
+        }
         const voice: Voice = { source, gain, when };
         for (const group of bank.chokeGroups ?? []) {
           if (group.targets.includes(sample.pitch)) {
@@ -317,8 +340,15 @@ export class ScoreAudio {
           voice.boundary = { fade, time: boundary };
           this.fadeBoundary(voice, when);
         }
-        output.connect(state.master);
         if (space) output.connect(space);
+        if (pan) {
+          output.channelCountMode = 'explicit';
+          output.channelCount = 2;
+          const panner = state.context.createStereoPanner();
+          panner.pan.value = pan;
+          output = output.connect(panner);
+        }
+        output.connect(state.master);
         source.start(when, sampleOffset);
         if (!oneShot) {
           voice.envelope = { end: when + length, release, level: releaseLevel, ramp };
@@ -411,6 +441,10 @@ export class ScoreAudio {
     this.upcoming.clear();
     if (keepTails) return;
     // A seek or stop must also discard samples already in the convolution kernel.
+    if (this.loaded?.room) {
+      this.loaded.room.disconnect();
+      this.loaded.room = undefined;
+    }
     if (this.loaded?.pianoSpace) {
       this.loaded.pianoSpace.disconnect();
       this.loaded.pianoSpace = undefined;
