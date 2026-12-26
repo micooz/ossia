@@ -8,8 +8,15 @@ export function windowsInstallerArgs(root) {
   return ['/S', '/NS', `/D=${root}`];
 }
 
-function windowsInstallRegistryKeys(productName, manufacturer) {
+function windowsInstallRegistryKeys(productName, manufacturer, websiteImport) {
   return [
+    ...(websiteImport
+      ? [
+          'HKCU\\Software\\Classes\\ossia',
+          'HKCU\\Software\\Classes\\.ossia',
+          'HKCU\\Software\\Classes\\Ossia.Score',
+        ]
+      : []),
     `HKCU\\Software\\${manufacturer}`,
     `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\${productName}`,
   ];
@@ -72,11 +79,14 @@ function importRegistryKey(backup) {
  * Preserve the user's installer registry state while a smoke install runs.
  * NSIS writes HKCU entries even when the payload lives in a temporary directory.
  */
-export async function withWindowsInstallState({ productName, manufacturer }, operation) {
+export async function withWindowsInstallState(
+  { productName, manufacturer, websiteImport = false },
+  operation,
+) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ossia-install-state-'));
   const snapshots = [];
   try {
-    for (const key of windowsInstallRegistryKeys(productName, manufacturer)) {
+    for (const key of windowsInstallRegistryKeys(productName, manufacturer, websiteImport)) {
       if (!registryKeyExists(key)) {
         snapshots.push({ key, backup: null });
         continue;

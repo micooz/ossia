@@ -494,7 +494,7 @@ export async function verifyArtifacts(target, artifactDir, files, entry) {
     if (!productName || !manufacturer) {
       throw new Error('Windows packaging requires productName and bundle.publisher');
     }
-    await withWindowsInstallState({ productName, manufacturer }, async () => {
+    await withWindowsInstallState({ productName, manufacturer, websiteImport: true }, async () => {
       try {
         await installWindows(installer, root);
         await verifyPayload(root, 'Windows installer', entry);
