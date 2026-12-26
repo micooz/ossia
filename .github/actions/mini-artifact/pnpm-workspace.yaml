@@ -1,1 +1,5 @@
 packages: []
+
+# Keep archiver's file expansion helper on patched glob and minimatch.
+overrides:
+  'archiver-utils>glob': '14.0.9'
