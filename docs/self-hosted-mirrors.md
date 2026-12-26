@@ -10,6 +10,14 @@ for model service files.
 Each download keeps the source selected when it starts. Failures do not fall
 back automatically; switch sources manually before trying again.
 
+## Community channels
+
+Serve the [signed community directory](../community/README.md) at
+`/community/community.json` and its PNG files under `/community/images/`.
+Preserve the exact bytes. Publish and verify images before replacing the
+directory. Revalidate the directory on each request. Image names contain the
+SHA-256 digest and may be cached indefinitely.
+
 ## File transfers
 
 For installers, sound packs and model dependencies, serve the uncompressed

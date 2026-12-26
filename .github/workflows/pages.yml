@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
     paths:
+      - 'community/**'
+      - 'scripts/community/**'
+      - 'scripts/release/cos.mjs'
       - 'website/**'
       - 'packages/ossia-score-viewer/**'
       - 'packages/ui/public/audio/**'
@@ -24,11 +27,15 @@ concurrency:
 
 jobs:
   build:
+    if: github.repository == 'micooz/ossia' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
+      directory_sha: ${{ steps.directory.outputs.sha }}
       pages_artifact: ${{ steps.pages-artifact.outputs.name }}
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: 24
@@ -39,7 +46,13 @@ jobs:
           cache: true
           install: false
       - run: pnpm install --frozen-lockfile
+      - run: pnpm community validate
       - run: pnpm build:website
+      - run: node scripts/community/publish.mjs build
+        env:
+          OSSIA_COMMUNITY_SIGNING_KEY: ${{ secrets.OSSIA_COMMUNITY_SIGNING_KEY }}
+      - id: directory
+        run: echo "sha=$(sha256sum website/dist/community/community.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v5.0.1
         with:
           name: github-pages-${{ github.run_attempt }}
@@ -61,3 +74,34 @@ jobs:
         uses: actions/deploy-pages@v5.0.1
         with:
           artifact_name: ${{ needs.build.outputs.pages_artifact }}
+
+  community:
+    needs: [build, pages]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+      - uses: pnpm/setup@v3.1.2
+        with:
+          version: 12.4.1
+          runtime: node@24
+          cache: true
+          install: false
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/community/publish.mjs stage
+        env:
+          COMMUNITY_SHA: ${{ needs.build.outputs.directory_sha }}
+      - run: node scripts/community/publish.mjs mirror
+        env:
+          OSSIA_RELEASES_PREFIX: ${{ secrets.OSSIA_RELEASES_PREFIX }}
+          OSSIA_RELEASES_BUCKET: ${{ secrets.OSSIA_RELEASES_BUCKET }}
+          OSSIA_RELEASES_REGION: ${{ secrets.OSSIA_RELEASES_REGION }}
+          OSSIA_RELEASES_SECRET_ID: ${{ secrets.OSSIA_RELEASES_SECRET_ID }}
+          OSSIA_RELEASES_SECRET_KEY: ${{ secrets.OSSIA_RELEASES_SECRET_KEY }}
+          OSSIA_RELEASES_SECURITY_TOKEN: ${{ secrets.OSSIA_RELEASES_SECURITY_TOKEN }}
+          OSSIA_RELEASES_ACL: ${{ secrets.OSSIA_RELEASES_ACL }}
