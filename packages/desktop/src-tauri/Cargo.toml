@@ -23,6 +23,8 @@ gui = [
   "dep:reqwest",
   "dep:semver",
   "dep:sha2",
+  "dep:ring",
+  "dep:base64",
   "dep:uuid",
   "dep:rfd",
   "dep:fs2",
@@ -40,6 +42,8 @@ gui = [
 tauri-build = { version = "2", features = [], optional = true }
 
 [dependencies]
+ring = { version = "0.17", optional = true }
+base64 = { version = "0.23", optional = true }
 axum = { version = "0.8", optional = true }
 clap = { version = "4", optional = true }
 tauri = { version = "2", features = ["image-png", "tray-icon"], optional = true }

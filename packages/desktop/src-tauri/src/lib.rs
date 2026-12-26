@@ -1,5 +1,6 @@
 #![cfg(feature = "gui")]
 mod commands;
+mod community;
 mod download_source;
 mod model_install;
 mod preferences;
@@ -362,6 +363,9 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             update::runtime::release_notes,
             update::runtime::update_apply,
             update::runtime::update_token_set,
+            commands::community::get_community_channels,
+            commands::community::refresh_community_channels,
+            commands::community::get_community_qrcode,
             update::runtime::open_external_url
         ])
         .build(tauri::generate_context!());

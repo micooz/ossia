@@ -1,6 +1,7 @@
 pub(super) mod agents;
 pub(super) mod audio;
 pub(super) mod audiveris;
+pub(super) mod community;
 pub(super) mod diagnostics;
 pub(super) mod library;
 pub(super) mod muscriptor;

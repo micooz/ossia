@@ -165,6 +165,9 @@ fn main() {
             "release_notes",
             "update_apply",
             "update_token_set",
+            "get_community_channels",
+            "refresh_community_channels",
+            "get_community_qrcode",
             "open_external_url",
         ]),
     ))
