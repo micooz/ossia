@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "community": "node scripts/community/cli.mjs",
     "setup": "pnpm install && pnpm engine:install && pnpm generate:docs",
     "generate:docs": "node scripts/docs/generate.mjs --download",
     "generate:mcp": "cargo run --quiet -p ossia-backend --bin generate-mcp --",
@@ -46,6 +47,7 @@
   "devDependencies": {
     "cos-nodejs-sdk-v5": "^3.0.0",
     "parse5": "^8.1.1",
+    "pngjs": "7.0.0",
     "vite-plus": "^1.8.0"
   },
   "engines": {

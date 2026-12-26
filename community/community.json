@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "revision": 3,
+  "channels": [
+    {
+      "id": "website",
+      "type": "link",
+      "title": {
+        "zh-CN": "官网",
+        "en-US": "Website"
+      },
+      "label": "https://ossia.apporz.com",
+      "url": "https://ossia.apporz.com/"
+    },
+    {
+      "id": "github",
+      "type": "link",
+      "title": {
+        "zh-CN": "社区",
+        "en-US": "Community"
+      },
+      "label": "GitHub",
+      "url": "https://github.com/micooz/ossia"
+    },
+    {
+      "id": "wechat",
+      "type": "qrcode",
+      "hint": { "zh-CN": "使用微信扫码加入", "en-US": "Scan with WeChat to join" },
+      "title": {
+        "zh-CN": "微信交流群",
+        "en-US": "WeChat group"
+      },
+      "name": {
+        "zh-CN": "Ossia 天使用户群",
+        "en-US": "Ossia Early Adopters"
+      },
+      "description": {
+        "zh-CN": "用于接收更新通知，交流使用心得，反馈问题和建议。",
+        "en-US": "Get update notifications, share tips, report issues and suggest improvements."
+      },
+      "image": "images/b86ff88d58f4449d4e364eb9baf6c4e9837d9e26118c8031e0501cefba10c4d8.png",
+      "expiresAt": "2027-01-02T00:00:00+08:00"
+    }
+  ]
+}

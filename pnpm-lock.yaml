@@ -172,6 +172,9 @@ importers:
       parse5:
         specifier: ^8.1.1
         version: 8.1.1
+      pngjs:
+        specifier: 7.0.0
+        version: 7.0.0
       vite-plus:
         specifier: ^1.8.0
         version: 1.8.0(@types/node@26.6.11)(@vitest/ui@5.1.1)(playwright@1.65.2)
