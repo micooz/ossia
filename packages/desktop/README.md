@@ -87,6 +87,6 @@ new copy, it asks the user to trust the source before offline compilation.
 Renaming an online reference cannot turn it into an offline file.
 
 The private backend IPC methods `website.lookup` and `website.import` resolve
-active scores and import [official publications](../../docs/score-examples.md).
+active scores and import [official publications](../../docs/publishing-website-scores.md).
 The management window consumes the pending document ID after subscribing to
 `website-score-ready`, including when an import completes during startup.

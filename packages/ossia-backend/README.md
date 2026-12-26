@@ -20,7 +20,7 @@ The [snapshot format](../ossia-library/src/snapshot.rs) preserves source history
 
 The [desktop bridge](../desktop/src-tauri/src/website/) calls `website.lookup`
 and `website.import` over private IPC. These operations are unavailable on
-the library HTTP server. [Publication](../../docs/score-examples.md) controls
+the library HTTP server. [Publication](../../docs/publishing-website-scores.md) controls
 which scores include source. The backend accepts a slug, a revision and a
 practice snapshot. For direct opens it obtains the manifest and source over HTTPS from
 `ossia.apporz.com`, rejects redirects and checks the revision and source

@@ -357,7 +357,7 @@ Windows-specific tests on Windows. Put native script tests under
 ## Open in Ossia
 
 Use an isolated library and a self-contained test score cleared for source
-distribution. Follow [the publisher instructions](score-examples.md#allow-importing-an-editable-score).
+distribution. Follow [the publisher instructions](publishing-website-scores.md#publish-editable-source).
 The native tests use `tests/fixtures/contracts/website-import.json` for direct
 opens and `tests/fixtures/contracts/website-score.json` for the decoded offline payload.
 Both compile the same two-bar score and reopen a temporary library. The

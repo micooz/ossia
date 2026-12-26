@@ -56,7 +56,7 @@ selection also use the public revision so that republished music cannot
 restore coordinates from an older engraving. The viewer never starts audio
 automatically. It stops playback on unmount.
 
-See [publishing a score](../../docs/score-examples.md) for the resource
+See [publishing a score](../../docs/publishing-website-scores.md) for the resource
 format, sample collection and website commands.
 
 ## Editor integration

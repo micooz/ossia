@@ -25,10 +25,10 @@ agent prompt in `partials/setup.html`.
 
 ## Score collection
 
-Use the [score publishing guide](../docs/score-examples.md) to add a score to
-`website/public/scores/<slug>/`. Refresh the browser after adding,
-updating or removing a score. The development server watches the score
-directory and refreshes the catalog, viewer routes and audio banks together.
+Follow the [score publishing guide](../docs/publishing-website-scores.md) to add,
+update or remove a score. Refresh the browser after changes. The
+development server watches the score directory and refreshes the catalog,
+viewer routes and audio banks together.
 The build creates the bilingual `/scores/` page and an entry for each score at `/scores/<slug>/`.
 The catalog uses the first engraved page as a preview. The single-score
 page loads the React viewer, score data and samples independently of the
@@ -38,7 +38,7 @@ marketing pages. Only the audio banks used by published scores ship.
 
 ## Verification
 
-Run `pnpm exec vp test run tests/scripts/website-*.test.mjs` to verify the
+Run `pnpm exec vp test run tests/scripts/website/ tests/scripts/website-*.test.mjs` to verify the
 site entries, score links, audio resources, translations and setup guide.
 Run `pnpm test:website` with Google Chrome installed to build the website and
 exercise the viewer in Playwright. Check both languages and the catalog at
