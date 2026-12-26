@@ -396,8 +396,10 @@ test('gated violin and plain piano use their own velocity curves and releases', 
   expect(starts[1].rate).toBeCloseTo(2 ** (1 / 12));
   expect(stops[0].when - starts[0].when).toBeCloseTo(0.26, 5);
   expect(stops[1].when - starts[1].when).toBeCloseTo(0.57, 5);
-  expect(levels[0]).toBeCloseTo(0.82 * Math.sqrt(20 / 127), 5);
-  expect(levels[2]).toBeCloseTo(0.82 * Math.sqrt(20 / 127) * 2 ** (-76 / 32), 5);
+  const duetGain = 0.82 / Math.sqrt(1.25);
+  const violinLevel = duetGain * Math.sqrt(20 / 127);
+  expect(levels[0]).toBeCloseTo(violinLevel, 5);
+  expect(levels[2]).toBeCloseTo(violinLevel * 2 ** (-76 / 32), 5);
 });
 
 test('a choke during release cannot extend a gated voice beyond its scheduled stop', async ({
