@@ -31,6 +31,13 @@ Pass a back link as `navigation`, an array of entries with `slug`, bilingual
 `title` and `href` as `scores`, and the installation URL as `downloadHref`.
 The QR code shares the current page without its query or fragment.
 
+A host can supply `renderAction(score)` to place an action in the workspace
+that stays available during playback and in fullscreen.
+`onSnapshotReady` receives an async reader for the current drawing,
+annotations, loop, view and practice preferences. The reader captures live
+changes before a pending browser save and returns a geometry fingerprint for
+matching the engraving. It is cleared when the player unmounts.
+
 The viewer shares the editor toolbar, help, appearance settings and export
 preview. Visitors can adjust export settings in memory and preview local
 drawings. Closing the dialog clears the PDF password. Version changes,

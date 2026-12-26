@@ -8,7 +8,7 @@ import { ScoreView } from './components/ScoreView.tsx';
 import { TooltipProvider } from './components/ui/tooltip.tsx';
 import { describe } from './errors.ts';
 import type { UiLanguage } from './generated/protocol.ts';
-import { ScoreAppearance } from './hooks/ScoreAppearance.tsx';
+import { ScoreAppearance, useScoreAppearance } from './hooks/ScoreAppearance.tsx';
 import { useDrawingTools } from './hooks/useDrawingTools.ts';
 import { useLocalAnnotations } from './hooks/useLocalAnnotations.ts';
 import { useLocalDrawing } from './hooks/useLocalDrawing.ts';
@@ -18,11 +18,17 @@ import { useScoreShortcuts } from './hooks/useScoreShortcuts.ts';
 import { useScoreViewMemory } from './hooks/useScoreViewMemory.ts';
 import { I18nProvider } from './i18n.tsx';
 import { ScoreAudio } from './scoreAudio.ts';
+import { geometryFingerprint, type ScoreMemorySnapshot } from './scoreMemory.ts';
 import type { ViewerSource, ViewerScore } from './source.ts';
+import { encodeLoop, readLoop } from './utils/loopMemory.ts';
+import { loadRenderGeometry, loadScorePlayback } from './utils/renderCache.ts';
 
 /** A full-page score with optional catalog navigation supplied by its host. */
 export interface ScoreViewerProps extends PublishedControls {
   source: ViewerSource;
+  /** Supply the current in-memory practice state at the click, even during a delayed save. */
+  onSnapshotReady?: (read: (() => Promise<ScoreMemorySnapshot>) | null) => void;
+  renderAction?: (score: ViewerScore) => React.ReactNode;
   locale: UiLanguage;
 }
 
@@ -115,6 +121,43 @@ function Player({
   );
   useEffect(() => () => audio.dispose(), [audio]);
   const { loop, tempo } = playback;
+  const { minimap } = useScoreAppearance();
+  const { onSnapshotReady, renderAction } = controls;
+  useEffect(() => {
+    if (!onSnapshotReady) return;
+    onSnapshotReady(async () => {
+      const saved = loop.snapshot();
+      const timeline = loadScorePlayback(score, score.render.renderKey);
+      const state = {
+        sourceHash: score.render.manifest.sourceHash,
+        drawing: controller.drawing,
+        annotations: local.annotations,
+        view: view.snapshot(),
+        tempo: playback.preferences,
+        minimap: minimap[0],
+      };
+      const [geometryHash, clock] = await Promise.all([
+        loadRenderGeometry(score, score.render.renderKey).then(geometryFingerprint),
+        timeline,
+      ]);
+      const previous = saved ? null : readLoop(viewKey, clock);
+      return {
+        ...state,
+        geometryHash,
+        loop: previous ? encodeLoop(clock, previous.range, previous.active) : saved,
+      };
+    });
+    return () => onSnapshotReady(null);
+  }, [
+    onSnapshotReady,
+    score,
+    controller.drawing,
+    local.annotations,
+    view,
+    playback.preferences,
+    minimap,
+    loop,
+  ]);
   function toggleLoop() {
     if (!loop.enabled) return;
     if (!loop.active) {
@@ -236,6 +279,7 @@ function Player({
           onAuditionNote={playback.activateNote}
           onResourceError={onError}
         />
+        {renderAction?.(score)}
       </div>
     </main>
   );

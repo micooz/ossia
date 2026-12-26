@@ -1,13 +1,14 @@
 import type { ScorePlayback } from '../generated/protocol.ts';
+import type { ScoreMemoryStore } from '../scoreMemory.ts';
 import { loopStaves } from './loopStaff.ts';
 import { measureLoop, type PlaybackLoop } from './playbackLoop.ts';
 
 const key = (viewKey: string) => 'ossia:loop:v1:' + viewKey;
 
 /** Rebind both endpoints to the current timeline, including repeated measures. */
-export function readLoop(viewKey: string, timeline: ScorePlayback) {
+export function readLoop(viewKey: string, timeline: ScorePlayback, store?: ScoreMemoryStore) {
   try {
-    const data: unknown = JSON.parse(localStorage.getItem(key(viewKey)) ?? 'null');
+    const data: unknown = JSON.parse((store ?? localStorage).getItem(key(viewKey)) ?? 'null');
     if (
       !data ||
       typeof data !== 'object' ||
@@ -55,27 +56,35 @@ export function readLoop(viewKey: string, timeline: ScorePlayback) {
   }
 }
 
-/** Persist confirmed measures, never temporary drag positions, geometry or playback time. */
+/** Encode confirmed measures without temporary drag positions or playback time. */
+export function encodeLoop(timeline: ScorePlayback, range: PlaybackLoop, active: boolean) {
+  function endpoint(span: PlaybackLoop['first']) {
+    return [timeline.systems.indexOf(span), span.measureStart, span.measureEnd];
+  }
+  return {
+    sourceHash: timeline.sourceHash,
+    active,
+    staffIndex: range.staffRange?.top ?? null,
+    staffEnd: range.staffRange?.bottom ?? null,
+    first: endpoint(range.first),
+    last: endpoint(range.last),
+  };
+}
+
+export type StoredLoop = ReturnType<typeof encodeLoop>;
+
+/** Persist a confirmed loop through the active host. */
 export function rememberLoop(
   viewKey: string,
   timeline: ScorePlayback,
   range: PlaybackLoop,
   active: boolean,
+  store?: ScoreMemoryStore,
 ) {
-  function endpoint(span: PlaybackLoop['first']) {
-    return [timeline.systems.indexOf(span), span.measureStart, span.measureEnd];
-  }
   try {
-    localStorage.setItem(
+    (store ?? localStorage).setItem(
       key(viewKey),
-      JSON.stringify({
-        sourceHash: timeline.sourceHash,
-        active,
-        staffIndex: range.staffRange?.top ?? null,
-        staffEnd: range.staffRange?.bottom ?? null,
-        first: endpoint(range.first),
-        last: endpoint(range.last),
-      }),
+      JSON.stringify(encodeLoop(timeline, range, active)),
     );
   } catch {
     // Practice remains available when browser storage is disabled.

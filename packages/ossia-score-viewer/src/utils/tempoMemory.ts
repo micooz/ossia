@@ -1,3 +1,4 @@
+import type { ScoreMemoryStore } from '../scoreMemory.ts';
 /** Practice preferences shared by the versions of a score. Null BPM follows playback. */
 export interface TempoPreferences {
   rate: number;
@@ -26,10 +27,13 @@ function readVolume(value: unknown) {
 }
 
 /** Keep transport state and score-derived meter out of persistent storage. */
-export function readTempo(documentId: string | undefined): TempoPreferences {
+export function readTempo(
+  documentId: string | undefined,
+  store?: ScoreMemoryStore,
+): TempoPreferences {
   if (!documentId) return defaultTempo;
   try {
-    const data: unknown = JSON.parse(localStorage.getItem(key(documentId)) ?? 'null');
+    const data: unknown = JSON.parse((store ?? localStorage).getItem(key(documentId)) ?? 'null');
     if (!data || typeof data !== 'object') return defaultTempo;
     const rate = 'rate' in data ? data.rate : null;
     const bpm = 'bpm' in data ? data.bpm : null;
@@ -56,10 +60,14 @@ export function readTempo(documentId: string | undefined): TempoPreferences {
 }
 
 /** Save only explicit adjustments, never a default value during a score switch. */
-export function rememberTempo(documentId: string | undefined, preferences: TempoPreferences) {
+export function rememberTempo(
+  documentId: string | undefined,
+  preferences: TempoPreferences,
+  store?: ScoreMemoryStore,
+) {
   if (!documentId) return;
   try {
-    localStorage.setItem(key(documentId), JSON.stringify(preferences));
+    (store ?? localStorage).setItem(key(documentId), JSON.stringify(preferences));
   } catch {
     // Practice controls remain usable when browser storage is disabled.
   }

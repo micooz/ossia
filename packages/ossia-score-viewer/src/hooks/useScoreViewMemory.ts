@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
+import type { ScoreMemoryStore } from '../scoreMemory.ts';
 import { clampZoom } from '../utils/scoreLayout.ts';
 import type { ScoreLayout } from '../utils/scoreLayout.ts';
 
@@ -8,7 +9,7 @@ export interface ScoreViewPan {
   y: number;
 }
 
-interface StoredScoreView {
+export interface StoredScoreView {
   layout: ScoreLayout;
   zoom: number | null;
   x: number;
@@ -41,10 +42,12 @@ function usableZoom(value: unknown) {
   return typeof value === 'number' && Number.isFinite(value) ? clampZoom(value, 1) : 100;
 }
 
-function readView(key: string | null): StoredScoreView {
+function readView(key: string | null, store?: ScoreMemoryStore): StoredScoreView {
   if (!key) return DEFAULT_VIEW;
   try {
-    const parsed = JSON.parse(localStorage.getItem(key) ?? '') as Partial<StoredScoreView>;
+    const parsed = JSON.parse(
+      (store ?? localStorage).getItem(key) ?? '',
+    ) as Partial<StoredScoreView>;
     const layout = parsed.layout === 'horizontal' ? 'horizontal' : 'vertical';
     return {
       layout,
@@ -58,11 +61,16 @@ function readView(key: string | null): StoredScoreView {
 }
 
 /** Persists the layout, zoom and canvas pan offset independently for each score and version. */
-export function useScoreViewMemory(documentId: string | null, versionId: string | null) {
+export function useScoreViewMemory(
+  documentId: string | null,
+  versionId: string | null,
+  store?: ScoreMemoryStore,
+) {
   const key = storageKey(documentId, versionId);
-  const loaded = useMemo(() => readView(key), [key]);
+  const loaded = useMemo(() => readView(key, store), [key, store]);
   const activeKey = useRef<string | null>(key);
   const current = useRef<StoredScoreView>(loaded);
+  const dirty = useRef(false);
   const timer = useRef<number | null>(null);
   const [state, setState] = useState<ScoreViewMemoryState>(() => ({ key, view: loaded }));
   const view = state.key === key ? state.view : loaded;
@@ -73,13 +81,14 @@ export function useScoreViewMemory(documentId: string | null, versionId: string 
       timer.current = null;
     }
     const storage = activeKey.current;
-    if (!storage || current.current.zoom === null) return;
+    if (!dirty.current || !storage || current.current.zoom === null) return;
+    dirty.current = false;
     try {
-      localStorage.setItem(storage, JSON.stringify(current.current));
+      (store ?? localStorage).setItem(storage, JSON.stringify(current.current));
     } catch {
       // View memory is optional browser state; storage failures must not block the score page.
     }
-  }, []);
+  }, [store]);
 
   const schedule = useCallback(() => {
     if (timer.current !== null) window.clearTimeout(timer.current);
@@ -87,7 +96,7 @@ export function useScoreViewMemory(documentId: string | null, versionId: string 
   }, [flush]);
 
   useLayoutEffect(() => {
-    flush();
+    dirty.current = false;
     activeKey.current = key;
     current.current = loaded;
     setState({ key, view: loaded });
@@ -106,25 +115,31 @@ export function useScoreViewMemory(documentId: string | null, versionId: string 
   const setLayout = useCallback(
     (next: ScoreLayout) => {
       const nextView = { ...current.current, layout: next, x: 0, y: 0 };
+      dirty.current = true;
       current.current = nextView;
       setState({ key, view: nextView });
-      schedule();
+      if (store) flush();
+      else schedule();
     },
-    [key, schedule],
+    [key, schedule, store, flush],
   );
 
   const setZoom = useCallback(
     (next: number) => {
       const nextView = { ...current.current, zoom: usableZoom(next) };
+      dirty.current = true;
       current.current = nextView;
       setState({ key, view: nextView });
-      schedule();
+      if (store) flush();
+      else schedule();
     },
-    [key, schedule],
+    [key, schedule, store, flush],
   );
 
   const savePan = useCallback(
     (x: number, y: number) => {
+      if (current.current.x === x && current.current.y === y) return;
+      dirty.current = true;
       current.current = {
         ...current.current,
         x: usableOffset(x),
@@ -136,6 +151,7 @@ export function useScoreViewMemory(documentId: string | null, versionId: string 
   );
 
   return {
+    snapshot: () => ({ ...current.current }),
     layout: view.layout,
     zoom: view.zoom,
     initialPan: { x: view.x, y: view.y },

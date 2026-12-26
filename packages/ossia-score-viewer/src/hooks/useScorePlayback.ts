@@ -11,6 +11,7 @@ import type {
 } from '../generated/protocol.ts';
 import { useI18n } from '../i18n.tsx';
 import { scoreAudio as defaultAudio } from '../scoreAudio.ts';
+import type { ScoreMemoryStore } from '../scoreMemory.ts';
 import type { ScoreSource } from '../utils/api.ts';
 import { reportBrowserFailure } from '../utils/diagnostics.ts';
 import { staffPlayback } from '../utils/loopStaff.ts';
@@ -86,6 +87,7 @@ export function useScorePlayback(
   settings: ScoreSettings | null,
   selectedMeasure?: number,
   scoreAudio = defaultAudio,
+  store?: ScoreMemoryStore,
 ) {
   const { language } = useI18n();
   const [state, setState] = useState<PlaybackState>(EMPTY_STATE);
@@ -106,7 +108,7 @@ export function useScorePlayback(
   // Audio scheduling starts slightly early; the playhead must never paint before the selected note.
   const positionFloorRef = useRef(0);
   const anchorRef = useRef(0);
-  const [preferences, setPreferences] = useState(() => readTempo(documentId));
+  const [preferences, setPreferences] = useState(() => readTempo(documentId, store));
   const { rate, volume, bpm, accents } = preferences;
   const rateRef = useRef(rate);
   const [clicking, setClicking] = useState(false);
@@ -115,16 +117,16 @@ export function useScorePlayback(
   const [swing, setSwing] = useState(false);
   const click = useRef<Metronome | null>(null);
   useEffect(() => {
-    const saved = readTempo(documentId);
+    const saved = readTempo(documentId, store);
     rateRef.current = saved.rate;
     scoreAudio.setVolume(saved.scoreVolume);
     setPreferences(saved);
-  }, [documentId]);
+  }, [documentId, store]);
 
   function adjustPreferences(patch: Partial<TempoPreferences>) {
     const next = { ...preferences, ...patch };
     setPreferences(next);
-    rememberTempo(documentId, next);
+    rememberTempo(documentId, next, store);
   }
 
   const loopRef = useRef<PlaybackLoop | null>(null);
@@ -973,8 +975,10 @@ export function useScorePlayback(
         publishPosition(offset);
       }
     },
+    store,
   );
   return {
+    preferences,
     loop,
     repeatPasses:
       state.timeline && state.phase === 'playing'

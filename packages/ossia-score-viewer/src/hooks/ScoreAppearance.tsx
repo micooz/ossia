@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 
+import type { ScoreMemoryStore } from '../scoreMemory.ts';
 import {
   controlsKey,
   minimapKey,
@@ -8,21 +9,23 @@ import {
   rememberAppearance,
 } from '../utils/appearanceMemory.ts';
 
-function useFlag(key: string | null) {
-  const [stored, setStored] = useState(() => ({ key, value: readAppearance(key) }));
-  if (stored.key !== key) setStored({ key, value: readAppearance(key) });
+function useFlag(key: string | null, store?: ScoreMemoryStore) {
+  const [stored, setStored] = useState(() => ({ key, store, value: readAppearance(key, store) }));
+  if (stored.key !== key || stored.store !== store)
+    setStored({ key, store, value: readAppearance(key, store) });
   useEffect(() => {
     function sync(event: StorageEvent) {
-      if (event.key === key || event.key === null) setStored({ key, value: readAppearance(key) });
+      if (event.key === key || event.key === null)
+        setStored({ key, store, value: readAppearance(key, store) });
     }
     window.addEventListener('storage', sync);
     return () => window.removeEventListener('storage', sync);
-  }, [key]);
+  }, [key, store]);
   return [
     stored.value,
     (value: boolean) => {
-      setStored({ key, value });
-      rememberAppearance(key, value);
+      setStored({ key, store, value });
+      rememberAppearance(key, value, store);
     },
   ] as const;
 }
@@ -35,13 +38,15 @@ const Appearance = createContext<{
 /** Visibility belongs to the browser, expansion belongs to the score across revisions. */
 export function ScoreAppearance({
   documentId,
+  store,
   children,
 }: {
   documentId: string | null;
+  store?: ScoreMemoryStore;
   children: ReactNode;
 }) {
   const controls = useFlag(controlsKey);
-  const minimap = useFlag(minimapKey(documentId));
+  const minimap = useFlag(minimapKey(documentId), store);
   return <Appearance.Provider value={{ controls, minimap }}>{children}</Appearance.Provider>;
 }
 
