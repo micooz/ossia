@@ -496,7 +496,16 @@ export async function verifyArtifacts(target, artifactDir, files, entry) {
     }
     await withWindowsInstallState({ productName, manufacturer, websiteImport: true }, async () => {
       try {
+        // Simulate an overlay install with files absent from the new engine inventory.
+        const engine = path.join(root, 'engine');
+        fs.mkdirSync(path.join(engine, 'bin'), { recursive: true });
+        fs.writeFileSync(path.join(engine, 'resources.json'), '{}');
+        fs.writeFileSync(path.join(engine, 'bin/lilypond.exe'), '');
+        const obsolete = path.join(engine, 'share/lilypond/old/obsolete.ly');
+        fs.mkdirSync(path.dirname(obsolete), { recursive: true });
+        fs.writeFileSync(obsolete, '');
         await installWindows(installer, root);
+        if (fs.existsSync(obsolete)) throw new Error('Windows installer left stale engine files');
         await verifyPayload(root, 'Windows installer', entry);
       } finally {
         await uninstallWindows(root);

@@ -54,7 +54,12 @@ export function packageOverlay(stage, target, entry) {
     config.bundle.macOS = { minimumSystemVersion: '15.0' };
   }
   if (spec.platform === 'windows') {
-    config.bundle.windows = { nsis: { compression: 'lzma' } };
+    config.bundle.windows = {
+      nsis: {
+        compression: 'lzma',
+        installerHooks: path.join(ROOT, 'scripts/package/windows-installer.nsh'),
+      },
+    };
   }
   const file = path.join(stage, 'tauri.package.conf.json');
   fs.writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`);

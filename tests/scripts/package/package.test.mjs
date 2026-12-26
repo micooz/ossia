@@ -117,6 +117,18 @@ test('the package overlay disables the second UI build and keeps browser resourc
   }
 });
 
+test('Windows packages include the engine replacement hook', () => {
+  const stage = temporaryRoot();
+  try {
+    const { file } = packageOverlay(stage, 'mingw-x86_64', { version: '9.8.7' });
+    const { nsis } = JSON.parse(fs.readFileSync(file, 'utf8')).bundle.windows;
+    assert.equal(nsis.installerHooks, path.resolve('scripts/package/windows-installer.nsh'));
+    assert.ok(fs.statSync(nsis.installerHooks).isFile());
+  } finally {
+    fs.rmSync(stage, { recursive: true, force: true });
+  }
+});
+
 test('macOS packages follow the minimum for each native engine', () => {
   const base = JSON.parse(fs.readFileSync('packages/desktop/src-tauri/tauri.conf.json', 'utf8'));
   const stage = temporaryRoot();
