@@ -8,6 +8,8 @@ export interface ViewerScore extends ScoreSource {
   revision: string;
   render: RenderReference;
   audioBase: URL;
+  /** A published, editable source is available for this revision. */
+  editableSource?: () => Promise<{ ly: string; instruments: Record<string, string> }>;
 }
 
 /** Resolve all assets for a score on mount. The viewer cancels pending reads on unmount. */
@@ -15,6 +17,7 @@ export type ViewerSource = (signal: AbortSignal) => Promise<ViewerScore>;
 
 interface PublishedScore extends Pick<ViewerScore, 'slug' | 'title' | 'revision' | 'render'> {
   schemaVersion: number;
+  import?: { source: string; sourceHash: string; instruments?: Record<string, string> };
 }
 
 /** Read a static score without an Ossia server. The audio directory can be shared by all scores. */
@@ -66,6 +69,25 @@ export function createStaticSource(
       revision,
       render,
       audioBase,
+      editableSource:
+        data.import?.source === 'score.ly' &&
+        /^[0-9a-f]{64}$/.test(data.import.sourceHash) &&
+        data.import.sourceHash === render.manifest.sourceHash
+          ? async () => {
+              const response = await resource('score.ly', revision);
+              const bytes = await response.arrayBuffer();
+              if (!bytes.byteLength || bytes.byteLength > 16 * 1024 * 1024)
+                throw new Error('Invalid source size');
+              const digest = await crypto.subtle.digest('SHA-256', bytes);
+              const hash = Array.from(new Uint8Array(digest), (n) =>
+                n.toString(16).padStart(2, '0'),
+              ).join('');
+              if (hash !== render.manifest.sourceHash) throw new Error('Score source changed');
+              // Preserve an initial BOM so the packaged bytes still match the source digest.
+              const ly = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+              return { ly, instruments: data.import?.instruments ?? {} };
+            }
+          : undefined,
       geometry: (key) => read<RenderGeometry>('geometry.json', key),
       playback: (key) => read<ScorePlayback>('playback.json', key),
       page: async (key, page, pageSignal) =>

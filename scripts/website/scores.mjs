@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import {
   existsSync,
   mkdirSync,
+  lstatSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -30,7 +31,8 @@ const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 function checkSlug(slug) {
-  if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error('Invalid score slug');
+  if (!slug || slug.length > 128 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))
+    throw new Error('Invalid score slug');
 }
 
 function banks(playback) {
@@ -67,6 +69,27 @@ function revision(files) {
 
 function bilingual(value) {
   return ['zh', 'en'].every((key) => typeof value?.[key] === 'string' && value[key].trim());
+}
+
+function checkSource(bytes, manifest, playback) {
+  const source = manifest.import;
+  const hash = digest(bytes);
+  if (
+    bytes.byteLength > 16 * 1024 * 1024 ||
+    source?.source !== 'score.ly' ||
+    source.sourceHash !== hash ||
+    hash !== manifest.render.manifest.sourceHash ||
+    !source.instruments ||
+    typeof source.instruments !== 'object' ||
+    Array.isArray(source.instruments) ||
+    Object.entries(source.instruments).some(
+      ([id, sound]) => !playback.parts.some((part) => part.id === id && part.instrument === sound),
+    )
+  )
+    throw new Error('Source or instrument mismatch: ' + manifest.slug);
+  const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  if (!text.trim() || /\\include\b|[a-z]:\\|\0/i.test(text))
+    throw new Error('Expected a self-contained LilyPond source');
 }
 
 function readScore(root, slug) {
@@ -124,6 +147,14 @@ function readScore(root, slug) {
     }
     files.set(path, svg);
   }
+  // The public revision keys browser annotations. Changing distribution rights alone
+  // must not invalidate practice memory for an otherwise identical engraving.
+  if (revision(files) !== manifest.revision) throw new Error('Score revision mismatch: ' + slug);
+  if ('import' in manifest) {
+    const source = readFileSync(join(folder, 'score.ly'));
+    checkSource(source, manifest, playback);
+    files.set('score.ly', source);
+  }
   for (const content of [JSON.stringify(manifest), ...files.values()]) {
     if (
       /(?:textedit|file):\/\/|\/(?:Users|home|private|tmp|var|Volumes)\/|[a-z]:\\\\|"(?:documentId|versionId|instanceId|editActivity|headVersionId|jobId|annotationRegions)"\s*:/i.test(
@@ -132,7 +163,6 @@ function readScore(root, slug) {
     )
       throw new Error('Private data in score: ' + slug);
   }
-  if (revision(files) !== manifest.revision) throw new Error('Score revision mismatch: ' + slug);
   const expected = new Set(['manifest.json', 'pages', ...files.keys()]);
   if (
     entries.some(
@@ -196,7 +226,7 @@ export function audioFiles(scores = readScores()) {
 }
 
 /** Snapshot the selected local document's current render. Never copy its editing context. */
-async function snapshot({ document, port = '3212', version }) {
+async function snapshot({ document, port = '3212', version }, publishSource) {
   if (!/^[0-9a-f-]{36}$/i.test(document) || !/^\d+$/.test(port))
     throw new Error('Expected --document UUID and a numeric --port');
   async function get(path) {
@@ -264,6 +294,23 @@ async function snapshot({ document, port = '3212', version }) {
       },
     },
   };
+  if (publishSource) {
+    const path = state.sourcePath;
+    if (!path?.endsWith(join('documents', document, 'score.ly')) || !lstatSync(path).isFile())
+      throw new Error('Expected a local score.ly in the selected document');
+    const bytes = readFileSync(path);
+    if (digest(bytes) !== sourceHash) throw new Error('Source changed since the selected render');
+    result.import = {
+      source: 'score.ly',
+      sourceHash,
+      instruments: Object.fromEntries(
+        playback.parts
+          .filter((part) => settings.instruments[part.id] === part.instrument)
+          .map((part) => [part.id, part.instrument]),
+      ),
+    };
+    files.set('score.ly', bytes);
+  }
   audioFiles([result]);
   return { files, result };
 }
@@ -279,7 +326,10 @@ export async function publishScore(action, options, root = scoreRoot) {
   const existing = action === 'update' ? readScore(root, slug) : {};
   const title = { zh: zh ?? existing.title?.zh, en: en ?? existing.title?.en };
   if (!bilingual(title)) throw new Error('Both --zh and --en titles are required');
-  const { files, result } = await snapshot(options);
+  const mode = options.import ?? (existing.import ? 'on' : 'off');
+  if (!['on', 'off'].includes(mode)) throw new Error('Expected --import on or --import off');
+  const { files, result } = await snapshot(options, mode === 'on');
+  delete existing.import;
   const manifest = { ...existing, ...result, slug, title };
   if (action === 'add') {
     const newest = existsSync(root) ? readScores(root)[0] : undefined;
@@ -316,7 +366,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: Object.fromEntries(
-      ['slug', 'document', 'version', 'zh', 'en', 'port'].map((name) => [name, { type: 'string' }]),
+      ['slug', 'document', 'version', 'zh', 'en', 'port', 'import'].map((name) => [
+        name,
+        { type: 'string' },
+      ]),
     ),
   });
   await publishScore(positionals[0], values);

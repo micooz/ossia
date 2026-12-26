@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -144,4 +145,55 @@ test('sort by descending addition order, then slug, with unranked scores last', 
     readScores(root).map((score) => score.slug),
     ['b', 'd', 'c', 'a', 'e'],
   );
+});
+
+test('publish editable sources only by opt-in, preserving practice keys and verifying each update', async ({
+  onTestFinished,
+}) => {
+  const temp = mkdtempSync(join(tmpdir(), 'ossia-source-'));
+  onTestFinished(() => rmSync(temp, { recursive: true, force: true }));
+  const root = join(temp, 'public', 'scores');
+  const folder = join(temp, 'documents', options.document);
+  const sourcePath = join(folder, 'score.ly');
+  mkdirSync(folder, { recursive: true });
+  const data = backend();
+  const context = data['documents/' + options.document + '/context'];
+  function render(source) {
+    const sourceHash = createHash('sha256').update(source).digest('hex');
+    context.document = { ...context.document, sourcePath, sourceHash };
+    context.render.manifest.sourceHash = sourceHash;
+    data['renders/one/geometry'].sourceHash = sourceHash;
+    data['renders/one/playback'].sourceHash = sourceHash;
+    writeFileSync(sourcePath, source);
+    return sourceHash;
+  }
+  const original = '{ s1 }';
+  const sourceHash = render(original);
+  await publishScore('add', options, root);
+  const [initial] = readScores(root);
+  assert.equal(initial.import, undefined);
+  await publishScore('update', { ...options, import: 'on' }, root);
+  const [published] = readScores(root);
+  assert.equal(initial.revision, published.revision);
+  assert.deepEqual(published.import, {
+    source: 'score.ly',
+    sourceHash,
+    instruments: { 2: 'violin' },
+  });
+  const file = join(root, options.slug, 'score.ly');
+  assert.equal(readFileSync(file, 'utf8'), original);
+  writeFileSync(file, '{ s2 }');
+  assert.throws(() => readScores(root), /Source or instrument mismatch/);
+  writeFileSync(file, original);
+  writeFileSync(sourcePath, '{ s4 }');
+  await assert.rejects(publishScore('update', options, root), /Source changed/);
+  render('\\include "private.ly"');
+  await assert.rejects(publishScore('update', options, root), /self-contained/);
+  assert.equal(readFileSync(file, 'utf8'), original);
+  render('{ s2 }');
+  await publishScore('update', options, root);
+  assert.equal(readFileSync(file, 'utf8'), '{ s2 }');
+  await publishScore('update', { ...options, import: 'off' }, root);
+  assert.equal(readScores(root)[0].import, undefined);
+  assert.throws(() => readFileSync(file), /ENOENT/);
 });

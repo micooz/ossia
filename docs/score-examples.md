@@ -31,8 +31,45 @@ The publisher reads the page list, geometry and performance for one render.
 It applies compatible per-part sounds before selecting the sample banks.
 It removes source excerpts from selection labels, strips active SVG content
 and drops editing links. Numerical source positions support hit testing.
-Document state, version history, diagnostics, LilyPond, MIDI and PDF files
-stay out of the public directory.
+Document state, version history, diagnostics, MIDI and PDF files stay out of
+the public directory. By default, the publisher omits LilyPond source too.
+
+## Allow importing an editable score
+
+Use `--import on` with either publishing command only for reviewed, trusted
+scores cleared for source redistribution.
+
+```sh
+pnpm website:score:update --document <document-id> --slug my-score --import on
+```
+
+Updates retain this choice until `--import off` removes the source and the
+import action. Enable this only after the supporting desktop build is available.
+The publisher reads the selected document's local `score.ly`, checks its
+SHA-256 against the clean render, and includes it alongside the static assets.
+The manifest's optional `import` entry records the filename, digest and
+compatible instrument overrides. Changing this setting alone preserves
+browser practice data for the current engraving.
+
+The source is public at `/scores/my-score/score.ly`, even without a menu
+download. Review the complete file, including comments and Scheme, before
+publication. Use self-contained UTF-8 source up to 16 MiB without external
+includes, local paths or private resources. Hash verification cannot establish
+whether a program is safe to compile.
+
+**Open in Ossia** starts the desktop app, which fetches the published source
+from the official site. A one-time loopback connection transfers the practice
+snapshot. If the browser blocks it, download the `.ossia` package and
+open it with Ossia. The website fetches and verifies the source at download
+time. The gzip-compressed file contains the UTF-8 LilyPond source, both titles, instrument
+overrides and private practice data. Anyone with this file can read the
+source and annotations. Compression provides no encryption. Keep it private.
+
+Ossia can import this file offline, even after the published score changes.
+Only confirm compilation of files from a trusted source. The embedded digest
+detects corruption but does not authenticate the publisher.
+Opening the same score again selects the active library copy without replacing
+its state. A copy in the trash stays there when a new copy is imported.
 
 ## Update a score
 
@@ -85,7 +122,8 @@ pnpm preview:website
 Check the collection and direct score URL in both languages. Refresh the
 single-score page and try auditioning notes, looping a selection, changing
 speed and enabling the metronome. Inspect the network panel with the local
-backend stopped. All viewer requests should resolve to static resources.
+backend stopped. Before clicking **Open in Ossia**, all viewer requests
+should resolve to static resources.
 
 Review the staged public files and confirm titles, credits and any printed
 personal information are suitable for publication. The build validates
