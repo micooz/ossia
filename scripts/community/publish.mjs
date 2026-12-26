@@ -101,14 +101,33 @@ async function fetchCommunity(origin, path) {
     const details = ['server', 'cf-ray', 'cf-mitigated', 'x-github-request-id', 'x-cos-request-id']
       .filter((key) => response.headers.has(key))
       .map((key) => key + '=' + response.headers.get(key));
-    throw new Error([url, 'HTTP ' + response.status, ...details].join(' '));
+    const message = [url, 'HTTP ' + response.status, ...details].join(' ');
+    if (
+      origin === official &&
+      response.status === 403 &&
+      response.headers.get('cf-mitigated') === 'challenge' &&
+      env.PAGES_SHA
+    ) {
+      // The build checks every revision on this first-parent chain. Only a
+      // successful deployment from that chain can stand in for a CDN read.
+      const deployed = env.PAGES_SHA;
+      if (
+        !/^[a-f0-9]{40}$/.test(deployed) ||
+        !git('rev-list', '--first-parent', 'HEAD').split('\n').includes(deployed) ||
+        (process.argv[2] !== 'build' && deployed !== git('rev-parse', 'HEAD'))
+      )
+        throw new Error('Unexpected Pages deployment: ' + deployed);
+      console.warn(message, 'Using Pages deployment', deployed);
+      return null;
+    }
+    throw new Error(message);
   }
   return response;
 }
 
 async function checkPublished(origin) {
   const response = await fetchCommunity(origin, name);
-  if (response.status === 404) return;
+  if (!response || response.status === 404) return;
   const envelope = await response.json();
   const bytes = Buffer.from(envelope.payload, 'base64');
   if (!verify(null, bytes, publicKey, Buffer.from(envelope.signature, 'base64')))
@@ -132,6 +151,7 @@ async function check(origin, path, sha) {
   for (let attempt = 0; attempt < 8; attempt++) {
     try {
       const response = await fetchCommunity(origin, path);
+      if (!response) break;
       const bytes = Buffer.from(await response.arrayBuffer());
       if (!response.ok || digest(bytes) !== sha)
         throw new Error('Unexpected content for ' + path + ' on ' + origin);
@@ -142,6 +162,10 @@ async function check(origin, path, sha) {
       await delay(5000);
     }
   }
+  const bytes = readFileSync(join(root, path));
+  if (digest(bytes) !== sha) throw new Error('Unexpected Pages artifact: ' + path);
+  console.log('Verified Pages artifact', path);
+  return bytes;
 }
 
 async function mirror() {

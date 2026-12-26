@@ -7,7 +7,7 @@ import { resolve, join } from 'node:path';
 import { PNG } from 'pngjs';
 import { expect, test } from 'vite-plus/test';
 
-import { compile, png, signed } from '../../scripts/community/manifest.mjs';
+import { compile, png, signed, digest } from '../../scripts/community/manifest.mjs';
 
 const link = {
   id: 'site',
@@ -20,6 +20,7 @@ const config = (revision, channel = link) => ({ schemaVersion: 1, revision, chan
 const mock = `globalThis.fetch=async (url,options)=>{
  const server=new URL(url).hostname==='ossia.apporz.com'?'OFFICIAL':'MIRROR';
  const envelope=process.env[server];
+ if(envelope==='denied')return new Response(null,{status:403});
  if(envelope==='blocked'||!new Headers(options.headers).get('user-agent')?.startsWith('ossia-community/'))
    return new Response(null,{status:403,headers:{'cf-ray':'example-ray','cf-mitigated':'challenge'}});
  return envelope?new Response(envelope):new Response(null,{status:404});
@@ -45,14 +46,14 @@ function fixture({ onTestFinished }) {
     git('-c', 'user.name=Test', '-c', 'user.email=test@example.org', 'commit', '-qm', 'fixture');
   }
   const envelope = (data) => signed(compile(data, file('community')), privateKey, pem);
-  const build = (official = '', mirror = '') =>
+  const build = (official = '', mirror = '', pages = '', action = 'build', sha = '') =>
     execFileSync(
       process.execPath,
       [
         '--import',
         'data:text/javascript,' + encodeURIComponent(mock),
         resolve('scripts/community/publish.mjs'),
-        'build',
+        action,
       ],
       {
         cwd,
@@ -60,13 +61,15 @@ function fixture({ onTestFinished }) {
         env: {
           ...process.env,
           GITHUB_ACTIONS: 'true',
+          PAGES_SHA: pages,
+          COMMUNITY_SHA: sha,
           OFFICIAL: official,
           MIRROR: mirror,
           OSSIA_COMMUNITY_SIGNING_KEY: privateKey.export({ type: 'pkcs8', format: 'pem' }),
         },
       },
     );
-  return { file, commit, envelope, build };
+  return { file, commit, envelope, build, head: () => git('rev-parse', 'HEAD').toString().trim() };
 }
 
 test('publication identifies itself and reports denied requests without treating them as missing', (ctx) => {
@@ -75,6 +78,27 @@ test('publication identifies itself and reports denied requests without treating
   build();
   expect(() => build('blocked')).toThrow(/HTTP 403.*example-ray.*challenge/);
 });
+
+test(
+  'only a challenged official request can use the verified Pages deployment',
+  { timeout: 20000 },
+  (ctx) => {
+    const { commit, build, head, file, envelope } = fixture(ctx);
+    commit(config(1));
+    const previous = head();
+    commit(config(2));
+    build('blocked', '', previous);
+    expect(() => build('denied', '', previous)).toThrow(/HTTP 403/);
+    expect(() => build('', 'blocked', previous)).toThrow(/HTTP 403/);
+    expect(() => build('blocked', '', 'a'.repeat(40))).toThrow(/Pages deployment/);
+    expect(() => build('blocked', envelope(config(3)), previous)).toThrow(/revision/);
+    const path = file('website/dist/community/community.json');
+    const sha = digest(readFileSync(path));
+    build('blocked', '', head(), 'stage', sha);
+    writeFileSync(path, envelope(config(1)));
+    expect(() => build('blocked', '', head(), 'stage', sha)).toThrow(/artifact/);
+  },
+);
 
 test('revision one can launch after a higher draft but cannot replace a live revision', (ctx) => {
   const { commit, build, envelope } = fixture(ctx);

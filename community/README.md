@@ -91,8 +91,15 @@ The build checks configuration changes on the first-parent history of
 Before signing and before updating the mirror, CI verifies the signed lists
 on both sources. A higher published revision or a different payload at the
 same revision blocks publication. An identical retry is safe. HTTP 404
-allows an initial deployment. Other fetch errors or invalid signatures
-stop publication.
+allows an initial deployment.
+
+If Cloudflare asks the CI runner to complete a browser challenge on the
+official domain, CI checks that the last successful Pages deployment is on
+the verified first-parent history. After deployment it checks the signed
+directory and images in the exact Pages artifact against the build digests.
+This verifies the deployment package, not public CDN availability. Check
+the official URL separately when the log reports a challenge. Other HTTP
+failures and invalid signatures still stop publication.
 
 1. After deployment, the workflow downloads the images and signed directory
    from the official source at `https://ossia.apporz.com` and checks their
