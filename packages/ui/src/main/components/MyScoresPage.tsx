@@ -41,6 +41,8 @@ import '@ossia/viewer/components/ui/ui.css';
 interface MyScoresPageProps {
   browser?: boolean;
   copiedId?: string | null;
+  websiteScore?: { documentId: string } | null;
+  onRevealed?: () => void;
   lanBaseUrl?: string | null;
   native: boolean;
   runtimeRunning: boolean;
@@ -115,6 +117,8 @@ function SortArrows({ direction }: { direction: ScoreSort['direction'] | null })
 export function MyScoresPage({
   browser = false,
   copiedId,
+  websiteScore,
+  onRevealed,
   lanBaseUrl = null,
   native,
   runtimeRunning,
@@ -143,21 +147,34 @@ export function MyScoresPage({
   const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null);
 
   const pendingScroll = useRef<string | null>(null);
+  const [highlight, setHighlight] = useState<{ documentId: string } | null>(null);
   useEffect(() => {
-    if (!copiedId) return;
+    if (!highlight) return;
+    const timer = window.setTimeout(() => setHighlight(null), 3000);
+    return () => window.clearTimeout(timer);
+  }, [highlight]);
+  useEffect(() => {
+    const id = websiteScore?.documentId ?? copiedId;
+    if (!id) return;
     setQuery('');
     setArchived(false);
-    setReloadToken((n) => n + 1);
-    pendingScroll.current = copiedId;
-  }, [copiedId]);
+    if (!scores?.some((score) => score.documentId === id)) setReloadToken((n) => n + 1);
+    pendingScroll.current = id;
+  }, [copiedId, websiteScore]);
   useEffect(() => {
     const id = pendingScroll.current;
-    if (!id || !scores?.some((score) => score.documentId === id)) return;
-    document
-      .querySelector(`.score-card[data-score-id="${CSS.escape(id)}"]`)
-      ?.scrollIntoView({ block: 'nearest' });
+    if (!id || loading || archived || query) return;
+    const card = document.querySelector<HTMLElement>(
+      `.score-card[data-score-id="${CSS.escape(id)}"]`,
+    );
+    if (!card) return;
+    card.scrollIntoView({ block: 'center' });
     pendingScroll.current = null;
-  }, [scores]);
+    if (websiteScore) {
+      setHighlight(websiteScore);
+      onRevealed?.();
+    }
+  }, [scores, loading, archived, query, websiteScore, onRevealed]);
 
   useEffect(() => {
     localStorage.setItem(SCORE_LAYOUT_KEY, layout);
@@ -529,6 +546,7 @@ export function MyScoresPage({
               <ScoreCard
                 key={score.documentId}
                 score={score}
+                highlighted={score.documentId === highlight?.documentId}
                 canManage={!browser}
                 lanBaseUrl={lanBaseUrl}
                 archived={archived}

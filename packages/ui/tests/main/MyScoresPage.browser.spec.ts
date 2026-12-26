@@ -660,3 +660,43 @@ test('rename skips blank and unchanged titles and keeps failed drafts for retry'
   await title.press('Enter');
   await expect(title).toHaveText('修改成功');
 });
+
+test('website import reveals a filtered score on a later page without opening it', async ({
+  page,
+}) => {
+  const recent = Array.from({ length: 213 }, (_, index) =>
+    score(
+      `10000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
+      `Étude n° ${index + 1}`,
+      '2026-11-10T08:00:00Z',
+      '2026-11-10T08:00:00Z',
+    ),
+  );
+  const all = [...recent, ...scores];
+  await mockManagement(page, {
+    initialRuntime: true,
+    scores: all,
+    previewStates: Object.fromEntries(all.map((item) => [item.documentId, { state: 'missing' }])),
+  });
+  await page.goto('/main.html');
+  const reveal = () =>
+    page.evaluate((id) => {
+      (window as Window & { emitWebsiteScore?: (id: string) => void }).emitWebsiteScore?.(id);
+    }, ALPHA);
+  const card = page.locator(`[data-score-id="${ALPHA}"][data-highlighted]`);
+  await reveal();
+  await expect(card).toBeInViewport();
+  await page.getByRole('searchbox').fill('Étude');
+  await expect(card).toHaveCount(0);
+  await reveal();
+  await expect(page.getByRole('searchbox')).toHaveValue('');
+  await expect(card).toBeInViewport();
+  await page.getByRole('button', { name: '列表' }).click();
+  await page.getByRole('button', { name: '已归档', exact: true }).click();
+  await expect(card).toHaveCount(0);
+  await reveal();
+  await expect(card).toBeInViewport();
+  expect(
+    await page.evaluate(() => (window as Window & { openedScores?: string[] }).openedScores),
+  ).toEqual([]);
+});

@@ -43,6 +43,7 @@ export function installManagementBridge(raw: string, createModels: typeof create
     applyResult?: UpdateSnapshot;
   };
   const models = createModels(preferences);
+  let websiteScore: string | null = null;
   let callbackId = 0;
   const callbacks = new Map<number, (event: unknown) => void>();
   const eventHandlers = new Map<string, number>();
@@ -97,6 +98,11 @@ export function installManagementBridge(raw: string, createModels: typeof create
       },
     ) => {
       commands.push(command);
+      if (command === 'management_take_website_score') {
+        const id = websiteScore;
+        websiteScore = null;
+        return id;
+      }
       if (command === 'management_preferences') return preferences;
       if (command === 'update_state' || command === 'update_check') return update;
       if (command === 'release_notes') return releaseNotesState ?? update;
@@ -358,6 +364,7 @@ export function installManagementBridge(raw: string, createModels: typeof create
     openedLinks?: string[];
     emitLanguage?: (language: string) => void;
     emitRuntimeStarted?: () => Promise<void>;
+    emitWebsiteScore?: (id: string) => void;
     setWebBaseUrl?: (url: string) => void;
     setScores?: (scores: ManagementScoreSummary[]) => void;
     setScorePreview?: (documentId: string, outcome: ManagementScorePreview) => void;
@@ -384,6 +391,11 @@ export function installManagementBridge(raw: string, createModels: typeof create
     const handler = eventHandlers.get('ui-language-changed');
     if (handler)
       callbacks.get(handler)?.({ event: 'ui-language-changed', id: 1, payload: language });
+  };
+  ownWindow.emitWebsiteScore = (id) => {
+    websiteScore = id;
+    const handler = eventHandlers.get('website-score-ready');
+    if (handler) callbacks.get(handler)?.({ event: 'website-score-ready', id: 1, payload: null });
   };
   ownWindow.emitRuntimeStarted = async () => {
     const snapshot = await internals.invoke('management_start');

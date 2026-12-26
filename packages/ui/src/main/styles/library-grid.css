@@ -180,6 +180,15 @@
   gap: 11px;
 }
 
+.score-card[data-highlighted] .score-preview {
+  outline: 2px solid var(--accent-border);
+  outline-offset: 2px;
+}
+
+.score-card[data-highlighted] .score-card-title {
+  color: var(--accent-text);
+}
+
 .score-card:not(.is-archived) {
   cursor: pointer;
 }

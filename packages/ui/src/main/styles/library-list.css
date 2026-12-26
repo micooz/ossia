@@ -14,6 +14,10 @@
   transition: background-color 120ms ease;
 }
 
+.score-collection.is-list .score-card[data-highlighted] {
+  background: var(--accent-subtle);
+}
+
 .score-collection.is-list .score-card:first-child {
   border-top-left-radius: 11px;
   border-top-right-radius: 11px;

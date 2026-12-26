@@ -95,6 +95,7 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
     notify,
     () => setPage('scores'),
   );
+  const [websiteScore, setWebsiteScore] = useState<{ documentId: string } | null>(null);
   const audioActive = native && page === 'audio';
   const dettato = useModelStatus<AudioBundleStatus>(
     audioActive,
@@ -251,6 +252,23 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
     void loadAgents();
     let live = true;
     const disposers: (() => void)[] = [];
+    async function revealWebsiteScore() {
+      try {
+        const documentId = await invoke<string | null>('management_take_website_score');
+        if (!live || !documentId) return;
+        setPage('scores');
+        setWebsiteScore({ documentId });
+        void refreshStatus();
+      } catch (caught) {
+        if (live) notify(describe(caught), 'error');
+      }
+    }
+    void listen('website-score-ready', () => void revealWebsiteScore()).then((dispose) => {
+      if (!live) return dispose();
+      disposers.push(dispose);
+      // Cold-start activation can complete before the webview registers its listener.
+      void revealWebsiteScore();
+    });
     void listen('agents-updated', () => {
       if (live) void loadAgents();
     }).then((dispose) => disposers.push(dispose));
@@ -908,6 +926,8 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
           {page === 'scores' && (
             <MyScoresPage
               copiedId={copy.copied}
+              websiteScore={websiteScore}
+              onRevealed={() => setWebsiteScore(null)}
               lanBaseUrl={preferences?.lanAccess ? state?.runtime?.webBaseUrl : null}
               native={native}
               runtimeRunning={!!state?.runtime}

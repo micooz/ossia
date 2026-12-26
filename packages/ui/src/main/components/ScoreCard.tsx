@@ -16,6 +16,7 @@ import { friendlyScoreTime, type ScoreSortMetric } from '../utils/scoreLibrary.t
 
 interface ScoreCardProps {
   score: ManagementScoreSummary;
+  highlighted?: boolean;
   lanBaseUrl: string | null;
   archived: boolean;
   timeMetric: ScoreSortMetric;
@@ -35,6 +36,7 @@ interface ScoreCardProps {
 
 export function ScoreCard({
   score,
+  highlighted,
   lanBaseUrl,
   archived,
   timeMetric,
@@ -196,6 +198,7 @@ export function ScoreCard({
           onOpen(score);
       }}
       data-score-id={score.documentId}
+      data-highlighted={highlighted || undefined}
       onClick={(event) => {
         if (archived) return;
         const target = event.target;
