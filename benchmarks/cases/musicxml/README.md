@@ -4,13 +4,17 @@ Compare the Ossia worker and LilyPond’s bundled `musicxml2ly` against
 the same input. The repository fixtures are small, original examples; an
 additional MusicXML corpus can be supplied as positional arguments.
 
+Keep `$task` set to the same directory for the following commands.
+
 ```sh
+task=".bench/$(date +%F)/musicxml"
+mkdir -p "$task"
 cargo build -p ossia-desktop --no-default-features
 mkdir -p .bench/public/summaries/cases/musicxml/report
 python3 benchmarks/cases/musicxml/run.py \
   --desktop target/debug/ossia-desktop \
   --lilypond-bin "$(node scripts/engine/engine.mjs path)/bin" \
-  --output .bench/musicxml-comparison.json \
+  --output "$task/musicxml-comparison.json" \
   --report .bench/public/summaries/cases/musicxml/report/converter-fixtures.json --check
 ```
 
@@ -27,7 +31,7 @@ boundaries and bar order first. Supply one or more recognized partwise MusicXML
 files with the same reference and keep the detailed results local.
 
 ```sh
-out="$(mktemp -d "$PWD/.bench/musicxml-bars.XXXXXXXX")"
+out="$(mktemp -d "$PWD/$task/musicxml-bars.XXXXXXXX")"
 python3 benchmarks/cases/musicxml/run.py \
   --desktop target/debug/ossia-desktop \
   --lilypond-bin "$(node scripts/engine/engine.mjs path)/bin" \
@@ -58,7 +62,7 @@ included piano score with a cross-staff tuplet.
 
 ```sh
 cargo build -p ossia-engine --bin playback-fixture
-out="$(mktemp -d "$PWD/.bench/musicxml-selection.XXXXXXXX")"
+out="$(mktemp -d "$PWD/$task/musicxml-selection.XXXXXXXX")"
 score=packages/ossia-musicxml2ly/tests/fixtures/cross-staff-tuplet.musicxml
 python3 benchmarks/cases/musicxml/run.py \
   --desktop target/debug/ossia-desktop \

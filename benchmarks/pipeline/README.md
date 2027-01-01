@@ -79,12 +79,16 @@ LilyPond engine. The default engine path is for macOS arm64; on other hosts pass
 `--engine`, `--static`, and `--cli` as needed. Use a new output directory and an
 available port for each run.
 
+Keep `$task` set to the same directory for the following commands.
+
 ```sh
+task=".bench/$(date +%F)/score-pipeline"
+mkdir -p "$task"
 python3 -m venv /tmp/ossia-midi-eval
 /tmp/ossia-midi-eval/bin/pip install -r benchmarks/pipeline/requirements.txt
 cargo build -p ossia-desktop --no-default-features
 /tmp/ossia-midi-eval/bin/python benchmarks/pipeline/fetch.py --manifest benchmarks/cases/midi/corpus.json --data-dir benchmarks/dataset/data/midi-notation
-/tmp/ossia-midi-eval/bin/python benchmarks/cases/run.py --manifest benchmarks/cases/midi/corpus.json --data-dir benchmarks/dataset/data/midi-notation --output-dir .bench/midi-corpus-run-1 --beat-model-dir /path/to/beat-this-revision --port 18644
+/tmp/ossia-midi-eval/bin/python benchmarks/cases/run.py --manifest benchmarks/cases/midi/corpus.json --data-dir benchmarks/dataset/data/midi-notation --output-dir "$task/midi-corpus-run" --beat-model-dir /path/to/beat-this-revision --port 18644
 ```
 
 Beat This! cases require an installed model. The isolated runner does not
@@ -99,7 +103,7 @@ time requires the model and CLI:
 
 ```sh
 /tmp/ossia-midi-eval/bin/python benchmarks/pipeline/fetch.py --manifest benchmarks/cases/midi/corpus-transcription.json --data-dir benchmarks/dataset/data/midi-notation --cli target/debug/ossia-desktop --muscriptor-dir /path/to/muscriptor-model
-/tmp/ossia-midi-eval/bin/python benchmarks/cases/run.py --manifest benchmarks/cases/midi/corpus-transcription.json --data-dir benchmarks/dataset/data/midi-notation --output-dir .bench/midi-transcription-run-1 --beat-model-dir /path/to/beat-this-revision --port 18645
+/tmp/ossia-midi-eval/bin/python benchmarks/cases/run.py --manifest benchmarks/cases/midi/corpus-transcription.json --data-dir benchmarks/dataset/data/midi-notation --output-dir "$task/midi-transcription-run" --beat-model-dir /path/to/beat-this-revision --port 18645
 ```
 
 Model files and generated MIDI are checked against the manifest. Report a hash
@@ -112,8 +116,8 @@ flutes family; this does not establish that the source is a piccolo.
 Rescore both runs with the same metrics before comparing different versions:
 
 ```sh
-/tmp/ossia-midi-eval/bin/python benchmarks/pipeline/rescore_midi.py --manifest /path/to/old-manifest.json --data-dir benchmarks/dataset/data/midi-notation --run-dir /path/to/old-run --output .bench/old-scored.json
-/tmp/ossia-midi-eval/bin/python benchmarks/pipeline/compare_midi.py --before .bench/old-scored.json --after /path/to/new-scored.json --before-manifest /path/to/old-manifest.json --after-manifest /path/to/new-manifest.json --output .bench/midi-comparison.json
+/tmp/ossia-midi-eval/bin/python benchmarks/pipeline/rescore_midi.py --manifest /path/to/old-manifest.json --data-dir benchmarks/dataset/data/midi-notation --run-dir /path/to/old-run --output "$task/old-scored.json"
+/tmp/ossia-midi-eval/bin/python benchmarks/pipeline/compare_midi.py --before "$task/old-scored.json" --after /path/to/new-scored.json --before-manifest /path/to/old-manifest.json --after-manifest /path/to/new-manifest.json --output "$task/midi-comparison.json"
 ```
 
 Comparison requires matching runner, backend lifecycle helper, evaluator,
@@ -139,13 +143,14 @@ and movement boundaries for each case.
 The [model corpus](../cases/midi/corpus-models.json) runs the piano performance with
 DuET. Supply `--duet-model-dir` for this case. The main MIDI corpus evaluates
 the same performance with the MIDI grid and explicit Beat This! selection.
-Generate the local MIDI summary from both complete runs.
+Save the model run in `$task/midi-models-run` and generate the local MIDI
+summary from both complete runs.
 
 ```sh
 mkdir -p .bench/public/summaries/cases/midi/report
-.bench/midi-venv/bin/python benchmarks/pipeline/summarize.py \
-  --run corpus .bench/midi-corpus-run/results.json benchmarks/cases/midi/corpus.json \
-  --run models .bench/midi-models-run/results.json benchmarks/cases/midi/corpus-models.json \
+/tmp/ossia-midi-eval/bin/python benchmarks/pipeline/summarize.py \
+  --run corpus "$task/midi-corpus-run/results.json" benchmarks/cases/midi/corpus.json \
+  --run models "$task/midi-models-run/results.json" benchmarks/cases/midi/corpus-models.json \
   --output .bench/public/summaries/cases/midi/report/notation-corpus.json
 ```
 
@@ -161,13 +166,13 @@ the complete instrument set `flutes`. The model directory must be an installed
 revision, with the selected variant subdirectory for MuScriptor.
 
 ```sh
-.bench/midi-venv/bin/python benchmarks/cases/run.py \
+/tmp/ossia-midi-eval/bin/python benchmarks/cases/run.py \
   --manifest benchmarks/cases/audio/mobimml-piano/corpus.json \
-  --data-dir benchmarks/dataset/data --output-dir .bench/audio-piano-run \
+  --data-dir benchmarks/dataset/data --output-dir "$task/audio-piano-run" \
   --audio-service mobimml-piano --audio-model-dir /path/to/mobimml-piano/REVISION
-.bench/midi-venv/bin/python benchmarks/cases/run.py \
+/tmp/ossia-midi-eval/bin/python benchmarks/cases/run.py \
   --manifest benchmarks/cases/audio/muscriptor/corpus.json \
-  --data-dir benchmarks/dataset/data/midi-notation --output-dir .bench/audio-muscriptor-run \
+  --data-dir benchmarks/dataset/data/midi-notation --output-dir "$task/audio-muscriptor-run" \
   --audio-service muscriptor-small-fp32 --audio-model-dir /path/to/muscriptor/REVISION/small-fp32
 ```
 
@@ -178,13 +183,13 @@ Set `DETTATO_DIR` to the installed revision directory under
 separately and use recordings at 40 kHz or above for drum evaluation.
 
 ```sh
-mkdir -p .bench/dettato
+mkdir -p "$task/dettato"
 jq 'map(.modelService = "dettato")' \
   benchmarks/cases/audio/muscriptor/corpus-guitarset-unconditioned.json \
-  > .bench/dettato/guitarset.json
-.bench/midi-venv/bin/python benchmarks/cases/run.py \
-  --manifest .bench/dettato/guitarset.json \
-  --data-dir benchmarks/dataset/data --output-dir .bench/dettato/guitarset-run \
+  > "$task/dettato/guitarset.json"
+/tmp/ossia-midi-eval/bin/python benchmarks/cases/run.py \
+  --manifest "$task/dettato/guitarset.json" \
+  --data-dir benchmarks/dataset/data --output-dir "$task/dettato/guitarset-run" \
   --audio-service dettato --audio-model-dir "$DETTATO_DIR"
 ```
 
@@ -200,10 +205,10 @@ Use [summarize.py](summarize.py) to write local piano and MuScriptor summaries
 under `.bench/`. Compare runs with their original manifests.
 
 ```sh
-.bench/midi-venv/bin/python benchmarks/pipeline/compare_audio.py \
-  --before .bench/audio-before/results.json --before-manifest /path/to/before-corpus.json \
-  --after .bench/audio-after/results.json --after-manifest /path/to/after-corpus.json \
-  --output .bench/audio-comparison.json
+/tmp/ossia-midi-eval/bin/python benchmarks/pipeline/compare_audio.py \
+  --before "$task/audio-before/results.json" --before-manifest /path/to/before-corpus.json \
+  --after "$task/audio-after/results.json" --after-manifest /path/to/after-corpus.json \
+  --output "$task/audio-comparison.json"
 ```
 
 The same strict controls and explicit `--vary model` / `--vary cli` options
@@ -216,9 +221,9 @@ Rescore retained transcription and playback MIDI with the current evaluators
 without rerunning inference:
 
 ```sh
-.bench/midi-venv/bin/python benchmarks/pipeline/rescore_audio.py \
+/tmp/ossia-midi-eval/bin/python benchmarks/pipeline/rescore_audio.py \
   --manifest benchmarks/cases/audio/mobimml-piano/corpus.json --data-dir benchmarks/dataset/data \
-  --run-dir .bench/audio-piano-run --output .bench/audio-piano-run/rescored.json
+  --run-dir "$task/audio-piano-run" --output "$task/audio-piano-run/rescored.json"
 ```
 
 Rescoring checks input and retained artifact hashes when available and preserves
@@ -229,9 +234,9 @@ errors and complete artifacts under `.bench/`.
 To isolate opening offsets in a retained audio run, use the original data root:
 
 ```sh
-.bench/midi-venv/bin/python benchmarks/pipeline/diagnose_timing.py \
-  --run-dir .bench/audio-piano-run --data-dir benchmarks/dataset/data \
-  --output .bench/audio-piano-run/timing.json
+/tmp/ossia-midi-eval/bin/python benchmarks/pipeline/diagnose_timing.py \
+  --run-dir "$task/audio-piano-run" --data-dir benchmarks/dataset/data \
+  --output "$task/audio-piano-run/timing.json"
 ```
 
 See [diagnose_timing.py](diagnose_timing.py) for offset and span calculations.

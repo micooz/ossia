@@ -8,14 +8,18 @@ No Python components are needed by Ossia's recognition worker.
 
 Prepare the three pinned ONNX files from the homr 509 release, an upstream homr
 0.7.1 environment, and `psutil` for the benchmark. Prepare the score images
-using the [sample catalog](../../../dataset/README.md):
+using the [sample catalog](../../../dataset/README.md).
+
+Keep `$task` set to the same directory for the following commands.
 
 ```sh
+task=".bench/$(date +%F)/homr"
+mkdir -p "$task"
 cargo build --release -p ossia-benchmarks --features homr --bin homr_native
 python benchmarks/cases/omr/homr/compare.py \
   --homr /path/to/homr-cpu-wrapper \
   --native target/release/homr_native --models /path/to/models \
-  --output .bench/homr-run-1 --repeats 3 \
+  --output "$task/homr-run-1" --repeats 3 \
   benchmarks/dataset/data/score-images/collabscore/C010_0.jpg \
   benchmarks/dataset/data/score-images/collabscore/C036_0.jpg
 ```
@@ -46,8 +50,8 @@ python3 benchmarks/cases/omr/copisteria/compare-reference.py \
   benchmarks/dataset/data/score-images/collabscore/C036_0.annotations.json \
   benchmarks/dataset/data/score-images/collabscore/C036_0.mei \
   benchmarks/dataset/data/score-images/collabscore/C036_0.musicxml \
-  .bench/homr-run-1/C036_0-1-upstream/input.musicxml \
-  .bench/homr-run-1/C036_0-1-ossia/input.musicxml
+  "$task/homr-run-1/C036_0-1-upstream/input.musicxml" \
+  "$task/homr-run-1/C036_0-1-ossia/input.musicxml"
 ```
 
 This measure-by-measure pitch comparison requires matching parts and measure

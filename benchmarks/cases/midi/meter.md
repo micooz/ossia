@@ -49,7 +49,7 @@ the run.
 cargo build --release --locked -p ossia-benchmarks --features meter-capture --bin meter_capture --bin meter_probe
 b=benchmarks/cases/midi
 split=development
-run=.bench/meter-panel-v1
+run=".bench/$(date +%F)/meter-panel-v1"
 mkdir -p "$run"
 python3 "$b/meter_corpus.py" --data-dir "$run/inputs" --split "$split"
 python3 "$b/meter_panel.py" --split "$split" --data-dir "$run/inputs" --cache "$run/cache-$split" \

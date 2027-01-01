@@ -37,7 +37,7 @@ From the repository root, set `BEAT_MODEL` as in [the meter guide](meter.md).
 ```sh
 cargo build --release --locked -p ossia-benchmarks --features meter-capture --bin meter_capture --bin meter_probe
 b=benchmarks/cases/midi
-run=.bench/transition-check
+run=".bench/$(date +%F)/transition-check"
 python3 "$b/meter_transitions.py" --prepare "$run/sources" --data-dir "$run/inputs"
 python3 "$b/meter_transitions.py" --data-dir "$run/inputs" --cache "$run/cache" \
   --capture target/release/meter_capture --audio packages/ui/public/audio --model "$BEAT_MODEL"

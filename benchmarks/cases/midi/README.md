@@ -2,7 +2,7 @@
 
 Use [run.py](run.py) for generated fixtures or local MIDI files. Use the
 [shared pipeline](../../pipeline/README.md) for pinned corpora and desktop
-exports. Keep full runs under `.bench/`.
+exports. Keep full runs under `.bench/YYYY-MM-DD/<task>/`.
 
 | Scope                       | Inputs                                                            |
 | --------------------------- | ----------------------------------------------------------------- |
@@ -63,8 +63,10 @@ dependencies from [requirements.txt](../../pipeline/requirements.txt).
 On macOS arm64, run the fixtures with the bundled engine.
 
 ```sh
+task=".bench/$(date +%F)/midi-notation"
+mkdir -p "$task"
 python3 benchmarks/cases/midi/run.py --desktop target/debug/ossia-desktop \
-  --engine-root "$(node scripts/engine/engine.mjs path)" --output .bench/midi-notation-run
+  --engine-root "$(node scripts/engine/engine.mjs path)" --output "$task/midi-notation-run"
 ```
 
 Use a new output directory. Supply `--beat-model-dir` for Beat This! and

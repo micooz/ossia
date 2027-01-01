@@ -9,12 +9,16 @@ separately from end-to-end score quality.
 The current settings reject explicit requests for `medium-int4` before inference.
 
 For a variant run, use the shared pipeline command with its matching manifest,
-service and installed revision directory, for example:
+service and installed revision directory.
+
+Keep `$task` set to the same directory for the following commands.
 
 ```sh
-.bench/midi-venv/bin/python benchmarks/cases/run.py \
+task=".bench/$(date +%F)/muscriptor"
+mkdir -p "$task"
+python3 benchmarks/cases/run.py \
   --manifest benchmarks/cases/audio/muscriptor/corpus-medium-fp16.json \
-  --data-dir benchmarks/dataset/data/midi-notation --output-dir .bench/muscriptor-fp16-run \
+  --data-dir benchmarks/dataset/data/midi-notation --output-dir "$task/muscriptor-fp16-run" \
   --audio-service muscriptor-medium-fp16 \
   --audio-model-dir /path/to/muscriptor/REVISION/medium-fp16
 ```
@@ -34,7 +38,7 @@ Beat This! beat selection. Supply the corresponding medium model and
 Fetch the pinned source files and derive the two MIDI references with:
 
 ```sh
-.bench/midi-venv/bin/python benchmarks/pipeline/fetch.py \
+python3 benchmarks/pipeline/fetch.py \
   --manifest benchmarks/cases/audio/muscriptor/corpus-expanded.json --data-dir benchmarks/dataset/data
 ```
 
@@ -51,7 +55,7 @@ The source is GuitarSet, Xi et al. (ISMIR 2018), CC BY 4.0. Training overlap
 with the evaluated models is unknown; these are not a verified holdout.
 
 ```sh
-.bench/midi-venv/bin/python benchmarks/pipeline/fetch.py \
+python3 benchmarks/pipeline/fetch.py \
   --manifest benchmarks/cases/audio/muscriptor/corpus-guitarset.json --data-dir benchmarks/dataset/data
 ```
 
@@ -66,9 +70,9 @@ To repeat the audit, obtain the two archives from the [official release](https:/
 verify the published checksums, extract its microphone WAVs to a directory, and run:
 
 ```sh
-.bench/midi-venv/bin/python benchmarks/cases/audio/muscriptor/audit_guitarset.py \
+python3 benchmarks/cases/audio/muscriptor/audit_guitarset.py \
   --data-dir benchmarks/dataset/data --official-audio-dir /path/to/audio_mono-mic \
-  --official-annotations /path/to/annotation.zip --output .bench/guitarset-source-audit.json
+  --official-annotations /path/to/annotation.zip --output "$task/guitarset-source-audit.json"
 ```
 
 Keep per-case results, failures and provenance in the local run directory.

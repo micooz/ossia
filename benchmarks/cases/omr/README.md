@@ -10,9 +10,13 @@ scans. Review the exported score visually against the source.
 
 The backend currently supports local Copisteria on macOS arm64 and Windows
 x86-64. Prepare the installed model revision and the locked LilyPond engine,
-build the current desktop CLI and UI, and fetch the licensed sample files:
+build the current desktop CLI and UI, and fetch the licensed sample files.
+
+Keep `$task` set to the same directory for the following commands.
 
 ```sh
+task=".bench/$(date +%F)/omr"
+mkdir -p "$task"
 pnpm engine:install
 pnpm build:ui
 cargo build -p ossia-desktop --no-default-features
@@ -22,7 +26,7 @@ python3 -m venv /tmp/ossia-copisteria-baseline
 /tmp/ossia-copisteria-baseline/bin/pip install -r benchmarks/cases/omr/requirements.txt
 /tmp/ossia-copisteria-baseline/bin/python benchmarks/cases/omr/run.py \
   --models .ossia/models/omr/copisteria/935a273ac188f733af745639a741adaaa180b118 \
-  --output .bench/copisteria-baseline-run
+  --output "$task/omr-copisteria"
 ```
 
 Use the platform's Python and LilyPond paths on Windows. `--cli`, `--engine`,
@@ -55,10 +59,10 @@ evaluator, input mode, converter and environment fixed:
 
 ```sh
 python3 benchmarks/cases/omr/compare.py \
-  --run copisteria .bench/omr-copisteria \
-  --run homr .bench/omr-homr \
-  --run audiveris .bench/omr-audiveris \
-  --output .bench/omr-comparison.json
+  --run copisteria "$task/omr-copisteria" \
+  --run homr "$task/omr-homr" \
+  --run audiveris "$task/omr-audiveris" \
+  --output "$task/omr-comparison.json"
 ```
 
 The comparison rejects missing cases, input hash, executable, scorer,

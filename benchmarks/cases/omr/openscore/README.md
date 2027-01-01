@@ -23,11 +23,13 @@ hashes against the pinned manifests. It refuses to overwrite different data.
 Run the existing isolated backend with `--cases-manifest` and `--catalog`:
 
 ```sh
-.bench/midi-venv/bin/python benchmarks/cases/omr/run.py \
+task=".bench/$(date +%F)/openscore"
+mkdir -p "$task"
+python3 benchmarks/cases/omr/run.py \
   --service copisteria --models /path/to/copisteria/REVISION \
   --cases-manifest benchmarks/cases/omr/openscore/cases.json \
   --catalog benchmarks/dataset/metadata/openscore/catalog.json \
-  --output .bench/openscore-copisteria
+  --output "$task/openscore-copisteria"
 ```
 
 Use the local homr or Audiveris installation and a separate output directory

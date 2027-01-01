@@ -77,22 +77,18 @@ Keep `ossia-integrations` and `ossia-models` independent of `ossia-backend`.
   testing Rust changes through the app or HTTP.
 - Use [score verification](docs/verify.md) for rendering, playback, selection,
   Jianpu and MusicXML changes.
-- Save standalone design notes, research and experiment summaries under
-  `.docs/YYYY-MM-DD/` using the local creation date. Group experiments,
-  performance investigations, reproductions and verification materials in
-  `.docs/YYYY-MM-DD/<task>/` using the local start date. Keep revisions and
-  follow-up checks in the original folder. When moving documents, update
-  and verify relative links both to and from them.
-- Reserve `.bench/` for inputs, runs, comparisons, reports and notes belonging
-  to the [benchmark suite](benchmarks/README.md). A development experiment
-  that reuses suite samples still belongs in `.docs/`.
-- Keep conclusions and essential evidence at the task root. Put
-  reproducible outputs in `artifacts/` and disposable builds and caches in
-  `tmp/`. Remove unneeded large intermediates when finishing a task.
-- Mark long-running tasks with `.active` until finished. Use `.keep` with a
-  reason in the smallest directory that must survive cleanup. A nested
-  marker leaves siblings eligible for removal. Follow the
-  [manual retention rules](docs/verify.md#local-data-retention) before pruning.
+- Save standalone notes in `.docs/YYYY-MM-DD/` and group research, experiments
+  and verification in `.docs/YYYY-MM-DD/<task>/`, even when using benchmark
+  samples. When moving documents, update and verify links in both directions.
+- Reserve `.bench/public/` for registered [benchmark runs](benchmarks/README.md)
+  and their catalog. Put all other suite data in `.bench/YYYY-MM-DD/<task>/`.
+- Use the local start date and reuse the folder for follow-ups. Keep conclusions
+  and essential evidence at the task root, reproducible outputs in `artifacts/`
+  and disposable builds and caches in `tmp/`. Clean up large intermediates
+  when the task ends.
+- Mark long-running tasks with `.active` until finished. Put a `.keep` with a reason
+  in the smallest directory to preserve. Follow the
+  [manual retention rules](docs/verify.md#local-data-retention) when pruning.
 - Read the [updater guide](docs/self-update.md) before changing the updater.
   Follow the [release guide](docs/releasing.md) for releases and release notes.
 - Commit unrelated changes separately and follow the

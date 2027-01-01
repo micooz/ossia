@@ -13,12 +13,15 @@ redistributed in this repository. Consult its license before using them.
 The runner requires the pinned model files, the MusicOCR checkout at revision
 `75d48c9e6c3e5be8014cb8bdd991581eec5820b1` with its dependencies installed
 (including Verovio 6.2.0), `rsvg-convert`, a built Ossia desktop binary, and
-the Ossia LilyPond engine. The output directory must not already exist:
+the Ossia LilyPond engine. The output directory must not already exist.
+
+Keep `$task` set to the same directory for the following commands.
 
 ```sh
-mkdir -p .bench
+task=".bench/$(date +%F)/copisteria"
+mkdir -p "$task"
 node benchmarks/cases/omr/copisteria/run.mjs DATASET_DIR MUSICOCR_DIR MODEL_DIR \
-  OSSIA_DESKTOP_BINARY ENGINE_DIR .bench/copisteria-run-1
+  OSSIA_DESKTOP_BINARY ENGINE_DIR "$task/copisteria-run-1"
 ```
 
 The run verifies reference and model hashes, checks the number of measures on
@@ -37,8 +40,7 @@ directory, a new output path, and one or more raster pages:
 
 ```sh
 cargo build --release -p ossia-benchmarks --features copisteria-profile --bin copisteria_profile
-mkdir -p .bench
-target/release/copisteria_profile MODEL_DIR .bench/copisteria-profile.musicxml PAGE.png [PAGE.png ...]
+target/release/copisteria_profile MODEL_DIR "$task/copisteria-profile.musicxml" PAGE.png [PAGE.png ...]
 ```
 
 The example reports milliseconds to stderr, including model loading, page
@@ -63,7 +65,7 @@ comparison checks the model files' SHA-256 hashes.
 
 ```sh
 python3 benchmarks/cases/omr/copisteria/compare-first-edge.py \
-  target/release/copisteria_profile MODEL_DIR .bench/copisteria-edges-run-1 \
+  target/release/copisteria_profile MODEL_DIR "$task/copisteria-edges-run-1" \
   --edge 1024 benchmarks/dataset/data/score-images/collabscore/*.jpg
 ```
 
@@ -126,9 +128,8 @@ records failures and the first part's ending markers in source and recognized
 MusicXML, indexed by sequential measure (including pickups):
 
 ```sh
-mkdir -p .bench
 node benchmarks/cases/omr/copisteria/run-endings.mjs DATASET_DIR MUSICOCR_DIR MODEL_DIR \
-  OSSIA_DESKTOP_BINARY .bench/copisteria-endings-run-1
+  OSSIA_DESKTOP_BINARY "$task/copisteria-endings-run-1"
 ```
 
 This comparison does not align missing or extra measures, examine all parts,

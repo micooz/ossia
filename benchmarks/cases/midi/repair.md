@@ -27,7 +27,7 @@ Use one fresh trial per editor and case.
 
 ```sh
 tool=benchmarks/cases/midi/repair_session.py
-trials=.bench/piano-study
+trials=".bench/$(date +%F)/piano-study"
 trial=$trials/$CASE-p01
 python3 "$tool" start "$trial" --bars "$run/bars.json" \
   --run-dir "$run/desktop/$CASE" --case "$CASE" --editor p01

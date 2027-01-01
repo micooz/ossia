@@ -19,7 +19,7 @@ Use [run.py](../run.py) for playback alone. For written evaluation use
 panel=benchmarks/cases/midi/corpus-piano-validation.json
 data=benchmarks/dataset/data/midi-notation
 python3 benchmarks/pipeline/fetch.py --manifest "$panel" --data-dir "$data"
-run=.bench/piano-validation
+run=".bench/$(date +%F)/piano-validation"
 python3 benchmarks/cases/midi/capture_piano.py --manifest "$panel" \
   --data-dir "$data" --output-dir "$run" --cli "$CLI" --beat-model-dir "$BEAT_MODEL"
 ```

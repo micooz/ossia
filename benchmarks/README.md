@@ -25,20 +25,33 @@ terms; [evaluation scenarios](cases/README.md) covers manifests and isolation;
 route guides cover execution and metrics. Reports retain measured results and
 their limitations.
 
-Run the commands from the repository root. Store benchmark runs and comparison
-results in the Git-ignored `.bench/` directory, with a separate directory for
-each run. Keep guides focused on purpose, prerequisites, commands and interpretation.
-Link to the runner and manifest for experimental procedures and inputs.
-Keep all measurements, summaries, case observations and run-specific limitations
-under `.bench/`. Commit only benchmark definitions, tools and documentation.
+## Local results
 
-Reserve `.bench/` for this suite. Use `.bench/YYYY-MM-DD/<task>/` for dated
-suite runs and `.docs/YYYY-MM-DD/<task>/` for research, development experiments
-and standalone performance checks, even when reusing suite samples. Follow the
-[local retention rules](../docs/verify.md#local-data-retention). Keep essential
-summaries at the task root. Store disposable builds in `tmp/` and reproducible
-outputs in `artifacts/`. Keep registered runs and their catalog together
+Run commands from the repository root. Reserve the Git-ignored `.bench/`
+directory for this suite. Its top level contains only local date directories
+and `public/`. Keep registered runs, reports and the history catalog together
 under `.bench/public/`, outside dated cleanup.
+
+For a standalone task, create one directory using its local start date.
+Keep the same path for follow-up work, even after midnight. Use a fresh
+subdirectory for each run. For example, prepare an audio comparison with the following commands.
+
+```sh
+task=".bench/$(date +%F)/audio-comparison"
+mkdir -p "$task"
+```
+
+Pass `"$task/before"` and `"$task/after"` as the two output directories.
+Keep logs, measurements, analysis scripts, summaries, case observations and
+limitations alongside the runs. Use `tmp/` for disposable builds and
+`artifacts/` for reproducible outputs. Follow the
+[local retention rules](../docs/verify.md#local-data-retention).
+
+Use `.docs/YYYY-MM-DD/<task>/` for research, development experiments and
+standalone performance checks, even when reusing suite samples. Commit
+only benchmark definitions, tools and documentation. Keep guides focused on
+prerequisites, commands and interpretation. Link to runners and manifests
+for experimental procedures and inputs.
 
 ## Run a conversion profile
 
