@@ -10,6 +10,13 @@ The [HTTP server](src/transport/http/mod.rs) listens on loopback by default. Wit
 
 An HTTP client can read `GET /api/v1/library/identity` to obtain the database's stable `libraryId` before requesting a score. It can send that UUID in `X-Ossia-Library-Id` on subsequent requests, including requests for recordings. The server echoes a matching header and returns HTTP 409 for a mismatch or duplicate. Identity and pinned responses use `Cache-Control: no-store`. This optional check detects address reuse. It provides no authentication or encryption. A full copy of the database retains the same UUID.
 
+## Concurrent annotations
+
+Browser clients can send `previousAnnotations` with
+`PUT /api/v1/documents/{document}/selection`. The server keeps concurrent
+changes to other annotation IDs. Conflicting edits to the same ID return
+HTTP 409 so the client can refresh its context.
+
 ## Score copies
 
 A drag carries the source instance ID, an ephemeral ticket and a web origin. The [copy session](src/core/score_copy.rs) captures a snapshot at drag start. The first reader claims the ticket for a single target and read position. The receiver rejects its own instance ID, including requests through another hostname. Same-user local backends use a [read-only IPC listener](src/transport/ipc/score_copy.rs) named from the source instance ID. The payload never selects a local path or an IPC method.

@@ -72,6 +72,7 @@ pub struct Runtime {
     pub(crate) local_info: RuntimeInfo,
     web_access: std::sync::RwLock<Arc<WebAccess>>,
     state: Mutex<State>,
+    selection_writer: Mutex<()>,
     website_imports: website::Imports,
     copies: score_copy::Copies,
     analysis: Mutex<analysis::AnalysisCache>,
@@ -175,6 +176,7 @@ impl Runtime {
             analysis: Mutex::new(analysis::AnalysisCache::default()),
             website_imports: Default::default(),
             copies: Default::default(),
+            selection_writer: Mutex::new(()),
             state: Mutex::new(State {
                 selections: HashMap::new(),
                 seq: 0,

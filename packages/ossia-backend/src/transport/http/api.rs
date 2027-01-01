@@ -225,14 +225,13 @@ pub(super) async fn api(
     let runtime = state.runtime.clone();
     let query = request.uri().query().unwrap_or("").to_owned();
     let data = if method == "POST" || method == "PUT" {
-        let limit = if method == "PUT"
-            && (3..=4).contains(&parts.len())
-            && parts[0] == "documents"
-            && parts[2] == "drawing"
-        {
-            32 * 1024 * 1024
-        } else {
-            1024 * 1024
+        let limit = match (method.as_str(), parts.as_slice()) {
+            ("PUT", ["documents", _, "drawing"] | ["documents", _, "drawing", _]) => {
+                32 * 1024 * 1024
+            }
+            // Browser writes include the previous and proposed annotations.
+            ("PUT", ["documents", _, "selection"]) => 2 * 1024 * 1024,
+            _ => 1024 * 1024,
         };
         body(request, limit).await?
     } else {
@@ -381,6 +380,11 @@ pub(super) async fn api(
             }
             ("PUT", ["documents", doc, "selection"]) => {
                 let document_id = id(doc)?;
+                let previous = data
+                    .get("previousAnnotations")
+                    .cloned()
+                    .map(decode)
+                    .transpose()?;
                 let args: Selection = decode(data)?;
                 if args.document_id != document_id {
                     return Err(AppError::new(
@@ -388,7 +392,7 @@ pub(super) async fn api(
                         "path document does not match request",
                     ));
                 }
-                value(runtime.selection_with_client(args, client_id)?)?
+                value(runtime.selection_with_client(args, client_id, previous)?)?
             }
             ("POST", ["documents", doc, "edits"]) => {
                 bind_document(&data, id(doc)?)?;

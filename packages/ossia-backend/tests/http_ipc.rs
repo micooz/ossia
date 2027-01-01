@@ -17,6 +17,8 @@ mod identity;
 mod routing;
 #[path = "transport/http/score_copy.rs"]
 mod score_copy;
+#[path = "transport/http/selection.rs"]
+mod selection;
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn browser_diagnostics_validate_origin_payload_and_rate() {

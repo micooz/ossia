@@ -146,14 +146,18 @@ export function makeApi(language: () => UiLanguage, signal?: AbortSignal) {
     },
     deleteVersions: (id: string, versionIds: string[]) =>
       post<null>(`/documents/${id}/versions/delete`, { versionIds } satisfies DeleteVersionsArgs),
-    selection: (documentId: string, body: Selection) =>
+    selection: (
+      documentId: string,
+      body: Selection,
+      previousAnnotations?: Selection['annotations'],
+    ) =>
       json<DocumentContext>(`/documents/${documentId}/selection`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
           'X-Ossia-Client-Id': clientId,
         },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ ...body, previousAnnotations }),
       }),
     locate: (documentId: string, body: LocateArgs) =>
       post<LocateOutcome>(`/documents/${documentId}/locate`, body),

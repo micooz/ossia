@@ -14,36 +14,16 @@ impl Runtime {
         )
     }
 
-    pub fn selection(&self, selection: Selection) -> Result<DocumentContext> {
-        self.selection_with_client(selection, None)
-    }
-
-    pub(crate) fn selection_with_client(
+    pub(super) fn resolve_selection(
         &self,
-        mut selection: Selection,
-        client_id: Option<String>,
-    ) -> Result<DocumentContext> {
-        let document = self.library.get_document(selection.document_id)?;
-        let snapshot = self.library.source_snapshot(selection.document_id)?;
-        if snapshot.source_hash() != &selection.source_hash {
-            return Err(stale());
-        }
-        validate_annotations(&mut selection.annotations)?;
-        if selection.targets.is_empty() && selection.annotations.is_empty() {
-            self.persist_annotations(&document, &[])?;
-            let mut state = self.state();
-            state.selections.remove(&selection.document_id);
-            self.emit_locked(
-                &mut state,
-                "selection-changed",
-                Some(selection.document_id),
-                Some(selection.source_hash.clone()),
-                selection_payload(&document.title, 0, 0, client_id.as_deref(), None),
-            );
-            drop(state);
-            return self.context(selection.document_id);
-        }
-        let index = self.score_index(&snapshot);
+        snapshot: &SourceSnapshot,
+        selection: &Selection,
+    ) -> Result<(
+        Vec<SelectionTarget>,
+        Vec<SelectionRegion>,
+        Vec<SelectionRegion>,
+    )> {
+        let index = self.score_index(snapshot);
         let identity = ossia_score::music_identity_with_index(&index, snapshot.source());
         let has_element = selection
             .targets
@@ -62,7 +42,7 @@ impl Runtime {
                 .last_successful_render
                 .filter(|r| r.source_hash == selection.source_hash)
                 .ok_or_else(|| AppError::unsupported("selection requires a current render"))?;
-            Some(self.score_geometry(&snapshot, &manifest)?)
+            Some(self.score_geometry(snapshot, &manifest)?)
         } else {
             None
         };
@@ -84,6 +64,76 @@ impl Runtime {
                 }
             }
         }
+        Ok((targets, regions, annotation_regions))
+    }
+
+    pub fn selection(&self, selection: Selection) -> Result<DocumentContext> {
+        self.selection_with_client(selection, None, None)
+    }
+
+    pub(crate) fn selection_with_client(
+        &self,
+        mut selection: Selection,
+        client_id: Option<String>,
+        previous: Option<Vec<SelectionAnnotation>>,
+    ) -> Result<DocumentContext> {
+        let _guard = self.selection_writer.lock().map_err(storage)?;
+        let document = self.library.get_document(selection.document_id)?;
+        if let Some(previous) = previous {
+            // A stale click must preserve annotations added by another client.
+            let current = self
+                .context(selection.document_id)?
+                .selection
+                .map(|s| s.annotations)
+                .unwrap_or_default();
+            if previous != current {
+                let changed =
+                    |a: &SelectionAnnotation| previous.iter().find(|p| p.id == a.id) != Some(a);
+                let removed =
+                    |a: &SelectionAnnotation| !selection.annotations.iter().any(|n| n.id == a.id);
+                let mut merged = current.clone();
+                for old in &previous {
+                    let next = selection.annotations.iter().find(|n| n.id == old.id);
+                    let now = current.iter().find(|a| a.id == old.id);
+                    if next != Some(old) && now != Some(old) && next != now {
+                        return Err(stale());
+                    }
+                }
+                merged.retain(|a| !previous.contains(a) || !removed(a));
+                for item in selection.annotations.iter().filter(|a| changed(a)) {
+                    if let Some(existing) = merged.iter_mut().find(|a| a.id == item.id) {
+                        if !previous.iter().any(|p| p.id == item.id) && existing != item {
+                            return Err(stale());
+                        }
+                        *existing = item.clone();
+                    } else {
+                        merged.push(item.clone());
+                    }
+                }
+                selection.annotations = merged;
+            }
+        }
+        let snapshot = self.library.source_snapshot(selection.document_id)?;
+        if snapshot.source_hash() != &selection.source_hash {
+            return Err(stale());
+        }
+        validate_annotations(&mut selection.annotations)?;
+        if selection.targets.is_empty() && selection.annotations.is_empty() {
+            self.persist_annotations(&document, &[])?;
+            let mut state = self.state();
+            state.selections.remove(&selection.document_id);
+            self.emit_locked(
+                &mut state,
+                "selection-changed",
+                Some(selection.document_id),
+                Some(selection.source_hash.clone()),
+                selection_payload(&document.title, 0, 0, client_id.as_deref(), None),
+            );
+            drop(state);
+            return self.context(selection.document_id);
+        }
+        let (targets, regions, annotation_regions) =
+            self.resolve_selection(&snapshot, &selection)?;
         self.persist_annotations(&document, &selection.annotations)?;
         selection.targets = targets;
         {
@@ -127,6 +177,7 @@ impl Runtime {
     }
 
     pub fn clear_selection(&self, document_id: DocumentId) -> Result<DocumentContext> {
+        let _guard = self.selection_writer.lock().map_err(storage)?;
         let document = self.library.get_document(document_id)?;
         self.persist_annotations(&document, &[])?;
         let mut state = self.state();

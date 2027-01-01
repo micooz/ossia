@@ -12,6 +12,7 @@ import type { Api } from '../utils/api.ts';
 
 type PendingSelection = {
   selection: Selection;
+  previous: SelectionAnnotation[];
   instanceId: string;
   renderKey: string;
 };
@@ -66,7 +67,14 @@ export function useSelection(
           break;
         }
         try {
-          const result = await api.selection(next.selection.documentId, next.selection);
+          const result = await api.selection(
+            next.selection.documentId,
+            next.selection,
+            next.previous,
+          );
+          if (pending.current && pending.current !== next && matches(pending.current, result)) {
+            pending.current.previous = next.selection.annotations;
+          }
           if (!active.current) break;
           if (matches(next, contextRef.current)) applyContext(result);
           // An older acknowledgment must not erase clicks made while it was in flight.
@@ -109,6 +117,7 @@ export function useSelection(
           ),
         ];
     const next: PendingSelection = {
+      previous: pending.current?.previous ?? current.selection?.annotations ?? EMPTY_ANNOTATIONS,
       instanceId: current.instanceId,
       renderKey: current.render.renderKey,
       selection: {
@@ -132,6 +141,7 @@ export function useSelection(
         ? pending.current.selection
         : current.selection;
     const next: PendingSelection = {
+      previous: pending.current?.previous ?? current.selection?.annotations ?? EMPTY_ANNOTATIONS,
       instanceId: current.instanceId,
       renderKey: current.render.renderKey,
       selection: {
@@ -151,6 +161,7 @@ export function useSelection(
     if (!current?.render || current.render.manifest.sourceHash !== current.document.sourceHash)
       return;
     const next: PendingSelection = {
+      previous: pending.current?.previous ?? current.selection?.annotations ?? EMPTY_ANNOTATIONS,
       instanceId: current.instanceId,
       renderKey: current.render.renderKey,
       selection: {
