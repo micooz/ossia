@@ -826,3 +826,17 @@ test('published reverb changes during playback even when storage is blocked', as
   await expect(play).toHaveAttribute('aria-pressed', 'true');
   await expect(room).toHaveValue('church');
 });
+
+test('narrow export dialog shows every format without scrolling the format list', async ({
+  page,
+}) => {
+  await page.goto(score);
+  await page.locator('.topbar-export').click();
+  await page.setViewportSize({ width: 500, height: 752 });
+  const formats = page.locator('.export-formats');
+  await expect(formats.locator('button')).toHaveCount(7);
+  await expect
+    .poll(() => formats.evaluate((node) => node.scrollHeight - node.clientHeight))
+    .toBeLessThanOrEqual(1);
+  await expect(formats.locator('button').last()).toBeInViewport({ ratio: 1 });
+});

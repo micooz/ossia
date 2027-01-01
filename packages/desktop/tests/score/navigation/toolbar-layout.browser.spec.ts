@@ -175,3 +175,28 @@ test('export from overflow keeps its settings when the score bar widens', async 
   await page.locator('.topbar-right .topbar-export').click();
   await expect(dialog.getByLabel('增强字体兼容性', { exact: true })).not.toBeChecked();
 });
+
+test('stacked export formats stay fully expanded above the settings', async ({ context, page }) => {
+  await mockScoreRuntime(context);
+  await page.goto(`/scores?documentId=${firstId}`);
+  await page.locator('.topbar-export').click();
+  const formats = page.locator('.export-formats');
+  await expect(formats).toBeVisible();
+  for (const [width, height] of [
+    [500, 752],
+    [390, 844],
+    [844, 390],
+    [900, 650],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(() => formats.evaluate((node) => node.scrollHeight - node.clientHeight))
+      .toBeLessThanOrEqual(1);
+    await expect(formats.locator('button').first()).toBeInViewport({ ratio: 1 });
+    const last = formats.locator('button').last();
+    const settings = page.locator('.export-settings');
+    expect((await last.boundingBox())!.y + (await last.boundingBox())!.height).toBeLessThanOrEqual(
+      (await settings.boundingBox())!.y,
+    );
+  }
+});

@@ -12,9 +12,12 @@
 @media (max-width: 900px) {
   .export-dialog-body {
     grid-template-columns: minmax(0, 1fr);
+    /* Scroll the stacked body without shrinking the format grid into a second scrollbar. */
+    grid-template-rows: max-content max-content minmax(26rem, 1fr);
     overflow: auto;
   }
   .export-formats {
+    overflow: visible;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
     border-inline-end: 0;
