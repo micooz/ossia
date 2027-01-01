@@ -22,7 +22,7 @@ import numpy as np
 
 from sample_files import RATE, fetch, write_sample
 
-AUDIO = Path(__file__).resolve().parents[2] / "packages/ui/public/audio"
+AUDIO = Path(__file__).resolve().parents[2] / "resources/audio"
 ERHU_ARCHIVE = "https://zenodo.org/api/records/4320991/files/ErhuPT.zip/content"
 VCSL = "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/"
 NOTES = "C Db D Eb E F Gb G Ab A Bb B".split()

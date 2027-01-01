@@ -5,7 +5,7 @@ fn config(home: &Path) -> Config {
         home: home.into(),
         port: 0,
         engine_root: home.into(),
-        static_dir: Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../ui/public")),
+        static_dir: Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../resources")),
         docs_root: home.into(),
         dev_origin: None,
         listen: None,
@@ -14,14 +14,14 @@ fn config(home: &Path) -> Config {
 }
 
 #[test]
-fn dev_sounds_use_public_audio_even_when_dist_is_stale() {
+fn dev_sounds_use_shared_audio_even_when_dist_is_stale() {
     let dir = tempfile::tempdir().unwrap();
     let ui = dir.path().join("packages/ui");
     let dist = ui.join("dist");
-    let public = ui.join("public/audio");
+    let public = dir.path().join("resources/audio");
     fs::create_dir_all(dist.join("audio")).unwrap();
     fs::create_dir_all(&public).unwrap();
-    let manifest = include_bytes!("../../../ui/public/audio/manifest.json");
+    let manifest = include_bytes!("../../../../resources/audio/manifest.json");
     fs::write(public.join("manifest.json"), manifest).unwrap();
     let mut stale: serde_json::Value = serde_json::from_slice(manifest).unwrap();
     stale["instruments"]

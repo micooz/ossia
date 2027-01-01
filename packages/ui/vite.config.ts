@@ -20,7 +20,7 @@ function bundledResources(): Plugin {
     apply: 'build',
     writeBundle(options) {
       if (!options.dir) throw new Error('UI build has no destination');
-      const root = fileURLToPath(new URL('./public', import.meta.url));
+      const root = fileURLToPath(new URL('../../resources', import.meta.url));
       const audio = path.join(root, 'audio');
       const manifest = JSON.parse(fs.readFileSync(path.join(audio, 'manifest.json'), 'utf8'));
       const files = new Set<string>(['manifest.json', 'salamander/README']);
@@ -28,13 +28,12 @@ function bundledResources(): Plugin {
         files.add(sample.ogg);
         files.add(sample.mp3);
       }
-      fs.cpSync(root, options.dir, {
+      fs.cpSync(audio, path.join(options.dir, 'audio'), {
         recursive: true,
         filter(file) {
           const relative = path.relative(audio, file).split(path.sep).join('/');
           return (
             !relative ||
-            relative.startsWith('..') ||
             files.has(relative) ||
             [...files].some((name) => name.startsWith(relative + '/'))
           );
@@ -96,6 +95,7 @@ export default defineConfig(({ mode }) => {
   if (mode !== 'browser') input.main = 'main.html';
   return {
     base: './',
+    publicDir: mode === 'fixtures' ? '../../resources' : false,
     customLogger: devProxyLogging.logger,
     plugins: [bundledResources(), react(), scoresRoute(), skillResources()],
     build: {
@@ -115,6 +115,7 @@ export default defineConfig(({ mode }) => {
         allow: [
           '.',
           '../ossia-score-viewer/src',
+          ...(mode === 'fixtures' ? ['../../resources/audio'] : []),
           '../../node_modules',
           '../ossia-backend/resources/skills',
         ],

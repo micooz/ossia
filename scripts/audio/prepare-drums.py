@@ -20,7 +20,7 @@ import soundfile as sf
 
 from sample_files import RATE, fetch, write_sample
 
-AUDIO = Path(__file__).resolve().parents[2] / "packages/ui/public/audio"
+AUDIO = Path(__file__).resolve().parents[2] / "resources/audio"
 MULDJORD = "MuldjordKit SFZ+FLAC-20201018"
 PEARL = "BLACK_PEARL_2023_repack"
 SOURCES = [

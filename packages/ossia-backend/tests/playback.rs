@@ -247,7 +247,7 @@ async fn wav_job_uses_settings_captured_at_submission() {
 async fn native_wav_export_renders_the_saved_instrument_and_measure_range() {
     let root = tempfile::tempdir().unwrap();
     let lilypond = std::path::PathBuf::from(std::env::var_os("OSSIA_TEST_LILYPOND_ROOT").unwrap());
-    let audio = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ui/public/audio");
+    let audio = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../resources/audio");
     let engine = Arc::new(
         ossia_engine::Engine::verify(
             &lilypond,

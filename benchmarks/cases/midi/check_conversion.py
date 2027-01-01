@@ -24,7 +24,7 @@ def main():
         cases = {name: path for name, path, _ in create(root / "fixtures")}
         base = [str(args.desktop.resolve(strict=True)), "--home", str(root / "home"),
                 "--port", str(args.port), "--engine-root", str(args.engine_root.resolve(strict=True)),
-                "--static-dir", str(ROOT / "packages/ui/public")]
+                "--static-dir", str(ROOT / "resources")]
 
         def call(command, data=None):
             process = subprocess.run(base + [command] + ([json.dumps(data)] if data else []),

@@ -363,7 +363,7 @@ test('packaged sample banks preserve the source recordings, settings, credits an
     const audio = path.join(root, 'ui/audio');
     const licenses = path.join(root, 'licenses');
     fs.rmSync(audio, { recursive: true });
-    fs.cpSync(path.resolve('packages/ui/public/audio'), audio, { recursive: true });
+    fs.cpSync(path.resolve('resources/audio'), audio, { recursive: true });
     const manifest = path.join(audio, 'manifest.json');
     const catalog = JSON.parse(fs.readFileSync(manifest, 'utf8'));
     const credits = [];

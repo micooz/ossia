@@ -6,9 +6,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { parseTag } from '../release/version.mjs';
 
-const ui = fileURLToPath(new URL('../../packages/ui/', import.meta.url));
-const { zipSync } = createRequire(path.join(ui, 'package.json'))('fflate');
-const audio = path.join(ui, 'public/audio');
+const { zipSync } = createRequire(import.meta.url)('fflate');
+const audio = fileURLToPath(new URL('../../resources/audio/', import.meta.url));
 const lock = fileURLToPath(new URL('./sounds.json', import.meta.url));
 const catalog = JSON.parse(fs.readFileSync(path.join(audio, 'manifest.json'), 'utf8'));
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');

@@ -176,7 +176,7 @@ test('audio credits and notice files follow the catalog across banks', () => {
   const root = temporaryRoot();
   try {
     const licenses = path.join(root, 'licenses');
-    const banks = collectAudioLicenses(path.resolve('packages/ui/public/audio'), licenses);
+    const banks = collectAudioLicenses(path.resolve('resources/audio'), licenses);
     assert.ok(banks.find((bank) => bank.id === 'piano')?.author);
     assert.ok(banks.find((bank) => bank.id === 'violin')?.attribution);
     for (const bank of banks) {

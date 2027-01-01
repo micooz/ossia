@@ -23,7 +23,7 @@ import soundfile as sf
 
 from sample_files import RATE, fetch, write_sample
 
-AUDIO = Path(__file__).resolve().parents[2] / "packages/ui/public/audio"
+AUDIO = Path(__file__).resolve().parents[2] / "resources/audio"
 VCSL = "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/"
 CELESTA = (
     "https://gitlab.com/api/v4/projects/echoparallax%2Fa-sampled-celesta/repository/files/"

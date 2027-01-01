@@ -22,7 +22,7 @@ import soundfile as sf
 
 from sample_files import RATE, fetch, write_sample
 
-AUDIO = Path(__file__).resolve().parents[2] / "packages/ui/public/audio"
+AUDIO = Path(__file__).resolve().parents[2] / "resources/audio"
 URL = "https://freepats.zenvoid.org/Piano/SalamanderGrandPiano/SalamanderGrandPianoV3+20161209_44khz16bit.tar.xz"
 SHA256 = "58750eb1366761e187f71ddb9b932355ea894d28ec4331e74ab8acb44c819936"
 PREFIX = "SalamanderGrandPianoV3_44.1khz16bit/44.1khz16bit/"

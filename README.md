@@ -320,7 +320,7 @@ Ossia is made possible by open-source software and its community. Thanks to thes
 | [AVL Drumkits Black Pearl](https://www.bandshed.net/avldrumkits/)                                                    | Acoustic drum kit samples                                                                    | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)           |
 | [Erhu Playing Technique Dataset (ErhuPT)](https://doi.org/10.5281/zenodo.4320991)                                    | Erhu samples                                                                                 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                 |
 
-See the [sample manifest](packages/ui/public/audio/manifest.json) for attribution and processing details.
+See the [sample manifest](resources/audio/manifest.json) for attribution and processing details.
 
 ## License
 

@@ -320,7 +320,7 @@ Ossia 的诞生离不开开源软件和社区，感谢以下开源项目及其�
 | [AVL Drumkits Black Pearl](https://www.bandshed.net/avldrumkits/)                                                    | 原声鼓组采样                                                   | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)           |
 | [Erhu Playing Technique Dataset (ErhuPT)](https://doi.org/10.5281/zenodo.4320991)                                    | 二胡采样                                                       | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                 |
 
-音频采样的署名与处理详情见[样本清单](packages/ui/public/audio/manifest.json)。
+音频采样的署名与处理详情见[样本清单](resources/audio/manifest.json)。
 
 ## 许可证
 

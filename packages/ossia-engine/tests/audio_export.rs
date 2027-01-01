@@ -3,7 +3,7 @@ use ossia_types::{ContentHash, ErrorCode, PlaybackNote, SampleInstrument, ScoreP
 use std::{io::Cursor, path::PathBuf, time::Duration};
 
 fn audio_root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ui/public/audio")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../resources/audio")
 }
 
 fn playback(notes: Vec<PlaybackNote>) -> ScorePlayback {

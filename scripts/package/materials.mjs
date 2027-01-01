@@ -332,7 +332,7 @@ export function materials(stage, target, entry) {
   for (const file of fs.readdirSync(path.join(docsRoot, 'notices')))
     fs.copyFileSync(path.join(docsRoot, 'notices', file), path.join(docsLicenses, file));
   const commit = run('git', ['rev-parse', 'HEAD']).trim();
-  const audio = path.join(ROOT, 'packages/ui/public/audio');
+  const audio = path.join(ROOT, 'resources/audio');
   const manifest = {
     ...(target === 'mingw-x86_64' && { windowsRuntime: windowsRuntimeIdentity() }),
     sampleLibraries: collectAudioLicenses(audio, licenses),

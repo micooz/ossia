@@ -7,7 +7,7 @@ fn native_scale_expectations_gate_commit_before_output() {
     let work = tempfile::tempdir().unwrap();
     let engine = Engine::verify(&root, &work.path().join("scratch"), &RunContext::default())
         .unwrap()
-        .with_audio_root(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ui/public/audio"));
+        .with_audio_root(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../resources/audio"));
     let library = Library::open(&work.path().join("library")).unwrap();
     let source = "\\version \"2.26.0\"\n\\header { title = \"Scale\" }\nMusic = { \\time 4/4 c4 d e f | g4 a b c' | }\n\\score { \\new Staff \\Music \\layout {} \\midi {} }";
     let imported = library

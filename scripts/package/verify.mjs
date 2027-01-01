@@ -285,7 +285,7 @@ function verifySampler(instrument, bank) {
 
 /** Check every bank's settings, take order, recordings and source notices against the shipped inputs. */
 export function verifyAudioBanks(resources) {
-  const source = path.join(ROOT, 'packages/ui/public/audio');
+  const source = path.join(ROOT, 'resources/audio');
   const audio = path.join(resources, 'ui/audio');
   const licenses = path.join(resources, 'licenses');
   const catalog = (dir) => JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));

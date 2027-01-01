@@ -99,7 +99,7 @@ test('build a deduplicated subset of audio files and preserve notices', () => {
   const files = audioFiles([{ instruments: ['piano', 'violin'] }, { instruments: ['piano'] }]);
   const { instruments } = JSON.parse(files.get('audio/manifest.json'));
   assert.deepEqual(Object.keys(instruments), ['piano', 'violin']);
-  const catalog = JSON.parse(readFileSync('packages/ui/public/audio/manifest.json', 'utf8'));
+  const catalog = JSON.parse(readFileSync('resources/audio/manifest.json', 'utf8'));
   assert.deepEqual(instruments.piano, catalog.instruments.piano);
   for (const { gain, ogg, mp3 } of instruments.piano.samples) {
     assert.ok(files.get('audio/' + ogg)?.length);

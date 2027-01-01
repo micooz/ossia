@@ -53,7 +53,7 @@ run=".bench/$(date +%F)/meter-panel-v1"
 mkdir -p "$run"
 python3 "$b/meter_corpus.py" --data-dir "$run/inputs" --split "$split"
 python3 "$b/meter_panel.py" --split "$split" --data-dir "$run/inputs" --cache "$run/cache-$split" \
-  --capture target/release/meter_capture --audio packages/ui/public/audio --model "$BEAT_MODEL"
+  --capture target/release/meter_capture --audio resources/audio --model "$BEAT_MODEL"
 python3 "$b/meter_panel.py" --split "$split" --data-dir "$run/inputs" --cache "$run/cache-$split" \
   --probe target/release/meter_probe --output "$run/$split.json"
 python3 "$b/meter_report.py" "$run/$split.json" --label "Meter" --output "$run/report.html"

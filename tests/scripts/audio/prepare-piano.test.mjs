@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 import { test } from 'vite-plus/test';
 
-const audio = new URL('../../../packages/ui/public/audio/', import.meta.url);
+const audio = new URL('../../../resources/audio/', import.meta.url);
 const { piano } = JSON.parse(readFileSync(new URL('manifest.json', audio), 'utf8')).instruments;
 
 test('the piano preserves the original center samples and supplies two independent strikes per root', () => {

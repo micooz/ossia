@@ -40,7 +40,7 @@ b=benchmarks/cases/midi
 run=".bench/$(date +%F)/transition-check"
 python3 "$b/meter_transitions.py" --prepare "$run/sources" --data-dir "$run/inputs"
 python3 "$b/meter_transitions.py" --data-dir "$run/inputs" --cache "$run/cache" \
-  --capture target/release/meter_capture --audio packages/ui/public/audio --model "$BEAT_MODEL"
+  --capture target/release/meter_capture --audio resources/audio --model "$BEAT_MODEL"
 python3 "$b/meter_transitions.py" --data-dir "$run/inputs" --cache "$run/cache" \
   --probe target/release/meter_probe --output "$run/scores.json"
 python3 "$b/meter_report.py" "$run/scores.json" --label "Meter transitions" --output "$run/report.html"

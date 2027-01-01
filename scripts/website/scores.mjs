@@ -27,7 +27,7 @@ export const scoreCategories = {
 };
 
 const scoreRoot = fileURLToPath(new URL('../../website/public/scores/', import.meta.url));
-const audioRoot = fileURLToPath(new URL('../../packages/ui/public/audio/', import.meta.url));
+const audioRoot = fileURLToPath(new URL('../../resources/audio/', import.meta.url));
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 

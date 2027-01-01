@@ -41,7 +41,7 @@ fn inventories_list_installed_state_without_settings_or_sources() {
         home: dir.path().into(),
         port: 0,
         engine_root: dir.path().join("engine"),
-        static_dir: Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../ui/public")),
+        static_dir: Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../resources")),
         docs_root: dir.path().join("docs"),
         dev_origin: None,
         listen: None,

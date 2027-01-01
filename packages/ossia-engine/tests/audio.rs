@@ -14,7 +14,7 @@ fn piano_room_is_exclusive_to_score_playback() {
     use ossia_types::{ContentHash, PlaybackNote, SampleInstrument};
     let root = tempfile::tempdir().unwrap();
     fs::copy(
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../ui/public/audio/salamander/A4.ogg"),
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources/audio/salamander/A4.ogg"),
         root.path().join("strike.ogg"),
     )
     .unwrap();

@@ -15,7 +15,7 @@ fn synthesized_piano_uses_midi_velocity() {
     let samples = tempfile::tempdir().unwrap();
     let path = samples.path();
     let sample =
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ui/public/audio/salamander/C4.ogg");
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../resources/audio/salamander/C4.ogg");
     std::fs::copy(sample, path.join("key.ogg")).unwrap();
     let manifest = path.join("manifest.json");
     std::fs::write(
@@ -72,7 +72,7 @@ fn beat_synthesis_selects_the_drum_bank_and_velocity_layer() {
     let path = samples.path();
     // A single matching sample tests routing without relying on the shipping kit.
     let sample =
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ui/public/audio/salamander/A1.ogg");
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../resources/audio/salamander/A1.ogg");
     std::fs::copy(sample, path.join("stroke.ogg")).unwrap();
     let manifest = path.join("manifest.json");
     std::fs::write(
@@ -129,7 +129,7 @@ fn beat_synthesis_selects_the_drum_bank_and_velocity_layer() {
 
 #[test]
 fn shipped_kit_synthesizes_distinct_kick_and_snare_for_beat_detection() {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ui/public/audio");
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../resources/audio");
     let render = |pitch| {
         let performance = Performance {
             notes: vec![PerformanceNote {

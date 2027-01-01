@@ -190,7 +190,7 @@ fn native_midi_export_from_external_sources() {
         assert!(!playback.notes.is_empty(), "{}", path.display());
         let wav = render_wav(
             &playback,
-            &PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ui/public/audio"),
+            &PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../resources/audio"),
             &context,
         )
         .unwrap();

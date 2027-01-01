@@ -11,10 +11,8 @@ import { soundPack, buildPacks, soundReleases } from '../../../scripts/audio/pac
 import { OSSIA_SOURCE } from '../../../scripts/release/download-source.mjs';
 import { publishSounds } from '../../../scripts/release/sounds.mjs';
 
-const { unzipSync } = createRequire(new URL('../../../packages/ui/package.json', import.meta.url))(
-  'fflate',
-);
-const audio = new URL('../../../packages/ui/public/audio/', import.meta.url);
+const { unzipSync } = createRequire(import.meta.url)('fflate');
+const audio = new URL('../../../resources/audio/', import.meta.url);
 
 vi.mock('cos-nodejs-sdk-v5', () => ({ default: vi.fn() }));
 

@@ -9,7 +9,7 @@ on:
       - 'scripts/release/cos.mjs'
       - 'website/**'
       - 'packages/ossia-score-viewer/**'
-      - 'packages/ui/public/audio/**'
+      - 'resources/audio/**'
       - 'scripts/website/**'
       - 'pnpm-workspace.yaml'
       - 'skills/ossia-setup/SKILL.md'

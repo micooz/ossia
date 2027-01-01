@@ -84,8 +84,8 @@ async fn dev_pages_without_lan_redirect_to_vite() {
 async fn dev_routes_redirect_loopback_to_lan_and_proxy_pages_to_vite() {
     let root = tempfile::tempdir().unwrap();
     let web = tempfile::tempdir().unwrap();
-    let dist = web.path().join("ui/dist");
-    let audio = web.path().join("ui/public/audio");
+    let dist = web.path().join("packages/ui/dist");
+    let audio = web.path().join("resources/audio");
     std::fs::create_dir_all(&dist).unwrap();
     std::fs::write(dist.join("index.html"), "stale library").unwrap();
     std::fs::create_dir_all(audio.join("salamander")).unwrap();

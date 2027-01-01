@@ -16,9 +16,9 @@ use std::{
 /// Resolve the shared catalog and built-in recordings for playback and rendering.
 pub fn audio_root(static_dir: Option<&Path>, development: bool) -> Option<PathBuf> {
     let dir = static_dir?;
-    // Both Vite launchers keep the HTML in ui/dist, which can outlive changes to public/audio.
-    if development && dir.ends_with("ui/dist") {
-        return Some(dir.with_file_name("public").join("audio"));
+    // Development uses the full catalog even when the packaged piano subset is stale.
+    if development && dir.ends_with("packages/ui/dist") {
+        return Some(dir.ancestors().nth(3)?.join("resources/audio"));
     }
     Some(dir.join("audio"))
 }

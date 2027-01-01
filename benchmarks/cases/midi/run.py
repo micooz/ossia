@@ -179,7 +179,7 @@ def main():
                 model_dir.mkdir(parents=True)
                 for name in ("logmel.onnx", "beat_this_final0.onnx"):
                     shutil.copyfile(args.beat_model_dir.resolve(strict=True) / name, model_dir / name)
-            base = [str(desktop), "--home", str(home), "--port", str(args.port), "--engine-root", str(engine), "--static-dir", str(ROOT / "packages/ui/public")]
+            base = [str(desktop), "--home", str(home), "--port", str(args.port), "--engine-root", str(engine), "--static-dir", str(ROOT / "resources")]
 
             def call(command, payload=None):
                 result = subprocess.run(base + [command] + ([json.dumps(payload)] if payload is not None else []),

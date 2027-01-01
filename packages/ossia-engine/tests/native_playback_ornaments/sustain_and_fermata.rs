@@ -28,7 +28,7 @@ fn native_sustain_and_fermata_share_the_expressive_timeline() {
     assert_eq!(group.duration_seconds, Some(1.));
     let mut isolated = playback.clone();
     isolated.notes.retain(|note| note.pitch == 60);
-    let audio_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ui/public/audio");
+    let audio_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../resources/audio");
     let render = |timeline: &ScorePlayback| {
         let wav = render_wav(timeline, &audio_root, &RunContext::default()).unwrap();
         let mut reader = hound::WavReader::new(std::io::Cursor::new(wav)).unwrap();

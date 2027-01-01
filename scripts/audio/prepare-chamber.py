@@ -20,7 +20,7 @@ import soundfile as sf
 
 from sample_files import RATE, fetch, write_sample
 
-AUDIO = Path(__file__).resolve().parents[2] / "packages/ui/public/audio"
+AUDIO = Path(__file__).resolve().parents[2] / "resources/audio"
 VSCO = "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/"
 IOWA = "https://theremin.music.uiowa.edu/"
 NOTES = "C Db D Eb E F Gb G Ab A Bb B".split()

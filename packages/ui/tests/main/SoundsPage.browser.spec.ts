@@ -10,7 +10,7 @@ test('sounds support preview, cancellation, offline re-enable and confirmed dele
   await mockManagement(page);
   await page.goto('/main.html');
   const catalog = JSON.parse(
-    readFileSync(new URL('../../public/audio/manifest.json', import.meta.url), 'utf8'),
+    readFileSync(new URL('../../../../resources/audio/manifest.json', import.meta.url), 'utf8'),
   );
   const releases = JSON.parse(
     readFileSync(new URL('../../../../scripts/audio/sounds.json', import.meta.url), 'utf8'),
@@ -305,7 +305,7 @@ test('category navigation sticks, scrolls to instrument families and tracks page
   await mockManagement(page);
   await page.goto('/main.html');
   const catalog = JSON.parse(
-    readFileSync(new URL('../../public/audio/manifest.json', import.meta.url), 'utf8'),
+    readFileSync(new URL('../../../../resources/audio/manifest.json', import.meta.url), 'utf8'),
   );
   const releases = JSON.parse(
     readFileSync(new URL('../../../../scripts/audio/sounds.json', import.meta.url), 'utf8'),
