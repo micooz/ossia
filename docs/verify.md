@@ -54,7 +54,7 @@ pnpm verify:musicxml --official unsupported::
 ```
 
 The first run uses `curl` to cache the [LilyPond 2.26.0 regression archive](https://gitlab.com/lilypond/lilypond/-/tree/v2.26.0/input/regression)
-under `.bench/lilypond-regression/`. Each run verifies its SHA-256 and uses
+under `.docs/.cache/lilypond-regression/`. Each run verifies its SHA-256 and uses
 `tar` to unpack fresh inputs. The default native suite runs offline without
 this archive. Set `OSSIA_TEST_MUSICXML_XSD` to enable schema checks in either suite.
 

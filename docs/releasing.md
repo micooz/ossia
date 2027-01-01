@@ -428,13 +428,13 @@ Release builds are unsigned. macOS builds are also unnotarized.
 
 Keep the piano recordings in the desktop payload. For a new or changed
 optional sound, check its attribution and redistribution terms, then run
-`node scripts/audio/packs.mjs .bench/sounds <release-tag>` before tagging.
+`node scripts/audio/packs.mjs .docs/.cache/sounds <release-tag>` before tagging.
 Commit the updated `scripts/audio/sounds.json` with the source recordings and
 mapping. The last entry for an instrument selects its current revision. Keep
 earlier entries for installed versions. If the planned tag changes, update
 the tag on unpublished entries only.
 
-Run `node scripts/audio/packs.mjs .bench/sounds` without a tag to reproduce and
+Run `node scripts/audio/packs.mjs .docs/.cache/sounds` without a tag to reproduce and
 verify every current archive without changing the lock. The pre-publication
 call builds the pinned archives from the tagged sources, uploads new immutable
 objects to the Ossia mirror and verifies reused GitHub URLs. Only archives

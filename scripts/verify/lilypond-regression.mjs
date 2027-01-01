@@ -12,7 +12,7 @@ export function regressionInputs() {
   const digest = '5116ed0f5c25621fc11942c837f22d73fb4e811f5bf2f2fc2119ab425019ff4d';
   const project = 'https://gitlab.com/lilypond/lilypond';
   const url = `${project}/-/archive/v${version}/lilypond-v${version}.tar.gz?path=input/regression`;
-  const base = path.join(root, '.bench', 'lilypond-regression');
+  const base = path.join(root, '.docs', '.cache', 'lilypond-regression');
   mkdirSync(base, { recursive: true });
   const archive = path.join(base, `regression-${version}.tar.gz`);
   const cached = existsSync(archive);
