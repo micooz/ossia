@@ -315,6 +315,17 @@ pub(super) async fn api(
                     })?
                 })
             }
+            ("GET", ["documents", doc, "marks", render, client, version]) => {
+                if !pinned || !query.is_empty() {
+                    return Err(invalid("expected a pinned version request"));
+                }
+                value(runtime.library.version_marks(
+                    id(doc)?,
+                    &render.to_string().try_into()?,
+                    id(version)?,
+                    id(client)?,
+                )?)?
+            }
             ("GET" | "PUT", ["documents", doc, "marks", render, client]) => {
                 if !pinned || !query.is_empty() {
                     return Err(invalid("expected a pinned workspace request"));

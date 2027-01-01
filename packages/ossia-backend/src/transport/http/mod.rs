@@ -305,6 +305,7 @@ fn diagnostic_operation(method: &str, path: &str) -> &'static str {
         ("PUT", ["documents", _, "settings"]) => "settings-write",
         ("PUT", ["documents", _, "selection"]) => "selection",
         ("POST", ["documents", _, "locate"]) => "locate",
+        ("GET", ["documents", _, "marks", _, _, _]) => "version-marks-read",
         ("GET", ["documents", _, "marks", _, _]) => "marks-read",
         ("PUT", ["documents", _, "marks", _, _]) => "marks-write",
         ("GET", ["library", "identity"]) => "library-identity",

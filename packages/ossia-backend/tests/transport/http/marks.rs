@@ -123,6 +123,35 @@ async fn pinned_marks_are_atomic_retryable_and_preserve_agent_selection() {
         assert_eq!(current.marks.annotations.len(), 2);
         assert_eq!(current.marks.strokes.len(), 1);
     }
+    let version = snapshot.head_version_id.unwrap();
+    let archive = format!("{url}/{version}");
+    let response = pin(client.get(&archive)).send().await.unwrap();
+    assert_eq!(response.status(), 200);
+    let frozen = response.json::<MarkSnapshot>().await.unwrap();
+    assert_eq!(frozen.head_version_id, Some(version));
+    assert_eq!(frozen.render_key, key);
+    assert_eq!(frozen.marks.annotations.len(), 2);
+    assert_eq!(frozen.marks.strokes, first.marks.strokes);
+    assert_eq!(frozen.receipt, first.receipt);
+    assert!(
+        !pin(client.put(&archive))
+            .json(&invalid)
+            .send()
+            .await
+            .unwrap()
+            .status()
+            .is_success()
+    );
+    assert_eq!(
+        client
+            .get(&archive)
+            .header("host", "127.0.0.1:3211")
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        400
+    );
     server.abort();
     fixture.finish().await;
 }

@@ -2,6 +2,64 @@ use super::*;
 use uuid::Uuid;
 
 impl Library {
+    /// Read one saved edition without activating it or accepting edits. Resolve
+    /// legacy shared marks and the device receipt in the same SQLite snapshot.
+    pub fn version_marks(
+        &self,
+        document: DocumentId,
+        key: &ContentHash,
+        version: VersionId,
+        client: Uuid,
+    ) -> Result<MarkSnapshot> {
+        let (owner, manifest) = self.render(key)?;
+        let mut conn = self.db()?;
+        let tx = conn.transaction().map_err(storage_error)?;
+        db::document(&tx, document)?;
+        let saved = db::version(&tx, version)?;
+        if owner != document
+            || saved.document_id != document
+            || saved.source_hash != manifest.source_hash
+        {
+            return Err(conflict("version does not match render"));
+        }
+        let scope = format!("{key}:{version}");
+        let drawing = read_version_drawing(&tx, document, key, &scope)?;
+        let (revision, body): (i64, String) = tx
+            .query_row(
+                "SELECT revision,body FROM score_memory WHERE document_id=?1 AND kind='annotations'
+             AND scope IN (?2,?3) ORDER BY scope=?3 DESC LIMIT 1",
+                params![document.to_string(), key.as_str(), scope],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()
+            .map_err(storage_error)?
+            .unwrap_or((0, "[]".into()));
+        let receipt: Option<String> = tx
+            .query_row(
+                "SELECT body FROM score_memory WHERE document_id=?1 AND scope=?2 AND kind=?3",
+                params![
+                    document.to_string(),
+                    key.as_str(),
+                    format!("markReceipt:{client}")
+                ],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(storage_error)?;
+        // A historical read must never authorize a workspace write.
+        let token = db::encode(&("archive", key, version, revision, drawing.revision))?;
+        Ok(MarkSnapshot {
+            render_key: key.clone(),
+            head_version_id: Some(version),
+            revision: ContentHash::of(token.as_bytes()),
+            receipt: receipt.map(db::decode).transpose()?,
+            marks: ScoreMarks {
+                annotations: db::decode(body)?,
+                strokes: drawing.strokes,
+            },
+        })
+    }
+
     /// Read or conditionally replace both mark collections in one transaction.
     /// A stale write returns the latest state so clients can rebase. Receipts
     /// survive process restarts and subsequent edits by other devices.
@@ -103,3 +161,7 @@ impl Library {
         Ok(result)
     }
 }
+
+#[cfg(test)]
+#[path = "../../../tests/documents/memory/sync.rs"]
+mod tests;

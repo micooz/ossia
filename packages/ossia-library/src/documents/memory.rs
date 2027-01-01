@@ -88,6 +88,51 @@ fn version_drawing(tx: &Connection, document: DocumentId, scope: &str) -> Result
     .transpose()
 }
 
+fn inactive_drawing(
+    tx: &Connection,
+    document: DocumentId,
+    key: &ContentHash,
+    owner: Option<&str>,
+) -> Result<Drawing> {
+    let body: Option<String> = tx
+        .query_row(
+            "SELECT body FROM score_memory WHERE document_id=?1 AND kind='drawing'
+         AND (scope=?2 OR scope=?2 || ':' || ?3) ORDER BY scope=?2 LIMIT 1",
+            params![document.to_string(), key.as_str(), owner],
+            |r| r.get(0),
+        )
+        .optional()
+        .map_err(storage_error)?;
+    Ok(body.map(db::decode).transpose()?.unwrap_or(Drawing {
+        revision: 0,
+        strokes: vec![],
+    }))
+}
+
+fn read_version_drawing(
+    tx: &Connection,
+    document: DocumentId,
+    key: &ContentHash,
+    scope: &str,
+) -> Result<Drawing> {
+    if let Some(ink) = version_drawing(tx, document, scope)? {
+        return Ok(ink);
+    }
+    let active: Option<String> = tx
+        .query_row(
+            "SELECT body FROM score_memory WHERE document_id=?1 AND scope='' AND kind='active'",
+            [document.to_string()],
+            |row| row.get(0),
+        )
+        .optional()
+        .map_err(storage_error)?;
+    if active.as_deref() == Some(&db::encode(key)?) {
+        return super::drawing::read_live(tx, document);
+    }
+    let owner = drawing_owner(tx, document, key.as_str())?;
+    inactive_drawing(tx, document, key, owner.as_deref())
+}
+
 /// An in-flight save can arrive after the document advances to a new head.
 fn drawing_owner(tx: &Connection, document: DocumentId, render: &str) -> Result<Option<String>> {
     tx.query_row(
@@ -263,10 +308,9 @@ impl Library {
             return Err(conflict("version does not match render"));
         }
         let scope = format!("{key}:{}", version.version_id);
-        let shared = self.drawing_for_render(document, key, None)?;
         let mut conn = self.db()?;
         let tx = conn.transaction().map_err(storage_error)?;
-        let current = version_drawing(&tx, document, &scope)?.unwrap_or(shared);
+        let current = read_version_drawing(&tx, document, key, &scope)?;
         let Some(mut drawing) = change else {
             return Ok(current);
         };
@@ -310,19 +354,7 @@ impl Library {
             return Ok(drawing);
         }
         let owner = drawing_owner(&tx, document, key.as_str())?;
-        let body: Option<String> = tx
-            .query_row(
-                "SELECT body FROM score_memory WHERE document_id=?1 AND kind='drawing'
-             AND (scope=?2 OR scope=?2 || ':' || ?3) ORDER BY scope=?2 LIMIT 1",
-                params![document.to_string(), key.as_str(), owner],
-                |r| r.get(0),
-            )
-            .optional()
-            .map_err(storage_error)?;
-        let current: Drawing = body.map(db::decode).transpose()?.unwrap_or(Drawing {
-            revision: 0,
-            strokes: vec![],
-        });
+        let current = inactive_drawing(&tx, document, key, owner.as_deref())?;
         let Some(mut drawing) = change else {
             return Ok(current);
         };
