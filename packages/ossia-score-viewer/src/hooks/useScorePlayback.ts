@@ -156,6 +156,7 @@ export function useScorePlayback(
   const timerRef = useRef<number | null>(null);
   const frameRef = useRef<number | null>(null);
   const starting = useRef<Promise<void> | null>(null);
+  const startingOffset = useRef(0);
   const generation = useRef(0);
   const seekRef = useRef<Promise<void> | null>(null);
   const seekTargetRef = useRef<number | null>(null);
@@ -455,6 +456,7 @@ export function useScorePlayback(
         const fallbackOffset = wasPaused
           ? positionRef.current
           : (auditionRef.current ?? loopRef.current?.start ?? selectedSpan?.startSeconds ?? 0);
+        startingOffset.current = fallbackOffset;
         setPhase('loading');
         await scoreAudio.load(
           timeline.notes.map((note) =>
@@ -513,6 +515,31 @@ export function useScorePlayback(
       click.current.free(rateRef.current);
     } else await scoreAudio.suspend().catch(onError);
   }, [clearScheduler, onError, publishPosition, setPhase]);
+
+  // A host losing its audio session cannot rely on the old clock or queued
+  // voices surviving. Keep the timeline and loop, but rebuild on explicit play.
+  const interrupt = useCallback(() => {
+    generation.current++;
+    transport.current++;
+    starting.current = null;
+    seekRef.current = null;
+    seekTargetRef.current = null;
+    click.current?.stop();
+    click.current = null;
+    setClicking(false);
+    if (phaseRef.current === 'playing') {
+      // pause publishes the loop-aware position synchronously before suspending.
+      void pause();
+    } else {
+      if (phaseRef.current === 'loading') {
+        publishPosition(startingOffset.current);
+        setPhase('paused');
+      }
+      void scoreAudio.suspend().catch(onError);
+    }
+    resumeReadyRef.current = false;
+    scoreAudio.stopAll();
+  }, [onError, pause, publishPosition, scoreAudio, setPhase]);
 
   const reverb = settings?.reverb;
   useEffect(() => {
@@ -1107,6 +1134,7 @@ export function useScorePlayback(
     auditionAdjacent,
     seekMeasure,
     clearAuditionHighlight,
+    interrupt,
     stop,
     canToggle: state.available && enabled,
     activeElementIds,
