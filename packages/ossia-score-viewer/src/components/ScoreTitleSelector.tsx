@@ -97,6 +97,7 @@ export function ScoreTitleSelector({
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="start"
+          collisionPadding={12}
           className="score-title-menu"
           onPointerDown={(event) => {
             pointerSelection.current = true;

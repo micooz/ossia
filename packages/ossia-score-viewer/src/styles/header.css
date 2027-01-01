@@ -168,8 +168,9 @@
 .score-selector-trigger[data-state='open'] .score-selector-chevron {
   transform: rotate(180deg);
 }
-.score-title-menu {
-  min-inline-size: min(20rem, calc(100vw - 1.5rem));
+.ui-menu-content.score-title-menu {
+  min-inline-size: min(20rem, var(--radix-dropdown-menu-content-available-width));
+  max-inline-size: min(24rem, var(--radix-dropdown-menu-content-available-width));
 }
 .score-title-menu .ui-menu-item-title {
   overflow: hidden;

@@ -192,6 +192,18 @@ test('score title menu switches documents and follows browser history', async ({
 test.describe('touch score selector', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
+  test('keeps the score menu clear of both edges on a narrow screen', async ({ context, page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await mockScoreRuntime(context);
+    await page.goto(`/scores?documentId=${firstId}`);
+    await page.locator('.score-title-trigger').tap();
+    const menu = page.getByRole('menu');
+    await expect(menu.getByRole('menuitemradio')).toHaveCount(2);
+    const box = (await menu.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(12);
+    expect(box.x + box.width).toBeLessThanOrEqual(308);
+  });
+
   test('offers separate tap targets for opening and switching scores', async ({
     context,
     page,
