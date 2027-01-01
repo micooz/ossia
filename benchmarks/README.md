@@ -32,6 +32,14 @@ Link to the runner and manifest for experimental procedures and inputs.
 Keep all measurements, summaries, case observations and run-specific limitations
 under `.bench/`. Commit only benchmark definitions, tools and documentation.
 
+Reserve `.bench/` for this suite. Use `.bench/YYYY-MM-DD/<task>/` for dated
+suite runs and `.docs/YYYY-MM-DD/<task>/` for research, development experiments
+and standalone performance checks, even when reusing suite samples. Follow the
+[local retention rules](../docs/verify.md#local-data-retention). Keep essential
+summaries at the task root. Store disposable builds in `tmp/` and reproducible
+outputs in `artifacts/`. Keep registered runs and their catalog together
+under `.bench/public/`, outside dated cleanup.
+
 ## Run a conversion profile
 
 Install `benchmarks/requirements.txt` in the active Python environment. Prepare

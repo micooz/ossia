@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "clean:local": "node scripts/maintenance/prune-local-data.mjs",
     "community": "node scripts/community/cli.mjs",
     "setup": "pnpm install && pnpm engine:install && pnpm generate:docs",
     "generate:docs": "node scripts/docs/generate.mjs --download",

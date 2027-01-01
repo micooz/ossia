@@ -1,5 +1,44 @@
 # Verification
 
+## Local data retention
+
+Store research, development experiments, performance checks and verification
+in `.docs/YYYY-MM-DD/<task>/`. Reserve `.bench/` for the
+[benchmark suite](../benchmarks/README.md). Dated suite runs follow the same
+retention rules. Shared verification and packaging caches in `.docs/.cache/`
+are outside dated cleanup. Use the local start date. Keep the
+conclusions, reproduction steps and essential evidence together so that
+the report remains useful after temporary files expire.
+
+| Location                                     | Retention |
+| -------------------------------------------- | --------- |
+| Task `tmp/` for disposable builds and caches | 3 days    |
+| Task `artifacts/` for reproducible outputs   | 7 days    |
+| Whole task                                   | 14 days   |
+| Standalone `.docs/YYYY-MM-DD/*.md` notes     | 30 days   |
+
+Count local calendar days from the later of the date folder and the latest
+content modification among its unprotected files. Mark ongoing tasks with
+`.active` until completion. Use `.keep` with a reason for long-term material.
+
+- A marker at the task root protects the whole task. A nested marker, `.git`
+  or `.lock` protects only its containing directory and descendants.
+- Keep an Ossia home containing `library.sqlite` intact. Other database files,
+  SQLite sidecars and likely backups are protected individually.
+- Preserve symbolic links and their direct destinations in the local data
+  trees. The cleaner reads link names without walking through links.
+- Expired siblings remain eligible. A protected item inside `tmp/` or
+  `artifacts/` does not extend the lifetime of unrelated outputs.
+
+Run `pnpm clean:local` to preview logical sizes and paths. Use `--json` for
+the skipped list, `--scope docs` or `--scope bench` to narrow the scan and
+`--days N` to override the whole-task lifetime only. Check for ongoing work,
+unique inputs and links from retained notes. Pin any exceptions and repeat
+the preview. Run the same command with `--apply` to rescan and permanently
+remove eligible entries and empty date folders. Cleanup is manual.
+
+## Verification suites
+
 Run the source analysis, Jianpu, playback, audition and selection suites without a library or server.
 
 ```sh

@@ -76,11 +76,23 @@ Keep `ossia-integrations` and `ossia-models` independent of `ossia-backend`.
   with `cargo test -p <crate>`. Rebuild and restart the resident backend before
   testing Rust changes through the app or HTTP.
 - Use [score verification](docs/verify.md) for rendering, playback, selection,
-  Jianpu and MusicXML changes. Save local verification materials (reproduction
-  files, screenshots, logs and notes) in `.docs/YYYY-MM-DD/<task>/` using the
-  local date the task started. Keep follow-up checks in the same folder.
-- Follow the [benchmark guide](benchmarks/README.md) for quality comparisons.
-  Keep benchmark measurements, reports and run notes under `.bench/`.
+  Jianpu and MusicXML changes.
+- Save standalone design notes, research and experiment summaries under
+  `.docs/YYYY-MM-DD/` using the local creation date. Group experiments,
+  performance investigations, reproductions and verification materials in
+  `.docs/YYYY-MM-DD/<task>/` using the local start date. Keep revisions and
+  follow-up checks in the original folder. When moving documents, update
+  and verify relative links both to and from them.
+- Reserve `.bench/` for inputs, runs, comparisons, reports and notes belonging
+  to the [benchmark suite](benchmarks/README.md). A development experiment
+  that reuses suite samples still belongs in `.docs/`.
+- Keep conclusions and essential evidence at the task root. Put
+  reproducible outputs in `artifacts/` and disposable builds and caches in
+  `tmp/`. Remove unneeded large intermediates when finishing a task.
+- Mark long-running tasks with `.active` until finished. Use `.keep` with a
+  reason in the smallest directory that must survive cleanup. A nested
+  marker leaves siblings eligible for removal. Follow the
+  [manual retention rules](docs/verify.md#local-data-retention) before pruning.
 - Read the [updater guide](docs/self-update.md) before changing the updater.
   Follow the [release guide](docs/releasing.md) for releases and release notes.
 - Commit unrelated changes separately and follow the
