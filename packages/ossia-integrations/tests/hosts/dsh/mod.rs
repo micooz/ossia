@@ -71,7 +71,7 @@ fn plugin_package_declares_both_halves_and_absolute_mcp_command() {
     assert_eq!(icon.bytes, ctx.icon().unwrap());
     assert_eq!(package["dsh"]["bundle"]["patch"], "./cordis.patch.yml");
     assert_eq!(package["dsh"]["client"]["platform"], "web");
-    assert_eq!(package["engines"]["dsh"], ">=0.2.2-rc.1 <0.3.0");
+    assert_eq!(package["engines"]["dsh"], ">=0.2.2-rc.1 <0.5.0-0");
     assert!(
         package["files"]
             .as_array()

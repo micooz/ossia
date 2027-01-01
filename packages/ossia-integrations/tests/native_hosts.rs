@@ -94,6 +94,20 @@ fn codex_plugin_install_and_remove_round_trip() {
 fn dsh_plugin_install_and_remove_round_trip() {
     let work = tempfile::tempdir().unwrap();
     let integrator = integrator(&work);
+    // The CLI expects Desktop to have initialized this profile before plugin add.
+    let profile = integrator.paths().dsh_home.join("profiles/desktop");
+    std::fs::create_dir_all(&profile).unwrap();
+    let manifest = serde_json::json!({
+        "name": "dsh-profile-desktop",
+        "private": true,
+        "dependencies": {},
+        "dsh": {"profile": {"bundles": [
+            "@deepseek-ai/dsh-base",
+            "@deepseek-ai/dsh-web-app",
+            "@deepseek-ai/dsh-desktop-host"
+        ]}}
+    });
+    std::fs::write(profile.join("package.json"), manifest.to_string()).unwrap();
     let before = integrator.agents().unwrap();
     assert!(before.agents.iter().any(|agent| agent.id == "dsh"));
 

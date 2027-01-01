@@ -43,16 +43,7 @@ pub(super) fn install(
     let files = plan.checked()?;
     PluginPlan::prepare(files)?.activate(|| {
         if !listed || !linked {
-            run(
-                ctx,
-                &[
-                    "plugin",
-                    "--profile",
-                    ctx.detected.profile,
-                    "add",
-                    &path_text(&expected),
-                ],
-            )?;
+            add_bundle(ctx, &expected)?;
         }
         Ok(())
     })
@@ -76,28 +67,38 @@ pub(super) fn sync(
     {
         return Ok(None);
     }
-    if !dependency(&profile).is_some_and(|value| dependency_matches(value, &expected, &base)) {
+    let Some(source) =
+        dependency(&profile).filter(|value| dependency_matches(value, &expected, &base))
+    else {
         return Ok(None);
-    }
+    };
     let files = plugin_files(ctx)?;
     if !file_conflicts(&files, Some(record)).is_empty() {
         return Ok(None);
     }
-    if dependency(&profile).is_some_and(|value| {
-        dependency_has_verbatim_prefix(value) && dependency_matches(value, &expected, &base)
-    }) {
-        run(
-            ctx,
-            &[
-                "plugin",
-                "--profile",
-                ctx.detected.profile,
-                "add",
-                &path_text(&expected),
-            ],
-        )?;
-    }
-    PluginPlan::prepare(files)?.activate(|| Ok(())).map(Some)
+    PluginPlan::prepare(files)?
+        .activate(|| {
+            // DSH validates engines.dsh during add, so publish the updated manifest first.
+            if dependency_has_verbatim_prefix(source) {
+                add_bundle(ctx, &expected)?;
+            }
+            Ok(())
+        })
+        .map(Some)
+}
+
+fn add_bundle(ctx: &AgentContext, expected: &Path) -> Result<(), AppError> {
+    run(
+        ctx,
+        &[
+            "plugin",
+            "--profile",
+            ctx.detected.profile,
+            "add",
+            &path_text(expected),
+        ],
+    )?;
+    Ok(())
 }
 
 pub(super) fn remove(ctx: &AgentContext, record: &ManagedRecord) -> Result<(), AppError> {

@@ -1,7 +1,5 @@
 use super::*;
-use lifecycle::install;
-#[cfg(windows)]
-use lifecycle::sync;
+use lifecycle::{install, sync};
 use status::status;
 
 fn linked_profile(target: &Path) -> Value {
@@ -136,18 +134,29 @@ fn explicit_override_replaces_a_foreign_dsh_link() {
     assert!(expected.join("package.json").is_file());
 }
 
-#[cfg(windows)]
 #[test]
 fn sync_repairs_a_verbatim_bundle_source_path() {
     let (root, integrator) = fixture();
     let log = root.path().join("dsh-args.txt");
     let host = root.path().join("DeepSeek Harness/dsh.cmd");
     fs::create_dir_all(host.parent().unwrap()).unwrap();
+    // DSH reads the bundle manifest during add, before accepting the link.
+    #[cfg(windows)]
     fs::write(
         &host,
-        "@echo off\r\n>>\"%DSH_TEST_LOG%\" echo %*\r\nexit /b 0\r\n",
+        "@echo off\r\ntype \"%~5\\package.json\" > \"%DSH_TEST_LOG%.json\" || exit /b 1\r\n>>\"%DSH_TEST_LOG%\" echo %*\r\n",
     )
     .unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::write(
+            &host,
+            "#!/bin/sh\ncat \"$5/package.json\" > \"$DSH_TEST_LOG.json\" || exit 1\necho \"$*\" >> \"$DSH_TEST_LOG\"\n",
+        )
+        .unwrap();
+        fs::set_permissions(&host, fs::Permissions::from_mode(0o755)).unwrap();
+    }
     let detected = DetectedAgent {
         command: host.clone(),
         command_args: Vec::new(),
@@ -169,6 +178,14 @@ fn sync_repairs_a_verbatim_bundle_source_path() {
             "dependencies": {PLUGIN: format!("link:{raw}")}
         }),
     );
+    let mut old_manifest = plugin_manifest();
+    old_manifest["engines"]["dsh"] = json!(">=0.2.2-rc.1 <0.3.0");
+    let old = json_file(
+        expected.join("package.json"),
+        old_manifest,
+        "bundle-manifest",
+    );
+    fs::write(&old.path, &old.bytes).unwrap();
     let record = ManagedRecord {
         management_id: "ossia:dsh:desktop".into(),
         agent_id: "dsh".into(),
@@ -179,10 +196,13 @@ fn sync_repairs_a_verbatim_bundle_source_path() {
         executable: path_text(integrator.executable()),
         shared_root: path_text(integrator.shared_root()),
         updated_at: "unix:0".into(),
-        entries: Vec::new(),
+        entries: vec![crate::files::file_entry(&old.path, &old.bytes, old.kind)],
     };
 
     assert!(sync(&ctx, &record).unwrap().is_some());
+    let observed: Value =
+        serde_json::from_slice(&fs::read(root.path().join("dsh-args.txt.json")).unwrap()).unwrap();
+    assert_eq!(observed, plugin_manifest());
     let arguments = fs::read_to_string(log).unwrap();
     assert!(arguments.contains(&path_text(&expected)), "{arguments:?}");
     assert!(!arguments.contains(r"\\?\"), "{arguments:?}");

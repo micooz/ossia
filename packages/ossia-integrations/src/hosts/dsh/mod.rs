@@ -324,7 +324,8 @@ fn plugin_manifest() -> Value {
             "skills/ossia/SKILL.md",
             "skills/ossia/references/*.ly"
         ],
-        "engines": {"dsh": ">=0.2.2-rc.1 <0.3.0"},
+        // DSH includes prereleases in range checks. Exclude 0.5.0 starting with its first prerelease.
+        "engines": {"dsh": ">=0.2.2-rc.1 <0.5.0-0"},
         "dsh": {
             "bundle": {"patch": "./cordis.patch.yml"},
             "client": {
