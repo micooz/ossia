@@ -107,7 +107,7 @@ jobs:
           key: ${{ steps.check-cache.outputs.cache-primary-key }}
 
       - name: Install browser test runtime
-        run: pnpm --filter @ossia/ui exec playwright install chrome
+        run: pnpm --filter @ossia/desktop exec playwright install chrome
       - name: Platform keyboard regression
         id: keyboard
         run: bash scripts/ci/check-macos.sh keyboard
@@ -116,7 +116,7 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: browser-failures-macos-latest
-          path: packages/ui/test-results/browser/
+          path: packages/desktop/test-results/browser/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -240,16 +240,16 @@ jobs:
       - name: Windows script regression
         run: pnpm exec vp test tests/scripts/platform/windows
       - name: Install browser test runtime
-        run: pnpm --filter @ossia/ui exec playwright install chrome
+        run: pnpm --filter @ossia/desktop exec playwright install chrome
       - name: Platform keyboard regression
         id: keyboard
-        run: pnpm --filter @ossia/ui exec playwright test --project=browser tests/score/annotation-platform.browser.spec.ts
+        run: pnpm --filter @ossia/desktop exec playwright test --project=browser tests/score/annotation-platform.browser.spec.ts
       - name: Upload browser failure traces
         if: failure() && steps.keyboard.outcome == 'failure'
         uses: actions/upload-artifact@v7.0.2
         with:
           name: browser-failures-windows-2022
-          path: packages/ui/test-results/browser/
+          path: packages/desktop/test-results/browser/
           if-no-files-found: ignore
           retention-days: 7
       - run: cargo clippy --workspace --all-targets -- -D warnings
@@ -298,7 +298,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm engine:install
       - name: Install browser test runtime and dependencies
-        run: pnpm --filter @ossia/ui exec playwright install --with-deps chrome
+        run: pnpm --filter @ossia/desktop exec playwright install --with-deps chrome
       - name: Verify audition fixtures
         run: pnpm verify:audition
       - name: Upload audition failure traces
@@ -306,7 +306,7 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: audition-failures
-          path: packages/ui/test-results/browser/
+          path: packages/desktop/test-results/browser/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -326,16 +326,16 @@ jobs:
           install: false
       - run: pnpm install --frozen-lockfile
       - name: Install browser test runtime and dependencies
-        run: pnpm --filter @ossia/ui exec playwright install --with-deps chrome
+        run: pnpm --filter @ossia/desktop exec playwright install --with-deps chrome
       - run: pnpm generate:types
       - name: UI unit tests
         if: matrix.shard == 1
-        run: pnpm exec vp test run packages/ossia-score-viewer/tests packages/ui/tests
+        run: pnpm exec vp test run packages/ossia-score-viewer/tests packages/desktop/tests
       - name: Browser regression
         id: browser
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/browser.json
-        run: pnpm --filter @ossia/ui exec playwright test --project=browser --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=dot,json
+        run: pnpm --filter @ossia/desktop exec playwright test --project=browser --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=dot,json
       - name: Test the static score viewer
         if: matrix.shard == 1
         run: pnpm test:website
@@ -351,7 +351,7 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: browser-failures-ubuntu-${{ matrix.shard }}
-          path: packages/ui/test-results/browser/
+          path: packages/desktop/test-results/browser/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -375,14 +375,14 @@ jobs:
       - name: Build backend for native checks
         id: backend
         run: pnpm build:backend
-      - run: pnpm --filter @ossia/ui exec playwright install --with-deps chrome
+      - run: pnpm --filter @ossia/desktop exec playwright install --with-deps chrome
       - name: Verify native browser workflows
         run: pnpm test:ui:native --grep @ci-native
       - uses: actions/upload-artifact@v7.0.2
         if: failure()
         with:
           name: native-browser-failures
-          path: packages/ui/test-results/native/
+          path: packages/desktop/test-results/native/
           if-no-files-found: ignore
           retention-days: 7
       - name: Verify instrument playback, examples and conversion

@@ -477,7 +477,7 @@ def main():
     parser.add_argument("--catalog", type=Path, default=ROOT / "benchmarks/dataset/manifest.json")
     parser.add_argument("--cli", type=Path, default=ROOT / "target/debug/ossia-desktop")
     parser.add_argument("--engine", type=Path, default=default_engine())
-    parser.add_argument("--static", type=Path, default=ROOT / "packages/ui/dist")
+    parser.add_argument("--static", type=Path, default=ROOT / "packages/desktop/dist")
     parser.add_argument("--models", type=Path, required=True, help="installed model or Audiveris revision directory")
     parser.add_argument("--service", choices=("copisteria", "homr", "audiveris"), default="copisteria")
     parser.add_argument("--converter", choices=("lilypond", "ossia"), default="ossia")

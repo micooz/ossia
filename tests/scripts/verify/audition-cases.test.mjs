@@ -70,7 +70,7 @@ test.each([
     assert.equal(command, expectedCommand);
     assert.deepEqual(args, [
       '--filter',
-      '@ossia/ui',
+      '@ossia/desktop',
       'exec',
       'playwright',
       'test',

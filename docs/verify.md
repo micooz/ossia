@@ -272,7 +272,7 @@ onset in those ranges and checks the displayed playhead against the audited trac
 Sound output is stubbed for this positioning test. Independent
 fixture checkpoints and the structural audit validate the trace itself.
 Browser cases run in parallel after all data audits pass.
-Install Chrome with `pnpm --filter @ossia/ui exec playwright install chrome`.
+Install Chrome with `pnpm --filter @ossia/desktop exec playwright install chrome`.
 
 Local and CI runs use `tests/fixtures/playback/audition-ranges.json`. The ranges
 cover historical failures and distinct score features, including ties,
@@ -398,7 +398,7 @@ macOS app-bundle and OS-specific path and command tests live in `macos.rs`,
 `*_windows.rs` and `*_unix.rs` alongside their owning modules. Windows registry integration
 tests live in `tests/scripts/platform/windows/`;
 the registry cleanup logic is tested independently of the OS. Browser
-modifier-key tests live in `packages/ui/tests/score/annotation-platform.browser.spec.ts`
+modifier-key tests live in `packages/desktop/tests/score/annotation-platform.browser.spec.ts`
 and run on each supported CI platform.
 
 CI runs portable script tests and Unix-specific tests on Linux, and

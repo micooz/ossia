@@ -3,7 +3,7 @@ import { EventEmitter } from 'node:events';
 
 import { test } from 'vite-plus/test';
 
-import { createDevProxyLogging } from '../../packages/ui/dev-proxy.ts';
+import { createDevProxyLogging } from '../../packages/desktop/dev-proxy.ts';
 
 test('reports a backend outage once and reports a new outage after recovery', () => {
   const warnings = [];

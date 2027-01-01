@@ -8,7 +8,7 @@
     "beforeDevCommand": "node scripts/ui-dev.mjs",
     "beforeBuildCommand": "node scripts/ui-dev.mjs build",
     "devUrl": "http://127.0.0.1:5173/main.html",
-    "frontendDist": "../../ui/dist-tauri"
+    "frontendDist": "../dist-tauri"
   },
   "app": {
     "windows": [],

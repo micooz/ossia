@@ -1,12 +1,12 @@
 # desktop
 
-This package owns the shipping Tauri binary and management window. The binary is also the entry for non-GUI commands, so the backend can run without creating a window.
+This package owns the Tauri binary, management window, browser library and score pages. The binary is also the entry for non-GUI commands, so the backend can run without creating a window.
 
 ## Process and window ownership
 
 [`src-tauri/src/main.rs`](src-tauri/src/main.rs) parses arguments and dispatches a subcommand to `ossia-backend` before starting Tauri. With no subcommand, the `gui` feature starts the management application. `--no-default-features` builds a CLI/service binary without the GUI feature.
 
-The management window can invoke native operations; the score page is a browser client of the local HTTP backend. The backend owns the library and jobs, rather than a score tab or an MCP session. UI entry points are described in [`../ui`](../ui/README.md).
+The management window can invoke native operations; the score page is a browser client of the local HTTP backend. The backend owns the library and jobs, rather than a score tab or an MCP session.
 
 ## Native commands
 
@@ -100,3 +100,30 @@ The private backend IPC method `website.import` resolves active scores and
 imports [official publications](../../docs/publishing-website-scores.md).
 The management window consumes the pending document ID after subscribing to
 `website-score-ready`, including when an import completes during startup.
+
+## Entry points and privileges
+
+`index.html` loads the [browser library](src/library/index.tsx). `scores.html` loads [`src/score`](src/score/index.tsx), the browser score page. `main.html` loads [`src/main`](src/main/index.tsx), the Tauri management interface. Only the management window uses Tauri commands; score-page features must work in an ordinary browser through HTTP.
+
+The score route uses `/scores?documentId=…`. [`vite.config.ts`](vite.config.ts) rewrites `/scores` to the HTML entry while preserving the query. In development Vite uses port 5173 and proxies `/api` to the backend on port 3211.
+
+## Synchronization and render state
+
+[`useScoreSync`](src/score/hooks/useScoreSync.ts) first fetches status and document context, then subscribes using the instance/sequence cursor. It refreshes context on relevant events and reconnects through a new snapshot. It rejects older context responses for the same instance and ignores its own selection event after applying the corresponding response.
+
+Selection and SVG geometry come from the backend. Playback joins backend timing and rendered note groups with browser audio. The [shared sample manifest](../../resources/audio/manifest.json) describes the shared sample resources used by playback and WAV export; the packaged HTTP UI carries piano recordings. The backend resolves enabled sound packs and serves the active catalog and versioned recordings under `/audio/`. A render's identity and source hash matter when caching or displaying results because asynchronous jobs can complete after the source changes.
+
+## Generated types and validation
+
+`src/generated/protocol.ts` is generated from Rust DTOs. Change and register types in `ossia-types`, then run `pnpm generate:types` from the repository root.
+
+```sh
+pnpm dev:backend
+pnpm check
+pnpm test:ui
+pnpm test:ui:native
+```
+
+From the workspace root, `pnpm test:ui` runs `*.test.ts` unit tests in Node with Vite+, then runs Playwright browser tests. Extra arguments filter the browser suite, so `pnpm test:ui loop.browser.spec.ts` runs all UI unit tests followed by the loop browser tests.
+
+Playwright separates browser and native projects in [`playwright.config.ts`](playwright.config.ts); the native project exercises additional runtime integration.

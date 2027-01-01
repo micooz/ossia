@@ -33,7 +33,7 @@
   fix.
 - Organize module tests to mirror the source directory structure; each unit
   test file tests its corresponding source file. Place Rust tests under the
-  crate's `tests/` and UI tests under `packages/ui/tests/`.
+  crate's `tests/` and front-end tests under the owning package’s `tests/`.
 - Include unit tests that need private internals from the owning module with
   `#[cfg(test)]` and `#[path = "..."]`. Keep production visibility unchanged.
   If Cargo would discover these files as integration tests, disable `autotests`
@@ -58,7 +58,7 @@
 ### WebKit compatibility
 
 - The desktop UI must work with the system WebKit on macOS 12. Keep fallbacks
-  for unsupported CSS features in `packages/ui/src/legacy-webkit.css`, shared
+  for unsupported CSS features in `packages/desktop/src/legacy-webkit.css`, shared
   by the management, library and score entries. When adding `color-mix()`,
   container queries or subgrid, provide and verify a fallback there. Test
   light and dark themes when a fallback depends on theme colors.

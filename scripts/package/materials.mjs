@@ -119,7 +119,7 @@ export function collectNpmLicenses(
       }
     }
   }
-  const tauriApi = path.join(ROOT, 'packages/ui/node_modules/@tauri-apps/api');
+  const tauriApi = path.join(ROOT, 'packages/desktop/node_modules/@tauri-apps/api');
   if (!entries.some((entry) => entry.name === '@tauri-apps/api')) {
     const packageJson = JSON.parse(fs.readFileSync(path.join(tauriApi, 'package.json'), 'utf8'));
     const directory = path.join(destination, `${packageJson.name}@${packageJson.version}`);

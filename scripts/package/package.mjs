@@ -24,8 +24,8 @@ import { verifyArtifacts } from './verify.mjs';
 import { stageWindowsRuntime, windowsRuntimeFiles } from './windows-runtime.mjs';
 
 function buildUI() {
-  run('pnpm', ['--filter', '@ossia/ui', 'build'], { stdio: 'inherit' });
-  run('pnpm', ['--filter', '@ossia/ui', 'exec', 'vite', 'build', '--mode', 'browser'], {
+  run('pnpm', ['--filter', '@ossia/desktop', 'build:ui'], { stdio: 'inherit' });
+  run('pnpm', ['--filter', '@ossia/desktop', 'exec', 'vite', 'build', '--mode', 'browser'], {
     stdio: 'inherit',
   });
 }
@@ -38,7 +38,7 @@ export function packageOverlay(stage, target, entry) {
       ? path.join(stage, 'engine')
       : path.join(ROOT, 'vendor/lilypond', `${entry.version}-${target}`);
   const docs = `docs/lilypond/${entry.version}`;
-  const ui = path.join(ROOT, 'packages/ui/dist-browser');
+  const ui = path.join(ROOT, 'packages/desktop/dist-browser');
   const licenses = path.join(stage, 'materials/licenses');
   const config = {
     // buildUI already generated the types and prepared dist-tauri.

@@ -22,7 +22,7 @@ const backendArgs = [
   '--docs-root',
   path.join(root, 'vendor/docs/lilypond', lock.version),
   '--static-dir',
-  path.join(root, 'packages/ui/dist'),
+  path.join(root, 'packages/desktop/dist'),
   '--dev-origin',
   'http://127.0.0.1:5173',
   'serve',

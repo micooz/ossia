@@ -109,7 +109,7 @@ test('the package overlay disables the second UI build and keeps browser resourc
       'docs/lilypond/9.8.7',
     );
     assert.equal(
-      config.bundle.resources[path.resolve('packages/ui/dist-browser') + path.sep],
+      config.bundle.resources[path.resolve('packages/desktop/dist-browser') + path.sep],
       'ui',
     );
   } finally {

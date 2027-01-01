@@ -23,7 +23,7 @@ fn command(executable: &Path, home: &Path, engine: &Path) -> tokio::process::Com
         .args(["--port", "0", "--engine-root"])
         .arg(engine)
         .arg("--static-dir")
-        .arg(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ui/dist"));
+        .arg(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../desktop/dist"));
     command
 }
 async fn call(client: &Client, name: &'static str, args: Value) -> Value {

@@ -328,7 +328,7 @@ def main():
     profiles.add_arguments(p)
     p.add_argument('--models', type=Path, default=ROOT / '.ossia/models')
     p.add_argument('--engine', type=Path, default=default_engine())
-    p.add_argument('--static', type=Path, default=ROOT / 'packages/ui/dist')
+    p.add_argument('--static', type=Path, default=ROOT / 'packages/desktop/dist')
     p.add_argument('--port', type=int, default=18840)
     args = p.parse_args()
     if args.suite and (args.profile or args.route or args.suite_name):

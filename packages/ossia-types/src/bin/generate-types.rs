@@ -363,7 +363,7 @@ fn main() {
     text.push_str("export const sharedMessages = ");
     text.push_str(&shared_messages.to_string());
     text.push_str(" as const;\n\n");
-    output("ui", &text, check);
+    output("desktop", &text, check);
 }
 
 fn declarations(types: &BTreeMap<String, String>) -> String {

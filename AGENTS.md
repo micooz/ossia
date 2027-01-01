@@ -11,10 +11,12 @@ leaves compilation running.
   internal workers without initializing the GUI. With no subcommand it starts
   the Tauri management app.
 - `packages/ossia-score-viewer` owns the React score view, playback and practice controls.
-  Keep it independent of `packages/ui`, Tauri and backend calls. The website
+  Keep it independent of application packages, Tauri and backend calls. The website
   reads [published scores](docs/publishing-website-scores.md) as static assets.
-- `packages/ui` uses React and Vite for the browser library, score pages and management
+- `packages/desktop` uses React and Vite for the browser library, score pages and management
   window. Only the `management` window has Tauri privileges.
+- `resources/audio` holds the shared sample catalog and recordings. Desktop
+  bundles the piano subset.
 
 ## Rust core
 
@@ -56,7 +58,7 @@ Keep `ossia-integrations` and `ossia-models` independent of `ossia-backend`.
   in `packages/ossia-types/src/bin/generate-types.rs`. Run `pnpm generate:types`
   after changing shared types or `packages/ossia-types/resources/i18n.json`.
   Commit `packages/ossia-score-viewer/src/generated/protocol.ts` for Node-only website
-  builds. The client protocol in `packages/ui/src/generated/` stays local.
+  builds. The client protocol in `packages/desktop/src/generated/` stays local.
 - After changing `ossia_backend::mcp::tools()`, regenerate
   `tests/fixtures/contracts/mcp-tools.json` with `pnpm generate:mcp`.
 - `pnpm check` rewrites generated types. Use `pnpm check:types` and

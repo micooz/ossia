@@ -338,7 +338,7 @@ def main():
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--cli", type=Path, default=ROOT / "target/debug/ossia-desktop")
     parser.add_argument("--engine", type=Path, default=default_engine())
-    parser.add_argument("--static", type=Path, default=ROOT / "packages/ui/dist")
+    parser.add_argument("--static", type=Path, default=ROOT / "packages/desktop/dist")
     parser.add_argument("--port", type=int, default=18628)
     parser.add_argument("--beat-model-dir", type=Path, help="installed Beat This! revision directory")
     parser.add_argument("--duet-model-dir", type=Path, help="installed DuET revision directory")

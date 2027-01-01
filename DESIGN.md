@@ -2,7 +2,7 @@
 
 Design primitives, visual language, and UI rules for Ossia's desktop management
 window, browser library, and score workspace. Consult this specification before
-adding or changing UI components and styles in `packages/ui` or `packages/ossia-score-viewer`.
+adding or changing UI components and styles in `packages/desktop` or `packages/ossia-score-viewer`.
 Shared buttons, menus, tooltips and segmented controls live in
 `packages/ossia-score-viewer/src/components/`. The public score page uses the application
 theme inside the viewer and the website theme on the catalog.
@@ -25,7 +25,7 @@ feel like a finely engraved score desk: quiet, legible, tactile, and precise.
 
 ### Two Visual Surfaces
 
-1. **Application UI** (`packages/ui` — management window, library, score view):
+1. **Application UI** (`packages/desktop` — management window, library, score view):
    Neutral cool-balanced paper-gray canvas (`--page`) with crisp white surfaces
    (`--surface`) and restrained brand gold (`--accent`). Neutral chrome keeps
    musical scores and notation as the visual hero.
@@ -55,7 +55,7 @@ feel like a finely engraved score desk: quiet, legible, tactile, and precise.
 
 ## 2. Color Primitives & Semantic Tokens
 
-Use one canonical semantic token set across `packages/ui`. Never hardcode hex or
+Use one canonical semantic token set across `packages/desktop`. Never hardcode hex or
 `rgb()` values inside component stylesheets when a semantic token applies.
 
 ### Canonical Palette
@@ -84,7 +84,7 @@ Use one canonical semantic token set across `packages/ui`. Never hardcode hex or
 
 > **Namespace bridge**: Score views currently define `--paper`, `--ink`,
 > `--ink-soft`, `--rule`, and `--bad`. When refactoring or sharing primitives in
-> `packages/ui/src/components/`, alias those to the canonical tokens above so
+> `packages/desktop/src/components/`, alias those to the canonical tokens above so
 > every component works identically in both management and score contexts.
 
 ### Color Usage Rules
@@ -149,7 +149,7 @@ inconsistently across macOS and Windows font stacks.
   the same container.
 - **WebKit safety**: Do not rely on `text-box: trim-both` until macOS 12 WebKit
   is dropped.
-- **Root size parity**: Shared primitives in `packages/ui/src/components/` must
+- **Root size parity**: Shared primitives in `packages/desktop/src/components/` must
   define explicit `px` heights and padding (or share one root font size) so
   controls do not render at different pixel sizes between the `14px` management
   window and the `15px` score workspace.
@@ -363,16 +363,16 @@ Every interactive element must implement all applicable states smoothly:
 
 1. **macOS 12 WebKit compatibility**: Whenever you introduce `color-mix()`,
    `@container`, or `subgrid`, add matching light and dark fallbacks in
-   `packages/ui/src/legacy-webkit.css` and verify both themes. Avoid `:has()`
+   `packages/desktop/src/legacy-webkit.css` and verify both themes. Avoid `:has()`
    for critical visual states (such as dark-mode score thumbnail backgrounds);
    toggle an explicit class in JSX instead.
 2. **Keep stylesheets modular**: Put shared tokens in one token sheet, shared
-   primitives in `packages/ui/src/components/`, shell chrome in `shell.css`,
+   primitives in `packages/desktop/src/components/`, shell chrome in `shell.css`,
    and page styles in their own page CSS file. Never append unrelated global
    helpers to page-specific stylesheets.
 3. **Reuse before creating**: Before adding a new button, badge, dialog, or
-   notice class, check existing primitives in `packages/ui/src/components/` and
-   `packages/ui/src/main/styles/`.
+   notice class, check existing primitives in `packages/desktop/src/components/` and
+   `packages/desktop/src/main/styles/`.
 
 ### Pre-Merge UI Checklist
 

@@ -8,7 +8,7 @@ export default defineConfig({
       '**/target/**',
       '.bench/**',
       '.docs/**',
-      'packages/ui/tests/**/*.spec.ts',
+      'packages/desktop/tests/**/*.spec.ts',
       'website/tests/**/*.spec.ts',
     ],
   },
@@ -22,7 +22,7 @@ export default defineConfig({
     ignorePatterns: [
       '.docs/',
       'benchmarks/**/*.json',
-      'packages/ui/src/generated/',
+      'packages/desktop/src/generated/',
       'packages/ossia-score-viewer/src/generated/',
       'website/dist/',
       'website/public/scores/',
@@ -36,7 +36,7 @@ export default defineConfig({
   lint: {
     ignorePatterns: [
       '.docs/',
-      'packages/ui/src/generated/',
+      'packages/desktop/src/generated/',
       'packages/ossia-score-viewer/src/generated/',
       'website/dist/',
       'website/public/scores/',
@@ -44,6 +44,14 @@ export default defineConfig({
       'vendor/',
       'packages/desktop/src-tauri/{target,gen}/',
       'packages/*/dist/',
+    ],
+    overrides: [
+      {
+        files: ['packages/desktop/src/{library,score,components,lib}/**/*.{ts,tsx}'],
+        rules: {
+          'no-restricted-imports': ['error', { patterns: ['@tauri-apps/*'] }],
+        },
+      },
     ],
     options: { typeAware: true, typeCheck: true },
   },

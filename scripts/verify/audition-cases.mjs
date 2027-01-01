@@ -56,7 +56,7 @@ export function runAuditionCases(ids, renderFixture) {
         process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm',
         [
           '--filter',
-          '@ossia/ui',
+          '@ossia/desktop',
           'exec',
           'playwright',
           'test',

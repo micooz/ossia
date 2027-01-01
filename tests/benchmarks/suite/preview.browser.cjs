@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { resolve } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require(
-  require.resolve('@playwright/test', { paths: [resolve('packages/ui')] }),
+  require.resolve('@playwright/test', { paths: [resolve('packages/desktop')] }),
 );
 
 async function check() {

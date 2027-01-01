@@ -22,6 +22,6 @@ case "${1:-all}" in
     cargo test -p ossia-desktop --lib sounds::tests::verify_sound_archives -- --ignored
     ;;
   watcher) cargo test "${tests[@]}" -- --test-threads=1 "$watcher" ;;
-  keyboard) pnpm --filter @ossia/ui exec playwright test --project=browser tests/score/annotation-platform.browser.spec.ts ;;
+  keyboard) pnpm --filter @ossia/desktop exec playwright test --project=browser tests/score/annotation-platform.browser.spec.ts ;;
   *) echo "Unknown macOS check" >&2; exit 2 ;;
 esac

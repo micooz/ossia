@@ -8,7 +8,7 @@ HERE = Path(__file__).parent
 
 
 def page(name, data):
-    assets = BENCH.parent / "packages/ui/src/main/assets"
+    assets = BENCH.parent / "packages/desktop/src/main/assets"
     template = (HERE / f"{name}.html").read_text()
     styles = ["report", "tables", "navigation", name, "preview"]
     scripts = ["report", "audition", "preview"]

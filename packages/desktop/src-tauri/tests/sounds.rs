@@ -16,7 +16,7 @@ fn config(home: &Path) -> Config {
 #[test]
 fn dev_sounds_use_shared_audio_even_when_dist_is_stale() {
     let dir = tempfile::tempdir().unwrap();
-    let ui = dir.path().join("packages/ui");
+    let ui = dir.path().join("packages/desktop");
     let dist = ui.join("dist");
     let public = dir.path().join("resources/audio");
     fs::create_dir_all(dist.join("audio")).unwrap();

@@ -21,7 +21,7 @@
       "limits": "Structural checks share some product mapping; they are not a complete independent score oracle."
     },
     "native-browser": {
-      "path": "packages/ui/tests/native.spec.ts",
+      "path": "packages/desktop/tests/native.spec.ts",
       "kind": "integration",
       "coverage": "Real backend browser workflows including editing, drawing, history, export and Jianpu playback.",
       "limits": "Only @ci-native cases run in CI; does not evaluate each model route."

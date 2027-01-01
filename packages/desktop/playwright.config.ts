@@ -13,7 +13,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'pnpm dev --mode fixtures --port 5273',
+    command: 'pnpm dev:ui --mode fixtures --port 5273',
     url: 'http://127.0.0.1:5273/scores',
     timeout: 180_000,
     reuseExistingServer: !process.env.CI,

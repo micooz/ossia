@@ -21,9 +21,9 @@ __pycache__/
 /website/dist/
 /artifacts/
 packages/*/dist/
-packages/ui/dist-tauri/
-packages/ui/dist-browser/
-packages/ui/src/generated/
+packages/desktop/dist-tauri/
+packages/desktop/dist-browser/
+packages/desktop/src/generated/
 packages/desktop/src-tauri/target/
 packages/desktop/src-tauri/binaries/
 packages/desktop/src-tauri/gen/
@@ -33,9 +33,9 @@ vendor/dist/
 vendor/docs/
 
 # Test output
-packages/ui/test-results/
+packages/desktop/test-results/
 /website/test-results/
-packages/ui/playwright-report/
+packages/desktop/playwright-report/
 .impeccable/review/
 
 # Local evaluation code, inputs, and tests

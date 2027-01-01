@@ -17,7 +17,7 @@ use std::{
 pub fn audio_root(static_dir: Option<&Path>, development: bool) -> Option<PathBuf> {
     let dir = static_dir?;
     // Development uses the full catalog even when the packaged piano subset is stale.
-    if development && dir.ends_with("packages/ui/dist") {
+    if development && dir.ends_with("packages/desktop/dist") {
         return Some(dir.ancestors().nth(3)?.join("resources/audio"));
     }
     Some(dir.join("audio"))
