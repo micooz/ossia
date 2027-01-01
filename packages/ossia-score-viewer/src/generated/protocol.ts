@@ -233,6 +233,8 @@ export type SampleInstrument = "piano" | "guitar" | "ukulele" | "harp" | "violin
 
 export type ScoreComparison = { leftKey: ContentHash, rightKey: ContentHash, status: AnalysisStatus, differences: Array<MeasureDifference>, pageDifferences: Array<PageDifference>, };
 
+export type ScoreMarks = { annotations: Array<SelectionAnnotation>, strokes: Array<DrawingStroke>, };
+
 export type ScorePlayback = { renderKey: ContentHash, sourceHash: ContentHash, durationSeconds: number, parts: Array<PlaybackPart>, notes: Array<PlaybackNote>, groups: Array<PlaybackNoteGroup>,
 /**
  * Ordered by performance time, including repeat visits.

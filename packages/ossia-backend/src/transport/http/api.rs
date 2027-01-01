@@ -222,10 +222,12 @@ pub(super) async fn api(
         );
         return Ok(response);
     }
+    let pinned = request.headers().contains_key(super::LIBRARY_ID_HEADER);
     let runtime = state.runtime.clone();
     let query = request.uri().query().unwrap_or("").to_owned();
     let data = if method == "POST" || method == "PUT" {
         let limit = match (method.as_str(), parts.as_slice()) {
+            ("PUT", ["documents", _, "marks", _, _]) => 33 * 1024 * 1024,
             ("PUT", ["documents", _, "drawing"] | ["documents", _, "drawing", _]) => {
                 32 * 1024 * 1024
             }
@@ -312,6 +314,18 @@ pub(super) async fn api(
                         offset: pagination.offset,
                     })?
                 })
+            }
+            ("GET" | "PUT", ["documents", doc, "marks", render, client]) => {
+                if !pinned || !query.is_empty() {
+                    return Err(invalid("expected a pinned workspace request"));
+                }
+                let change = (method == "PUT").then(|| decode(data)).transpose()?;
+                value(runtime.sync_marks(
+                    id(doc)?,
+                    render.to_string().try_into()?,
+                    id(client)?,
+                    change,
+                )?)?
             }
             ("GET", ["documents", doc, "context"]) => value(runtime.context(id(doc)?)?)?,
             ("GET", ["documents", doc, "settings"]) => {

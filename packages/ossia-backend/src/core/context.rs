@@ -1,6 +1,7 @@
 use super::*;
 use serde_json::json;
 
+mod marks;
 mod selection;
 pub(super) use selection::validate_annotations;
 

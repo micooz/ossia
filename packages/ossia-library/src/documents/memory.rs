@@ -167,6 +167,30 @@ pub(super) fn save_live_marks(
     )
 }
 
+mod sync;
+
+fn save_annotations(
+    tx: &Connection,
+    document: DocumentId,
+    render: &str,
+    body: &Value,
+) -> Result<()> {
+    let previous: Option<String> = tx.query_row(
+        "SELECT body FROM score_memory WHERE document_id=?1 AND scope=?2 AND kind='annotations'",
+        params![document.to_string(), render], |row| row.get(0),
+    ).optional().map_err(storage_error)?;
+    let owner = matching_head(tx, document, render)?;
+    save_marks(
+        tx,
+        document,
+        render,
+        owner.as_deref(),
+        "annotations",
+        Some(previous.as_deref().unwrap_or("[]")),
+        &db::encode(body)?,
+    )
+}
+
 impl Library {
     /// Validate imported strokes before registering a website import.
     pub fn validate_memory_drawing(drawing: &Drawing) -> Result<()> {
@@ -217,20 +241,7 @@ impl Library {
             .ok_or_else(|| AppError::invalid("expected score memory object"))?
         {
             if !seed && kind == "annotations" {
-                let previous: Option<String> = tx.query_row(
-                    "SELECT body FROM score_memory WHERE document_id=?1 AND scope=?2 AND kind='annotations'",
-                    params![document.to_string(), render], |row| row.get(0),
-                ).optional().map_err(storage_error)?;
-                let owner = matching_head(&tx, document, render)?;
-                save_marks(
-                    &tx,
-                    document,
-                    render,
-                    owner.as_deref(),
-                    kind,
-                    Some(previous.as_deref().unwrap_or("[]")),
-                    &db::encode(body)?,
-                )?;
+                save_annotations(&tx, document, render, body)?;
             }
             insert(&tx, document, render, kind, body, seed)?;
         }

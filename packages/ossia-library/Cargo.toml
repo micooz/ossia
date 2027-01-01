@@ -12,6 +12,7 @@ ossia-types = { path = "../ossia-types" }
 ossia-score = { path = "../ossia-score" }
 ossia-engine = { path = "../ossia-engine" }
 sha2.workspace = true
+uuid.workspace = true
 zip = { version = "9.6.0", default-features = false, features = ["deflate"] }
 serde.workspace = true
 serde_json.workspace = true

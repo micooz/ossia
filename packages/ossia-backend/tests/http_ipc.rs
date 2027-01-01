@@ -13,6 +13,8 @@ mod document_checks;
 mod documents;
 #[path = "transport/http/identity.rs"]
 mod identity;
+#[path = "transport/http/marks.rs"]
+mod marks;
 #[path = "http_ipc/routing.rs"]
 mod routing;
 #[path = "transport/http/score_copy.rs"]

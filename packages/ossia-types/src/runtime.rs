@@ -2,6 +2,8 @@ use crate::*;
 use schemars::JsonSchema;
 use ts_rs::TS;
 
+mod marks;
+pub use marks::*;
 mod output;
 mod parts;
 mod preferences;

@@ -17,6 +17,18 @@ Browser clients can send `previousAnnotations` with
 changes to other annotation IDs. Conflicting edits to the same ID return
 HTTP 409 so the client can refresh its context.
 
+## Persistent marks
+
+The [marks endpoint](src/core/context/marks.rs) requires `X-Ossia-Library-Id` for both
+`GET` and `PUT /api/v1/documents/{document}/marks/{render}/{client}`.
+A GET returns persistent annotations, strokes, head version, revision and
+the last accepted operation for that client. A PUT supplies `expected`,
+`operation` and `marks`. The [library transaction](../ossia-library/src/documents/memory/sync.rs)
+compares the revision and records both collections with the receipt.
+A stale request returns the current snapshot. Only a matching receipt
+acknowledges the operation. The runtime updates annotation regions and
+emits selection and drawing events while retaining temporary Agent targets.
+
 ## Score copies
 
 A drag carries the source instance ID, an ephemeral ticket and a web origin. The [copy session](src/core/score_copy.rs) captures a snapshot at drag start. The first reader claims the ticket for a single target and read position. The receiver rejects its own instance ID, including requests through another hostname. Same-user local backends use a [read-only IPC listener](src/transport/ipc/score_copy.rs) named from the source instance ID. The payload never selects a local path or an IPC method.

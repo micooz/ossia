@@ -61,29 +61,10 @@ impl Library {
                 _ => DocumentEditState::Idle,
             }
         };
-        let current_row = conn.query_row("SELECT rowid,body FROM renders WHERE document_id=?1 AND source_hash=?2 ORDER BY (body=(SELECT last_render FROM documents WHERE document_id=?1)) DESC,rowid DESC LIMIT 1",
-            params![id.to_string(),snapshot.source_hash().to_string()],|r|Ok((r.get::<_,i64>(0)?,r.get::<_,String>(1)?))).optional().map_err(storage_error)?;
-        if let Some((rowid, _)) = &current_row {
-            conn.execute(
-                "UPDATE renders SET last_used_at=?1 WHERE rowid=?2",
-                params![db::now_millis(), rowid],
-            )
-            .map_err(storage_error)?;
-        }
-        let current = current_row.map(|(_, body)| body);
-        let fallback = if current.is_none() {
-            conn.query_row(
-                "SELECT last_render FROM documents WHERE document_id=?1",
-                [id.to_string()],
-                |r| r.get::<_, Option<String>>(0),
-            )
-            .map_err(storage_error)?
-        } else {
-            None
-        };
+        let last_successful_render = current_render(&conn, id, snapshot.source_hash())?;
         Ok(DocumentState { document_id:id,title:doc.title,source_path:path_text(self.store.path(&doc.source_path)?),
             head_version_id:doc.head,source_hash:snapshot.source_hash().clone(),dirty,edit_state,
-            last_successful_render:current.or(fallback).map(db::decode).transpose()?,
+            last_successful_render,
             last_check:conn.query_row("SELECT body FROM jobs WHERE document_id=?1 AND source_hash=?2 AND kind IN ('check','import') ORDER BY rowid DESC LIMIT 1", params![id.to_string(),snapshot.source_hash().to_string()],|r|r.get::<_,String>(0)).optional().map_err(storage_error)?.map(db::decode).transpose()? })
     }
 
@@ -184,4 +165,34 @@ impl Library {
             edit_state,
         })
     }
+}
+
+/// Prefer the current source's cached render, then the last successful build.
+pub(super) fn current_render(
+    conn: &Connection,
+    id: DocumentId,
+    source: &ContentHash,
+) -> Result<Option<RenderManifest>> {
+    let current = conn.query_row(
+        "SELECT rowid,body FROM renders WHERE document_id=?1 AND source_hash=?2
+         ORDER BY (body=(SELECT last_render FROM documents WHERE document_id=?1)) DESC,rowid DESC LIMIT 1",
+        params![id.to_string(),source.as_str()],
+        |r|Ok((r.get::<_,i64>(0)?,r.get::<_,String>(1)?))
+    ).optional().map_err(storage_error)?;
+    if let Some((rowid, body)) = current {
+        conn.execute(
+            "UPDATE renders SET last_used_at=?1 WHERE rowid=?2",
+            params![db::now_millis(), rowid],
+        )
+        .map_err(storage_error)?;
+        return db::decode(body).map(Some);
+    }
+    conn.query_row(
+        "SELECT last_render FROM documents WHERE document_id=?1",
+        [id.to_string()],
+        |r| r.get::<_, Option<String>>(0),
+    )
+    .map_err(storage_error)?
+    .map(db::decode)
+    .transpose()
 }
