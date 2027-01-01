@@ -11,6 +11,8 @@ use std::{sync::Arc, time::Duration};
 mod document_checks;
 #[path = "http_ipc/documents.rs"]
 mod documents;
+#[path = "transport/http/identity.rs"]
+mod identity;
 #[path = "http_ipc/routing.rs"]
 mod routing;
 #[path = "transport/http/score_copy.rs"]

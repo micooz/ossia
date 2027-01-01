@@ -100,6 +100,7 @@ fn import_expectation_error(verification: &Verification, music: &MusicReport) ->
 }
 
 pub struct Library {
+    library_id: String,
     store: Store,
     conn: Mutex<Connection>,
     _lock: File,

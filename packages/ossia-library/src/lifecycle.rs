@@ -54,9 +54,16 @@ impl Library {
                 "unsupported library schema",
             ));
         }
-        let _: String = conn
-            .query_row("SELECT library_id FROM library_meta", [], |r| r.get(0))
-            .map_err(storage_error)?;
+        // The database owns one stable UUID, independent of the current process
+        // and its listening address. Read it once while holding the library lock.
+        let library_id = conn
+            .query_one("SELECT library_id FROM library_meta", [], |r| {
+                r.get::<_, String>(0)
+            })
+            .map_err(storage_error)?
+            .parse::<DocumentId>()
+            .map_err(storage_error)?
+            .to_string();
         conn.busy_timeout(std::time::Duration::from_secs(5))
             .map_err(storage_error)?;
         conn.execute_batch(
@@ -64,6 +71,7 @@ impl Library {
         )
         .map_err(storage_error)?;
         let library = Self {
+            library_id,
             store,
             conn: Mutex::new(conn),
             _lock: lock,
@@ -75,6 +83,11 @@ impl Library {
             tracing::warn!(target:"ossia_diagnostics",event_name="library.recovery_failed",event_fields=fields.as_str());
         })?;
         Ok(library)
+    }
+
+    /// Stable UUID stored in this library's database, including across restarts.
+    pub fn library_id(&self) -> &str {
+        &self.library_id
     }
 
     pub fn home(&self) -> &Path {
@@ -150,3 +163,7 @@ impl Library {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "../tests/lifecycle.rs"]
+mod tests;

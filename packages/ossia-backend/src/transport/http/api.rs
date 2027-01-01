@@ -27,6 +27,13 @@ pub(super) async fn api(
         .extensions()
         .get::<RequestId>()
         .map(|id| id.0.clone());
+    if parts == ["library", "identity"] && method == "GET" {
+        return Ok((
+            [(header::CACHE_CONTROL, "no-store")],
+            axum::Json(json!({"libraryId": state.runtime.library.library_id()})),
+        )
+            .into_response());
+    }
     if parts == ["library", "score-package"] && method == "POST" {
         return Ok(super::transfer::score_package(state.runtime, request).await?);
     }

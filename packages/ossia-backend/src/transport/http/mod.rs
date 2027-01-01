@@ -13,6 +13,7 @@ use std::{path::PathBuf, sync::Arc};
 use tower_http::services::ServeFile;
 
 const CLIENT_ID_HEADER: &str = "x-ossia-client-id";
+const LIBRARY_ID_HEADER: &str = "x-ossia-library-id";
 
 mod api;
 mod transfer;
@@ -183,6 +184,31 @@ async fn boundary(State(state): State<WebState>, mut request: Request, next: Nex
             ],
         )
             .into_response()
+    } else if let Some(expected) = request.headers().get(LIBRARY_ID_HEADER).cloned() {
+        // A LAN address can change hands between requests. Check the optional
+        // precondition before serving any part of a score, including samples.
+        let mut response = if expected != state.runtime.library.library_id()
+            || request
+                .headers()
+                .get_all(LIBRARY_ID_HEADER)
+                .iter()
+                .nth(1)
+                .is_some()
+        {
+            AppErrorResponse(AppError::new(
+                ErrorCode::Conflict,
+                "library identity mismatch",
+            ))
+            .into_response()
+        } else {
+            let mut response = next.run(request).await;
+            response.headers_mut().insert(LIBRARY_ID_HEADER, expected);
+            response
+        };
+        response
+            .headers_mut()
+            .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+        response
     } else {
         next.run(request).await
     };
@@ -279,6 +305,7 @@ fn diagnostic_operation(method: &str, path: &str) -> &'static str {
         ("PUT", ["documents", _, "settings"]) => "settings-write",
         ("PUT", ["documents", _, "selection"]) => "selection",
         ("POST", ["documents", _, "locate"]) => "locate",
+        ("GET", ["library", "identity"]) => "library-identity",
         ("GET", ["library", "scores"]) => "library-list",
         ("POST", ["library", "scores", _, "preview"]) => "library-preview",
         ("GET", ["documents"]) => "document-list",

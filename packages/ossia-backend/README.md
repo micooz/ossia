@@ -6,7 +6,9 @@ The backend coordinates a single local library, its engine and its clients. Brow
 
 [`src/server.rs`](src/server.rs) resolves the data directory and resources, starts the runtime and publishes discovery. The library's lifetime OS lock determines ownership; the discovery record only tells clients where to connect. CLI and stdio MCP use IPC, and MCP can start the resident backend on demand. Closing a browser page or MCP connection does not terminate queued compilation.
 
-The browser API is served by [`src/http.rs`](src/http.rs). HTTP defaults to loopback; LAN listening is configurable. Host and Origin validation restrict browser access, but LAN access is not authenticated with a bearer token: a device on the trusted network that knows a document ID can access that document. IPC uses platform-specific local access controls.
+The [HTTP server](src/transport/http/mod.rs) listens on loopback by default. With LAN access enabled, a device on the trusted network that knows a document ID can access that document. Host and Origin validation restrict browser access. IPC uses platform-specific local access controls.
+
+An HTTP client can read `GET /api/v1/library/identity` to obtain the database's stable `libraryId` before requesting a score. It can send that UUID in `X-Ossia-Library-Id` on subsequent requests, including requests for recordings. The server echoes a matching header and returns HTTP 409 for a mismatch or duplicate. Identity and pinned responses use `Cache-Control: no-store`. This optional check detects address reuse. It provides no authentication or encryption. A full copy of the database retains the same UUID.
 
 ## Score copies
 
