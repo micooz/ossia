@@ -1,0 +1,130 @@
+<style>
+  #browser-notice {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    overflow: auto;
+    background: #f4f4f6;
+    color: #25252a;
+    font:
+      16px/1.65 'Segoe UI',
+      'Microsoft YaHei',
+      sans-serif;
+  }
+  #browser-notice [hidden],
+  #browser-notice[hidden] {
+    display: none;
+  }
+  #browser-notice .notice-content {
+    max-width: 31rem;
+    margin: 10vh auto 0;
+    padding: 2rem 1.5rem;
+    overflow-wrap: break-word;
+  }
+  #browser-notice strong {
+    font:
+      italic bold 28px Georgia,
+      serif;
+  }
+  #browser-notice h1 {
+    margin: 1.25rem 0 0.5rem;
+    font-size: 1.5rem;
+  }
+  #browser-notice p {
+    margin: 0 0 1rem;
+  }
+  #browser-notice button {
+    padding: 0.5rem 1rem;
+    border: 0;
+    border-radius: 6px;
+    font: inherit;
+    color: #25252a;
+    background: #f2b91e;
+    cursor: pointer;
+  }
+  @media (prefers-color-scheme: dark) {
+    #browser-notice {
+      background: #1c1c20;
+      color: #ededf1;
+    }
+  }
+</style>
+<div class="notice-content">
+  <strong>Ossia</strong>
+  <noscript>
+    <p>请启用 JavaScript 后刷新页面。</p>
+    <p lang="en">Enable JavaScript and reload the page.</p>
+  </noscript>
+  <div id="browser-upgrade" hidden>
+    <h1>请换用新版浏览器</h1>
+    <p>当前浏览器缺少显示乐谱所需的功能。请使用新版 Edge、Chrome、Firefox 或 Safari。</p>
+    <p lang="en">Open this page in a recent version of Edge, Chrome, Firefox or Safari.</p>
+  </div>
+  <div id="browser-load-error" hidden>
+    <h1>页面加载失败</h1>
+    <p>请确认 Ossia 服务正在运行，检查网络连接后重试。</p>
+    <p lang="en">Check that Ossia is running and your connection is working, then reload.</p>
+    <button type="button" id="reload-page">重新加载 <span lang="en">/ Reload</span></button>
+  </div>
+</div>
+<script>
+  // This script must parse before the ES2022 bundle, including in IE and EdgeHTML.
+  (function () {
+    var notice = document.getElementById('browser-notice');
+    var ua = navigator.userAgent;
+    function unsupported() {
+      if (/\b(?:MSIE |Trident\/|Edge\/)/.test(ua)) return true;
+      if (
+        !('noModule' in document.createElement('script')) ||
+        !window.fetch ||
+        !window.AbortController ||
+        !window.ResizeObserver ||
+        !window.URLSearchParams ||
+        !String.prototype.replaceAll ||
+        !Array.prototype.flatMap
+      )
+        return true;
+
+      // Both bundles use logical assignment. Only the score bundle needs class static blocks.
+      // iOS browser product versions do not identify the underlying WebKit version.
+      var score = document.getElementById('root').getAttribute('data-entry') === 'score';
+      if (
+        score &&
+        (!window.IntersectionObserver ||
+          !window.TextDecoder ||
+          !window.matchMedia ||
+          !window.matchMedia('all').addEventListener)
+      )
+        return true;
+      var ios = /\bCPU (?:iPhone )?OS (\d+)[_.](\d+)/.exec(ua);
+      if (ios) return oldWebKit(ios, score);
+      var chromium = /\b(?:Chrome|Chromium|Edg|EdgA)\/(\d+)/.exec(ua);
+      if (chromium) return Number(chromium[1]) < (score ? 94 : 85);
+      var firefox = /\bFirefox\/(\d+)/.exec(ua);
+      if (firefox) return Number(firefox[1]) < (score ? 93 : 79);
+      var safari = /\bVersion\/(\d+)(?:\.(\d+))?.*Safari\//.exec(ua);
+      return safari && !/Android/.test(ua) && oldWebKit(safari, score);
+    }
+    function oldWebKit(match, score) {
+      var major = Number(match[1]);
+      return score ? major < 16 || (major === 16 && Number(match[2] || 0) < 4) : major < 14;
+    }
+
+    if (unsupported()) {
+      document.getElementById('browser-upgrade').removeAttribute('hidden');
+      return;
+    }
+
+    notice.setAttribute('hidden', '');
+    document.getElementById('browser-load-error').removeAttribute('hidden');
+    document.getElementById('reload-page').onclick = function () {
+      location.reload();
+    };
+    // A missing entry module never reaches the import handler in browser.ts.
+    document.addEventListener('DOMContentLoaded', function () {
+      if (!notice.hasAttribute('data-starting')) notice.removeAttribute('hidden');
+    });
+  })();
+</script>

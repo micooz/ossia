@@ -55,6 +55,25 @@ function skillResources(): Plugin {
   };
 }
 
+/** Inline the fallback so it survives a missing bundle and never runs in Tauri. */
+function browserNotice(): Plugin {
+  const source = fileURLToPath(new URL('./src/browser-notice.html', import.meta.url));
+  return {
+    name: 'ossia-browser-notice',
+    transformIndexHtml(_, { filename }) {
+      if (!['index.html', 'scores.html'].includes(path.basename(filename))) return;
+      return [
+        {
+          tag: 'div',
+          attrs: { id: 'browser-notice' },
+          children: fs.readFileSync(source, 'utf8'),
+          injectTo: 'body',
+        },
+      ];
+    },
+  };
+}
+
 function scoresRoute(): Plugin {
   const pathname = (url: string | undefined) => {
     if (!url) return undefined;
@@ -97,7 +116,7 @@ export default defineConfig(({ mode }) => {
   return {
     base: './',
     customLogger: devProxyLogging.logger,
-    plugins: [bundledResources(), react(), scoresRoute(), skillResources()],
+    plugins: [bundledResources(), react(), scoresRoute(), skillResources(), browserNotice()],
     build: {
       copyPublicDir: false,
       target: 'es2022',
