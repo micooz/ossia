@@ -223,6 +223,8 @@ export const enUS = {
   qrCodeRequiresLan: 'Enable LAN access in desktop settings first',
   qrCodeSameNetwork: 'Keep the device and this computer on the same local network.',
   qrCodeLabel: 'QR code for the current score: {url}',
+  helpMetronomeTouch:
+    'Open Speed and metronome and tap Start or Stop. Set BPM to practice independently.',
   helpMetronome: 'Press M to start or stop. Set BPM to practice independently.',
   helpTempo: 'Change playback speed or restore the original tempo.',
   helpLoopTouch:

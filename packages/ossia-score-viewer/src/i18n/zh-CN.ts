@@ -218,6 +218,7 @@ export const zhCN: Record<MessageKey, string> = {
   qrCodeRequiresLan: '请先在桌面设置中开启局域网访问',
   qrCodeSameNetwork: '请确保设备与这台电脑连接同一局域网。',
   qrCodeLabel: '当前乐谱二维码：{url}',
+  helpMetronomeTouch: '打开「速度与节拍器」，轻点「开始」或「停止」。手动调节 BPM 可独立练习。',
   helpMetronome: '按 M 启停节拍器，手动调 BPM 可独立练习',
   helpTempo: '调整乐谱播放倍率或恢复原速',
   helpLoopTouch:

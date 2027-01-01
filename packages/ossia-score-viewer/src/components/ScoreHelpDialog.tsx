@@ -35,7 +35,10 @@ export function ScoreHelpDialog({ localAnnotations }: { localAnnotations?: boole
           description: touchOnly ? 'helpLoopTouch' : 'helpLoopPlayback',
         },
         { trigger: t('tempoTitle'), description: 'helpTempo' },
-        { trigger: t('metronome'), description: 'helpMetronome' },
+        {
+          trigger: t('metronome'),
+          description: touchOnly ? 'helpMetronomeTouch' : 'helpMetronome',
+        },
         {
           trigger: t('helpTriggerChordClick'),
           description: 'helpPlaybackChordClick',

@@ -19,6 +19,7 @@ test('score header opens the help dialog and returns focus to the score', async 
   await expect(dialog.getByRole('heading', { name: '标注' })).toBeVisible();
   await expect(dialog.getByRole('heading', { name: '视图' })).toBeVisible();
   await expect(dialog.locator('.help-row')).toHaveCount(18);
+  await expect(dialog.getByText(/按 M 启停节拍器/)).toBeVisible();
   await expect(dialog.getByText('选中并试听该音符。')).toBeVisible();
   await expect(dialog.getByText('试听该时刻所有发声的音符，适合听和弦。')).toBeVisible();
   await expect(dialog.getByText('标注单个元素。')).toBeVisible();
@@ -234,6 +235,8 @@ test('touch-only input hides tooltips and shows touch gestures in help', async (
     await page.getByRole('button', { name: '帮助', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: '帮助' });
     await expect(dialog.locator('.help-row')).toHaveCount(9);
+    await expect(dialog.getByText(/打开「速度与节拍器」/)).toBeVisible();
+    await expect(dialog.getByText(/按 M 启停节拍器/)).toHaveCount(0);
     expect(await dialog.locator('.help-trigger').allTextContents()).toEqual([
       '点击音符',
       '循环播放',
