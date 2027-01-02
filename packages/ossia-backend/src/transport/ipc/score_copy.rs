@@ -25,7 +25,7 @@ async fn read_request(stream: &mut Stream, runtime: Arc<Runtime>) -> Result<Valu
     if request.method != "read-score-copy" {
         return Err(invalid("invalid transfer request"));
     }
-    tokio::task::spawn_blocking(move || value(runtime.read_copy(decode(request.params)?, false)?))
+    tokio::task::spawn_blocking(move || value(runtime.read_copy(decode(request.params)?)?))
         .await
         .map_err(storage)?
 }

@@ -7,6 +7,7 @@ import { loadScorePlayback } from '@ossia/viewer/utils/renderCache.ts';
 import { zipSync } from 'fflate';
 import { useEffect, useMemo, useState } from 'react';
 
+import { lanReader } from '../../components/lanAccess.ts';
 import type {
   JobProgress,
   OutputBatchOutcome,
@@ -375,7 +376,7 @@ export function EditorExport({
         <>
           <ExportAgentHint exporting={exporting} />
           {exporting && exportProgress && <ExportProgress progress={exportProgress} />}
-          {exporting && packageJob && (
+          {!lanReader && exporting && packageJob && (
             <Button
               type="button"
               variant="outline"

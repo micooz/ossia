@@ -1,0 +1,51 @@
+.service-dialog.lan-dialog {
+  width: min(420px, calc(100% - 40px));
+}
+.lan-request {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 24px;
+  font-size: 14px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.lan-request > p {
+  margin: 8px 0 0;
+}
+.lan-name {
+  flex: 1;
+  min-width: 0;
+  max-width: 300px;
+  margin-inline-start: auto;
+}
+
+.settings-row.lan-devices {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.lan-device-count,
+.lan-device {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lan-device-count {
+  justify-content: space-between;
+}
+.lan-device > svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--muted);
+}
+.lan-device .setting-copy {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lan-device + .lan-device {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}

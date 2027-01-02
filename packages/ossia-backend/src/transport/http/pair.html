@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ossia</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f4f6;
+      --surface: #fff;
+      --line: #e5e5ea;
+      --text: #25252a;
+      --muted: #686872;
+      --gold: #f2b91e;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c20;
+        --surface: #29292f;
+        --line: #38383f;
+        --text: #ededf1;
+        --muted: #a1a1aa;
+        --gold: #ffd35c;
+      }
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      display: grid;
+      place-content: center;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.6 system-ui;
+    }
+    main {
+      width: min(400px, 92vw);
+      padding: 32px;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    b {
+      font:
+        bold italic 30px Georgia,
+        serif;
+    }
+    h1 {
+      font-size: 21px;
+      line-height: 1.4;
+      margin: 24px 0 6px;
+    }
+    p {
+      font-size: 14px;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+    output {
+      display: block;
+      letter-spacing: 0.15em;
+      font:
+        600 32px/1.6 ui-monospace,
+        monospace;
+    }
+    button {
+      width: 100%;
+      color: #242017;
+      font: inherit;
+      font-weight: 600;
+      background: var(--gold);
+      border: none;
+      cursor: pointer;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 12px;
+    }
+  </style>
+  <main>
+    <b>Ossia</b>
+    <h1></h1>
+    <p></p>
+    <output></output><button disabled></button>
+  </main>
+  <script>
+    const zh = navigator.language.toLowerCase().startsWith('zh'),
+      t = (en, cn) => (zh ? cn : en);
+    document.documentElement.lang = zh ? 'zh-CN' : 'en';
+    const title = document.querySelector('h1'),
+      note = document.querySelector('p'),
+      code = document.querySelector('output'),
+      button = document.querySelector('button');
+    let requestId, timer, library;
+    function show(status) {
+      title.textContent = status;
+      note.textContent = library;
+      code.textContent = '';
+      button.textContent = t('Request access', '申请连接');
+      button.disabled = false;
+      requestId = null;
+    }
+    async function send(action, id) {
+      const platform = navigator.platform;
+      const system = platform.startsWith('Mac')
+        ? navigator.maxTouchPoints > 1
+          ? 'iPadOS'
+          : 'macOS'
+        : platform.startsWith('Win')
+          ? 'Windows'
+          : platform.slice(0, 18);
+      const name = [t('Web browser', '网页浏览器'), system].filter(Boolean).join(' · ');
+      const r = await fetch('/api/v1/pair/' + action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, requestId: id }),
+      });
+      if (!r.ok) throw Error();
+      return r.json();
+    }
+    function failure() {
+      show(t('Unable to connect. Try again.', '无法连接，请重试'));
+    }
+    async function poll(id) {
+      try {
+        const r = await send('poll', id);
+        if (id !== requestId) return;
+        if (r.state === 'approved') {
+          location.reload();
+          return;
+        }
+        if (r.state === 'pending') {
+          timer = setTimeout(() => poll(id), 1500);
+          return;
+        }
+        show(
+          r.state === 'denied'
+            ? t('Request declined', '连接请求已被拒绝')
+            : t('Request expired', '连接请求已过期'),
+        );
+      } catch {
+        if (requestId === id) failure();
+      }
+    }
+    button.onclick = async () => {
+      button.disabled = true;
+      if (requestId) {
+        clearTimeout(timer);
+        send('cancel', requestId).catch(() => {});
+        show(t('Connect to library', '连接乐谱库'));
+        return;
+      }
+      try {
+        const id = crypto.randomUUID();
+        const r = await send('start', id);
+        requestId = id;
+        title.textContent = t('Waiting for approval', '等待电脑确认');
+        note.textContent = t(
+          'Check that the same number appears on the computer before approving.',
+          '请确认电脑端显示相同的数字，然后允许连接。',
+        );
+        code.textContent = r.code.slice(0, 3) + ' ' + r.code.slice(3);
+        button.textContent = t('Cancel', '取消');
+        button.disabled = false;
+        timer = setTimeout(() => poll(id), 1500);
+      } catch {
+        failure();
+      }
+    };
+    fetch('/api/v1/library/identity')
+      .then((r) => r.json())
+      .then((r) => {
+        library = r.name;
+        show(t('Connect to library', '连接乐谱库'));
+      })
+      .catch(failure);
+  </script>
+</html>

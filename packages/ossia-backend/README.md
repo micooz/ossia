@@ -4,11 +4,47 @@ The backend coordinates a single local library, its engine and its clients. Brow
 
 ## Runtime and transport boundaries
 
-[`src/server.rs`](src/server.rs) resolves the data directory and resources, starts the runtime and publishes discovery. The library's lifetime OS lock determines ownership; the discovery record only tells clients where to connect. CLI and stdio MCP use IPC, and MCP can start the resident backend on demand. Closing a browser page or MCP connection does not terminate queued compilation.
+[`src/runtime/server.rs`](src/runtime/server.rs) resolves the data directory and resources, starts the runtime and publishes discovery. The library's lifetime OS lock determines ownership; the discovery record only tells clients where to connect. CLI and stdio MCP use IPC, and MCP can start the resident backend on demand. Closing a browser page or MCP connection does not terminate queued compilation.
 
-The [HTTP server](src/transport/http/mod.rs) listens on loopback by default. With LAN access enabled, a device on the trusted network that knows a document ID can access that document. Host and Origin validation restrict browser access. IPC uses platform-specific local access controls.
+The [HTTP server](src/transport/http/mod.rs) listens on loopback by default.
+Local privileges require both a loopback peer and a loopback Host. IPC uses
+platform-specific local access controls.
 
-An HTTP client can read `GET /api/v1/library/identity` to obtain the database's stable `libraryId` before requesting a score. It can send that UUID in `X-Ossia-Library-Id` on subsequent requests, including requests for recordings. The server echoes a matching header and returns HTTP 409 for a mismatch or duplicate. Identity and pinned responses use `Cache-Control: no-store`. This optional check detects address reuse. It provides no authentication or encryption. A full copy of the database retains the same UUID.
+## LAN readers
+
+Enabling LAN access in settings or explicitly choosing a non-loopback
+`--listen` address advertises `_ossia._tcp.local.` with the library name
+and private IPv4 addresses. A QR link or manually entered address also works when
+multicast is unavailable. The [listener](src/runtime/lan/transport.rs) shares
+a port between local HTTP and remote HTTPS. Remote HTTP serves the public
+identity and redirects browser entry pages to HTTPS. The identity endpoint
+returns a stable library UUID, display name and public TLS root.
+
+A native client pins the TLS root. It commits to its request UUID and the
+issuer before receiving the server challenge, then checks the six-digit
+comparison code locally. A browser relies on HTTPS certificate validation.
+The library uses a local issuer, so browsers may show a trust warning.
+Use only trusted networks and verify the server certificate independently.
+A comparison code displayed by a web page cannot authenticate the page itself.
+
+The desktop owner verifies the matching code and allows or declines each new
+client through local IPC. Requests expire after two minutes. A successful
+poll issues a bearer credential or a Secure, HttpOnly same-site browser cookie.
+The library stores credential digests in `lan-devices.json`. Keep the private
+issuer material in `lan-identity.json` confidential. Revocation prevents new
+requests and closes the device's event streams. Previously downloaded data
+stays on the device.
+
+The [reader allowlist](src/transport/http/lan.rs) permits browsing, practice
+settings, marks, version renders and downloads. Devices can query only their
+own submitted render and export jobs. Readers cannot edit source, restore or
+delete versions, manage devices, import documents, reveal files or choose a
+server-side export path.
+
+Clients can send the library UUID in `X-Ossia-Library-Id`, including for
+recordings. The server echoes a matching header and returns HTTP 409 for
+a mismatch or duplicate. A database copy retains its UUID. This check
+detects accidental address reuse. Access still requires device approval.
 
 ## Concurrent annotations
 
@@ -31,9 +67,24 @@ emits selection and drawing events while retaining temporary Agent targets.
 
 ## Score copies
 
-A drag carries the source instance ID, an ephemeral ticket and a web origin. The [copy session](src/core/score_copy.rs) captures a snapshot at drag start. The first reader claims the ticket for a single target and read position. The receiver rejects its own instance ID, including requests through another hostname. Same-user local backends use a [read-only IPC listener](src/transport/ipc/score_copy.rs) named from the source instance ID. The payload never selects a local path or an IPC method.
+A local drag uses a [read-only IPC listener](src/transport/ipc/score_copy.rs)
+named from the source instance ID. The receiver rejects its own instance ID.
+The [local session](src/core/score_copy.rs) captures a snapshot at drag start
+and expires after 90 seconds of inactivity.
 
-If the local listener is unavailable, the receiving UI relays 512 KiB blocks via HTTP. Both backends enforce the independent LAN copy preference. Only the read route accepts cross-origin requests from loopback or private LAN pages. The ticket authorizes one transfer, without device authentication or encryption. A receiver accepts up to 2 GiB per copy. Sessions expire after 90 seconds of inactivity.
+For a cross-computer copy, open the source library in a paired browser on
+the receiving computer. Drag a score from that page into the local library.
+The browser registers the score over its authenticated connection and hands
+the receiver a random ticket, the instance ID, the HTTPS origin and the
+certificate root. Browser credentials stay in the browser.
+
+The receiving backend pins the root and connects directly over HTTPS.
+The first claim binds the receiving instance and claim ID to this ticket
+and the paired browser's IP. The source management window shows the device
+and score for one-time approval. The offer expires after two minutes.
+Export starts only after approval. Each block advances the read position.
+Rejection, expiration, cancellation or device revocation ends the transfer.
+Each subsequent drag needs its own approval.
 
 The [snapshot format](../ossia-library/src/snapshot.rs) uses the same v2 ZIP as a file export with annotations, drawing and history enabled. The original imported file stays on the source device. The receiver stages files, checks source hashes and publishes fresh document and version IDs in one transaction. A recovery marker covers the gap between the directory rename and commit. Runtime jobs, edit ownership, render caches and output paths stay on the source.
 

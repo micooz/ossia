@@ -80,3 +80,51 @@ test('plain text stays editable and a score ticket with an HTML preview still co
   await page.locator('.score-copy-drop').dispatchEvent('drop', { dataTransfer: transfer });
   await expect(page.getByText('已复制《Minuet》')).toBeVisible();
 });
+
+test('a remote offer waits for approval and a denial cannot publish a copy', async ({ page }) => {
+  const target = '00000000-0000-4000-8000-000000000008';
+  const offer = {
+    source: '00000000-0000-4000-8000-000000000001',
+    ticket: '00000000-0000-4000-8000-000000000002',
+    origin: 'https://192.168.1.20:3211',
+    ca: '-----BEGIN CERTIFICATE-----\nfixture\n-----END CERTIFICATE-----',
+  };
+  await page.route('**/api/v1/library/instance', (route) =>
+    route.fulfill({ json: { instanceId: target } }),
+  );
+  await page.route('**/api/v1/library/scores?*', (route) =>
+    route.fulfill({ json: { items: [], total: 0, offset: 0, nextOffset: null } }),
+  );
+  const calls: string[] = [];
+  let denied = false;
+  const claims = new Set<string>();
+  await page.route('**/api/v1/library/score-copy', async (route) => {
+    const data = route.request().postDataJSON();
+    calls.push(data.kind);
+    if (data.kind === 'cancel') return route.fulfill({ json: { kind: 'ready' } });
+    expect(data.request).toMatchObject({ offer, target, offset: 0 });
+    claims.add(data.request.claim);
+    return denied
+      ? route.fulfill({
+          status: 403,
+          json: { error: { code: 'forbidden', message: 'score-copy-denied' } },
+        })
+      : route.fulfill({ json: { kind: 'waiting' } });
+  });
+  await page.goto('/');
+  await expect(page.getByText('还没有乐谱')).toBeVisible();
+  await page.evaluate((value) => {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.setData('text/plain', 'ossia-score-v2 ' + JSON.stringify(value));
+    document.body.dispatchEvent(
+      new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }),
+    );
+  }, offer);
+  await expect(page.getByText('正在等待来源电脑允许本次复制…')).toBeVisible();
+  denied = true;
+  await expect(page.getByText('来源电脑拒绝了本次复制。')).toBeVisible();
+  await expect.poll(() => calls.at(-1)).toBe('cancel');
+  expect(claims.size).toBe(1);
+  expect(calls.slice(0, -1).every((kind) => kind === 'receive')).toBe(true);
+  await expect(page.locator('.score-card')).toHaveCount(0);
+});

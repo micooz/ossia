@@ -16,6 +16,7 @@ const CLIENT_ID_HEADER: &str = "x-ossia-client-id";
 const LIBRARY_ID_HEADER: &str = "x-ossia-library-id";
 
 mod api;
+mod lan;
 mod transfer;
 mod vite;
 
@@ -160,18 +161,16 @@ async fn boundary(State(state): State<WebState>, mut request: Request, next: Nex
         let allowed = origin.to_str().ok().is_some_and(|s| {
             state.dev_origin.as_deref() == Some(s)
                 || allowed_origin(s, expected_port, &access.allowed_hosts)
-                || (request.uri().path() == "/api/v1/library/score-copy/read"
-                    && origin_host_port(s).is_some_and(|(host, _)| {
-                        is_loopback_name(&host)
-                            || host
-                                .parse::<std::net::Ipv4Addr>()
-                                .is_ok_and(|ip| ip.is_private() || ip.is_link_local())
-                    }))
         });
         if !allowed {
             return rejected_request(&request_id, "origin");
         }
     }
+    let request = match lan::authorize(&state, request).await {
+        Ok(request) => request,
+        Err(response) => return response,
+    };
+    let remote = request.extensions().get::<lan::Remote>().is_some();
     let mut response = if request.method() == axum::http::Method::OPTIONS {
         (
             StatusCode::NO_CONTENT,
@@ -212,6 +211,15 @@ async fn boundary(State(state): State<WebState>, mut request: Request, next: Nex
     } else {
         next.run(request).await
     };
+    if remote {
+        response.headers_mut().insert(
+            header::CACHE_CONTROL,
+            HeaderValue::from_static("private, no-store"),
+        );
+        response
+            .headers_mut()
+            .insert(header::X_FRAME_OPTIONS, HeaderValue::from_static("DENY"));
+    }
     if let Some(origin) = origin {
         response
             .headers_mut()
@@ -362,7 +370,7 @@ fn allowed_host(host: &str, port: u16, allowed_hosts: &[String]) -> bool {
 
 fn origin_host_port(origin: &str) -> Option<(String, u16)> {
     let uri = Uri::try_from(origin).ok()?;
-    if uri.scheme_str() != Some("http") {
+    if !matches!(uri.scheme_str(), Some("http" | "https")) {
         return None;
     }
     Some((normalized_host(uri.host()?), uri.port_u16()?))

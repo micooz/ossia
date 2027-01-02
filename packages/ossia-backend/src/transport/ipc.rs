@@ -326,12 +326,19 @@ pub fn dispatch(runtime: &Runtime, method: &str, params: Value) -> Result<Value>
         "score-package.open" => runtime.open_local_package(decode(params)?),
         "website.lookup" => runtime.website_lookup(decode(params)?),
         "website.import" => runtime.website_import(decode(params)?),
+        "management-lan" => match runtime.lan.get() {
+            Some(lan) => lan.manage(decode(params)?),
+            None if params.is_null() => {
+                Ok(json!({"enabled":false,"name":"","devices":[],"pending":[]}))
+            }
+            None => Err(invalid("LAN service is disabled")),
+        },
         "management-score-copy" => value(runtime.score_copy(decode(params)?)?),
         "management-scores" => value(runtime.management_scores(decode(params)?)?),
         "management-archived-scores" => value(runtime.management_archived_scores(decode(params)?)?),
         "management-score-preview" => value(runtime.management_score_preview(decode(params)?)?),
         "management-archive-score" => value(runtime.management_archive_score(decode(params)?)?),
-        "management-service-url" => value(&runtime.web_access().base_url),
+        "management-service-url" => value(runtime.management_service_url()),
         "management-score-url" => value(runtime.management_score_url(decode(params)?)?),
         "model_services" => value(runtime.model_catalog(decode(params)?)?),
         "midi_notes" => {

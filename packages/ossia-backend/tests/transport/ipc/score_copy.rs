@@ -27,6 +27,7 @@ async fn different_local_backends_exchange_scores_with_lan_off() {
         source,
         ticket: Uuid::new_v4(),
         origin: String::new(),
+        ca: None,
     };
     let mut request = ScoreClaim {
         offer: offer.clone(),
@@ -41,7 +42,9 @@ async fn different_local_backends_exchange_scores_with_lan_off() {
             document_id: a.doc.document_id,
         })
         .unwrap();
-    assert!(a.runtime.read_copy(request.clone(), true).is_err());
+    let mut remote = request.clone();
+    remote.offer.ca = Some("unexpected".into());
+    assert!(read_score_copy(&remote).await.is_err());
     let mut blocks = 0;
     let result = loop {
         let receiver = b.runtime.clone();

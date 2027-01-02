@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import { checkLanSession, lanReader } from '../components/lanAccess.ts';
 import { ToastRegion, useToasts } from '../components/Toast.tsx';
 import type { RuntimeInfo } from '../generated/protocol.ts';
 import '../polyfills.ts';
@@ -19,9 +20,10 @@ document.title = `${translate(language, 'myScores')} - ${translate(language, 'ap
 
 function Library() {
   const [instance, setInstance] = useState<string | null>(null);
+  const [root, setRoot] = useState<string>();
   const [lanBaseUrl, setLanBaseUrl] = useState<string | null>(null);
   const { toasts, show, dismiss } = useToasts();
-  const copy = useScoreCopy(false, instance, window.location.origin, show);
+  const copy = useScoreCopy(false, instance, window.location.origin, show, undefined, root);
   useEffect(() => {
     const controller = new AbortController();
     let pending = false;
@@ -33,8 +35,11 @@ function Library() {
           cache: 'no-store',
           signal: controller.signal,
         });
+        checkLanSession(response);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const info: Pick<RuntimeInfo, 'instanceId' | 'webBaseUrl'> = await response.json();
+        const info: Pick<RuntimeInfo, 'instanceId' | 'webBaseUrl'> & { tlsRoot?: string } =
+          await response.json();
+        if (lanReader) setRoot(info.tlsRoot);
         setInstance(info.instanceId);
         setLanBaseUrl(info.webBaseUrl);
       } catch {

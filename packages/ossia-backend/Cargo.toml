@@ -59,6 +59,11 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["registry"] }
 include_dir = "0.7"
 if-addrs = "0.16"
+mdns-sd = { version = "=0.23.1", default-features = false }
+hostname = "0.4"
+rcgen = "0.14"
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }
+time = "0.3"
 percent-encoding = "2"
 tempfile = "3"
 reqwest = { version = "0.13", default-features = false, features = ["blocking", "json", "rustls"] }

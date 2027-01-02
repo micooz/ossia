@@ -2,6 +2,7 @@
 mod commands;
 mod community;
 mod download_source;
+mod lan_requests;
 mod model_install;
 mod preferences;
 mod runtime;
@@ -236,6 +237,7 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             }
             tray::install(app.handle(), language, preferences.tray_click_action).inspect_err(|e| startup_failed("tray", e.code))?;
             if let Ok(config) = config.clone() {
+                lan_requests::watch(app.handle().clone(), config.clone(), management.quit.clone());
                 preferences::watch_language(app.handle().clone(), config, language);
             }
             update::runtime::start_update_schedule(app.handle().clone(), management.clone());
@@ -267,11 +269,11 @@ pub fn run(config: Result<server::Config>, show_main_window: bool) {
             commands::preferences::management_preferences_change,
             commands::preferences::management_autostart_set,
             commands::library::management_open_service,
+            commands::library::management_lan,
             commands::library::management_storage_status,
             commands::library::management_storage_cleanup,
             website::management_drop_score,
             commands::library::management_score_copy,
-            commands::library::management_read_score_chunk,
             commands::library::management_scores,
             commands::library::management_archived_scores,
             commands::library::management_score_preview,

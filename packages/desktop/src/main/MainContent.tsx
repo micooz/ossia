@@ -402,9 +402,6 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
           ...(previous.storageAutoCleanup !== next.storageAutoCleanup && {
             storageAutoCleanup: next.storageAutoCleanup,
           }),
-          ...(previous.allowLanScoreCopy !== next.allowLanScoreCopy && {
-            allowLanScoreCopy: next.allowLanScoreCopy,
-          }),
           ...(previous.lanAccess !== next.lanAccess && { lanAccess: next.lanAccess }),
           ...(previous.autoDownload !== next.autoDownload && { autoDownload: next.autoDownload }),
           ...(previous.updateChannelPreference !== next.updateChannelPreference && {
@@ -940,9 +937,6 @@ export function MainContent({ native, preferences, setPreferences, notify }: Mai
               }}
               onAutoCleanup={(enabled) => void setAutoCleanup(enabled)}
               onLanAccess={setPendingLanAccess}
-              onLanScoreCopy={(allowLanScoreCopy) => {
-                if (preferences) void savePreferences({ ...preferences, allowLanScoreCopy });
-              }}
               pendingLanAccess={pendingLanAccess}
               onConfirmLanAccess={() => void applyLanAccess()}
               onCancelLanAccess={() => setPendingLanAccess(null)}

@@ -27,10 +27,13 @@ pub(super) async fn api(
         .extensions()
         .get::<RequestId>()
         .map(|id| id.0.clone());
+    let remote = request.extensions().get::<super::lan::Remote>().copied();
     if parts == ["library", "identity"] && method == "GET" {
         return Ok((
             [(header::CACHE_CONTROL, "no-store")],
-            axum::Json(json!({"libraryId": state.runtime.library.library_id()})),
+            axum::Json(if let Some(lan)=state.runtime.lan.get(){
+               json!({"libraryId":state.runtime.library.library_id(),"name":lan.name(),"tlsRoot":lan.authority.pem})
+            }else{json!({"libraryId": state.runtime.library.library_id()})}),
         )
             .into_response());
     }
@@ -71,13 +74,7 @@ pub(super) async fn api(
         );
         return Ok(StatusCode::NO_CONTENT.into_response());
     }
-    if method == "POST"
-        && matches!(
-            parts.as_slice(),
-            ["library", "score-copy"] | ["library", "score-copy", "read"]
-        )
-    {
-        let read = parts.len() == 3;
+    if method == "POST" && parts == ["library", "score-copy"] {
         if !request.headers().contains_key(header::ORIGIN)
             || request
                 .headers()
@@ -90,16 +87,11 @@ pub(super) async fn api(
             )
             .into());
         }
-        let data = body(request, if read { 4096 } else { 1024 * 1024 }).await?;
-        let result = tokio::task::spawn_blocking(move || {
-            if read {
-                value(state.runtime.read_copy(decode(data)?, true)?)
-            } else {
-                value(state.runtime.score_copy(decode(data)?)?)
-            }
-        })
-        .await
-        .map_err(storage)??;
+        let data = body(request, 16384).await?;
+        let result =
+            tokio::task::spawn_blocking(move || value(state.runtime.score_copy(decode(data)?)?))
+                .await
+                .map_err(storage)??;
         return Ok(([(header::CACHE_CONTROL, "no-store")], axum::Json(result)).into_response());
     }
     let pagination = page_args(request.uri().query().unwrap_or(""))?;
@@ -110,7 +102,7 @@ pub(super) async fn api(
         .filter(|value| value.len() <= 128 && value.bytes().all(|byte| byte.is_ascii_graphic()))
         .map(str::to_owned);
     if parts == ["events"] && method == "GET" {
-        return events(state, request.uri().query().unwrap_or("")).map_err(Into::into);
+        return events(state, request.uri().query().unwrap_or(""), remote).map_err(Into::into);
     }
     if parts == ["documents"] && method == "POST" {
         return upload(state.runtime, request, request_id)
@@ -256,7 +248,15 @@ pub(super) async fn api(
             }
             ("POST", ["documents", doc, "versions", version, "render"]) => {
                 queued = true;
-                value(runtime.render_version(id(doc)?, id(version)?)?)?
+                let job = runtime.render_version(id(doc)?, id(version)?)?;
+                if let Some(device) = remote {
+                    runtime
+                        .lan
+                        .get()
+                        .unwrap()
+                        .remember_job(device.0, job.job_id);
+                }
+                value(job)?
             }
             ("POST", ["jobs", job, "reveal"]) => {
                 runtime.reveal_export(id(job)?)?;
@@ -269,7 +269,22 @@ pub(super) async fn api(
                 runtime.reveal_export_at(id(job)?, index)?;
                 json!({"opened":true})
             }
-            ("GET", ["status"]) => value(runtime.agent_status()?)?,
+            ("GET", ["status"]) => {
+                let mut status = runtime.agent_status()?;
+                if remote.is_some() {
+                    status.runtime.home.clear();
+                    status.documentation.root = None;
+                    status.documentation.error = None;
+                    status.runtime.capabilities.clear();
+                    status.update = None;
+                    status.dependency_updates.clear();
+                    for job in &mut status.jobs {
+                        job.result = None;
+                        job.error = None;
+                    }
+                }
+                value(status)?
+            }
             ("PUT", ["ui-language"]) => {
                 #[derive(serde::Deserialize)]
                 #[serde(deny_unknown_fields)]
@@ -286,10 +301,16 @@ pub(super) async fn api(
             }
 
             ("GET", ["library", "instance"]) => {
-                json!({
+                let mut instance = json!({
                     "instanceId": runtime.local_info.instance_id,
                     "webBaseUrl": runtime.web_access().base_url,
-                })
+                });
+                if remote.is_some()
+                    && let Some(lan) = runtime.lan.get()
+                {
+                    instance["tlsRoot"] = json!(lan.authority.pem);
+                }
+                instance
             }
             ("GET", ["library", "scores"]) => {
                 value(runtime.management_scores(pagination.clone())?)?
@@ -338,7 +359,17 @@ pub(super) async fn api(
                     change,
                 )?)?
             }
-            ("GET", ["documents", doc, "context"]) => value(runtime.context(id(doc)?)?)?,
+            ("GET", ["documents", doc, "context"]) => {
+                let mut context = runtime.context(id(doc)?)?;
+                if remote.is_some() {
+                    context.document.source_path.clear();
+                    if let Some(job) = &mut context.document.last_check {
+                        job.result = None;
+                        job.error = None;
+                    }
+                }
+                value(context)?
+            }
             ("GET", ["documents", doc, "settings"]) => {
                 value(runtime.library.score_settings(id(doc)?)?)?
             }
@@ -483,7 +514,26 @@ pub(super) async fn api(
             }
             ("POST", ["outputs"]) => {
                 queued = true;
-                value(runtime.output(decode(data)?)?)?
+                let args: OutputArgs = decode(data)?;
+                if remote.is_some()
+                    && (args.output_directory.is_some()
+                        || args.output_path.is_some()
+                        || matches!(args.source, OutputSource::Job { .. }))
+                {
+                    return Err(AppError::new(
+                        ErrorCode::Forbidden,
+                        "job sources and local export destinations require local access",
+                    ));
+                }
+                let job = runtime.output(args)?;
+                if let Some(device) = remote {
+                    runtime
+                        .lan
+                        .get()
+                        .unwrap()
+                        .remember_job(device.0, job.job_id);
+                }
+                value(job)?
             }
             ("GET", ["jobs", job]) => {
                 value(runtime.job_outcome(job_args(&query, id(job)?, JobAction::Get)?)?)?

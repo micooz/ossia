@@ -5,7 +5,7 @@ use std::{
 };
 
 const FILE: &str = "preferences.json";
-const SCHEMA_VERSION: u64 = 2;
+const SCHEMA_VERSION: u64 = 3;
 const LEGACY_OMR_FIELDS: [(&str, &str); 5] = [
     ("omrService", "ossiaOmrProvider"),
     ("omrEnabled", "ossiaOmrEnabled"),
@@ -98,6 +98,9 @@ fn normalize(bytes: &[u8]) -> std::result::Result<(serde_json::Value, u64), Stri
                     object.remove(legacy);
                     object.remove(current);
                 }
+            }
+            2 => {
+                object.remove("allowLanScoreCopy");
             }
             _ => {
                 return Err(format!(

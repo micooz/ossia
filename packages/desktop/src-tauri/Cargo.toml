@@ -88,6 +88,10 @@ block2 = { version = "0.6", optional = true }
 objc2 = { version = "0.6", optional = true }
 objc2-app-kit = { version = "0.3", default-features = false, features = [
   "NSWindow",
+  "NSAlert",
+  "NSAppearance",
+  "NSApplication",
+  "NSButton",
   "NSDragging",
   "NSDraggingItem",
   "NSImage",
@@ -117,6 +121,7 @@ windows-sys = { version = "0.101", optional = true, features = [
   "Win32_Foundation",
   "Win32_System_Registry",
   "Win32_UI_Shell",
+  "Win32_UI_Controls",
   "Win32_UI_WindowsAndMessaging",
 ] }
 

@@ -103,7 +103,7 @@ test('LAN QR previews stay open over the panel and follow the hovered score in b
   await mockManagement(page, { initialRuntime: true, lanAccess: true, scores });
   await openScores(page);
   const first = page.locator('.score-card').first();
-  const trigger = first.getByRole('button', { name: '二维码' });
+  const trigger = first.getByRole('button', { name: '二维码', exact: true });
   const code = page.locator('[data-qr-url]');
   await first.hover();
   await expect(first.locator('.score-card-actions button').first()).toHaveAttribute(
@@ -136,7 +136,10 @@ test('LAN QR previews stay open over the panel and follow the hovered score in b
 
   await page.getByRole('button', { name: '列表' }).click();
   await expect(trigger).toHaveCSS('opacity', '0.62');
-  const next = page.locator('.score-card').nth(1).getByRole('button', { name: '二维码' });
+  const next = page
+    .locator('.score-card')
+    .nth(1)
+    .getByRole('button', { name: '二维码', exact: true });
   await next.hover();
   await expect(next).toHaveCSS('opacity', '1');
   await expect(code).toHaveAttribute(
@@ -162,7 +165,9 @@ for (const language of ['en-US', 'zh-CN']) {
       (window as Window & { emitLanguage?: (language: string) => void }).emitLanguage?.(lang);
     }, language);
     await page.locator('.score-card').hover();
-    await page.getByRole('button', { name: language === 'en-US' ? 'QR code' : '二维码' }).hover();
+    await page
+      .getByRole('button', { name: language === 'en-US' ? 'QR code' : '二维码', exact: true })
+      .hover();
     const panel = page.locator('.score-qr-panel');
     await expect(panel).toBeVisible();
     await panel.hover();
@@ -191,7 +196,7 @@ test('library QR follows the running service and disappears on a loopback addres
     page.evaluate((value) => {
       (window as Window & { setWebBaseUrl?: (url: string) => void }).setWebBaseUrl?.(value);
     }, url);
-  const trigger = page.getByRole('button', { name: '二维码' });
+  const trigger = page.getByRole('button', { name: '二维码', exact: true });
   const code = page.locator('[data-qr-url]');
   await page.locator('.score-card').hover();
   await trigger.hover();
@@ -213,7 +218,7 @@ test.describe('touch library', () => {
     await mockManagement(page, { initialRuntime: true, lanAccess: true, scores: [scores[0]!] });
     await openScores(page);
     await expect(page.locator('.score-card-actions')).toHaveCSS('opacity', '1');
-    await page.getByRole('button', { name: '二维码' }).tap();
+    await page.getByRole('button', { name: '二维码', exact: true }).tap();
     await expect(page.locator('[data-qr-url]')).toBeVisible();
     await page.locator('.scores-heading').tap();
     await expect(page.locator('[data-qr-url]')).toHaveCount(0);
@@ -533,7 +538,7 @@ test('archived scores restore or require a second click before permanent deletio
   await expect(actions).toHaveCSS('opacity', '0');
   await card.hover();
   await expect(actions).toHaveCSS('opacity', '1');
-  await expect(card.getByRole('button', { name: '二维码' })).toHaveCount(0);
+  await expect(card.getByRole('button', { name: '二维码', exact: true })).toHaveCount(0);
   await restore.hover();
   await expect(page.getByRole('tooltip', { name: '恢复' })).toBeVisible();
   await restore.click();

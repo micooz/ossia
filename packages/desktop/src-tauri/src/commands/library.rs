@@ -35,6 +35,39 @@ pub(crate) async fn management_open_service(state: tauri::State<'_, Management>)
 }
 
 #[tauri::command]
+pub(crate) async fn management_lan(
+    state: tauri::State<'_, Management>,
+    change: Option<serde_json::Value>,
+) -> Result<serde_json::Value> {
+    // Approval belongs to the native dialog. The WebView only manages
+    // existing devices and the display name of this library.
+    if let Some(change) = &change
+        && !matches!(change["action"].as_str(), Some("rename" | "revoke"))
+    {
+        return Err(ossia_backend::AppError::invalid("invalid device action"));
+    }
+    let read = change.is_none();
+    match management_runtime_call::<serde_json::Value>(
+        &config(&state)?,
+        "management-lan",
+        json!(change),
+    )
+    .await
+    {
+        Err(e) if read && e.code == ossia_backend::ErrorCode::RuntimeUnavailable => {
+            Ok(json!({"name":"","enabled":false,"devices":[]}))
+        }
+        result => result.map(|mut snapshot| {
+            if let Some(fields) = snapshot.as_object_mut() {
+                fields.remove("pending");
+                fields.remove("copies");
+            }
+            snapshot
+        }),
+    }
+}
+
+#[tauri::command]
 pub(crate) async fn management_storage_status(
     state: tauri::State<'_, Management>,
 ) -> Result<StorageStatus> {
@@ -122,63 +155,4 @@ pub(crate) async fn management_score_copy(
     args: ossia_backend::ScoreCopyRequest,
 ) -> Result<ossia_backend::ScoreCopyResult> {
     management_runtime_call(&config(&state)?, "management-score-copy", json!(args)).await
-}
-
-/// WebViews keep their restrictive connect-src policy. Read only a bounded
-/// block from the fixed transfer route on a numeric LAN address.
-#[tauri::command]
-pub(crate) async fn management_read_score_chunk(
-    state: tauri::State<'_, Management>,
-    args: ossia_backend::ScoreClaim,
-) -> Result<Option<ossia_backend::ScoreChunk>> {
-    use ossia_backend::{AppError, ErrorCode};
-    use std::net::Ipv4Addr;
-    let config = config(&state)?;
-    if !ossia_backend::preferences::load(&config.home)?.allow_lan_score_copy {
-        return Err(AppError::new(ErrorCode::Forbidden, "score-copy-disabled"));
-    }
-    let runtime = ipc::connect(&config.home).await?.runtime;
-    if runtime.instance_id != args.target.to_string() || args.target == args.offer.source {
-        return Err(AppError::invalid("score-copy-expired"));
-    }
-    let invalid = || AppError::invalid("score-copy-address");
-    let origin = &args.offer.origin;
-    let (host, port) = origin
-        .strip_prefix("http://")
-        .and_then(|s| s.split_once(':'))
-        .ok_or_else(invalid)?;
-    let host: Ipv4Addr = host.parse().map_err(|_| invalid())?;
-    let port: u16 = port.parse().map_err(|_| invalid())?;
-    if port == 0 || !(host.is_private() || host.is_link_local()) {
-        return Err(invalid());
-    }
-    let mut response = reqwest::Client::builder()
-        .no_proxy()
-        .redirect(reqwest::redirect::Policy::none())
-        .timeout(std::time::Duration::from_secs(15))
-        .build()
-        .map_err(storage)?
-        .post(format!(
-            "http://{host}:{port}/api/v1/library/score-copy/read"
-        ))
-        .header("Origin", runtime.web_base_url)
-        .header("Content-Type", "application/json")
-        .body(serde_json::to_vec(&args).map_err(storage)?)
-        .send()
-        .await
-        .map_err(storage)?;
-    if response.status() == reqwest::StatusCode::FORBIDDEN {
-        return Err(AppError::new(ErrorCode::Forbidden, "score-copy-disabled"));
-    }
-    if !response.status().is_success() {
-        return Err(invalid());
-    }
-    let mut bytes = Vec::new();
-    while let Some(part) = response.chunk().await.map_err(storage)? {
-        if bytes.len() + part.len() > 1024 * 1024 {
-            return Err(invalid());
-        }
-        bytes.extend_from_slice(&part);
-    }
-    serde_json::from_slice(&bytes).map_err(storage)
 }

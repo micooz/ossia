@@ -29,6 +29,11 @@ impl Proxy {
 }
 
 pub(super) async fn serve(State(proxy): State<Proxy>, request: Request, next: Next) -> Response {
+    // Paired LAN devices receive the built reader only. Keep the development
+    // server's source tree and HMR socket on the computer running Ossia.
+    if request.extensions().get::<super::lan::Remote>().is_some() {
+        return next.run(request).await;
+    }
     let path = request.uri().path();
     let hmr = path == "/"
         && matches!(
@@ -71,8 +76,8 @@ pub(super) async fn serve(State(proxy): State<Proxy>, request: Request, next: Ne
         }
         // Resolve at navigation time so newly opened pages follow network changes.
         let access = proxy.runtime.web_access();
-        let origin = if origin_host_port(&access.base_url)
-            .is_some_and(|(host, _)| !is_loopback_name(&host))
+        let origin = if proxy.runtime.lan.get().is_none()
+            && origin_host_port(&access.base_url).is_some_and(|(host, _)| !is_loopback_name(&host))
         {
             &access.base_url
         } else {

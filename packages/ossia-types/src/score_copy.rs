@@ -36,16 +36,20 @@ pub const MAX_WEBSITE_PACKAGE_BYTES: u64 =
     MAX_PACKAGE_SOURCE_BYTES + MAX_WEBSITE_MANIFEST_BYTES + 1024 * 1024;
 
 /// A short-lived drag offer. The source address is only used for LAN reads.
-#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ScoreOffer {
     pub source: Uuid,
     pub ticket: Uuid,
     pub origin: String,
+    /// PEM root pinned by the receiving backend for a one-time HTTPS transfer.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub ca: Option<String>,
 }
 
 /// The receiver keeps the same claim for the entire transfer.
-#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ScoreClaim {
     pub offer: ScoreOffer,
@@ -78,10 +82,6 @@ pub enum ScoreCopyRequest {
     Receive {
         request: ScoreClaim,
     },
-    Append {
-        request: ScoreClaim,
-        chunk: ScoreChunk,
-    },
     Cancel {
         ticket: Uuid,
     },
@@ -97,7 +97,6 @@ pub enum ScoreCopyRequest {
 pub enum ScoreCopyResult {
     Ready,
     Waiting,
-    Relay,
     Progress {
         offset: u64,
         total: u64,

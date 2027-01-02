@@ -171,6 +171,12 @@ pub async fn serve(config: Config) -> Result<()> {
         crate::sounds::audio_root(config.static_dir.as_deref(), config.dev_origin.is_some()),
     );
     let runtime = Runtime::with_web_access(library, Arc::new(engine), access);
+    if !listen.is_loopback() {
+        runtime
+            .lan
+            .set(super::lan::Lan::open(runtime.library.home())?)
+            .map_err(|_| storage("duplicate LAN service"))?;
+    }
     // The marker cannot outlive the library lock it identifies.
     struct ModelLeaseCapability {
         _marker: std::fs::File,
@@ -226,6 +232,14 @@ pub async fn serve(config: Config) -> Result<()> {
     let web = crate::http::router(runtime.clone(), config.static_dir, config.dev_origin);
     let stop_runtime = runtime.clone();
     let (shutdown_tx, shutdown_rx) = tokio::sync::watch::channel(false);
+    // The resolved listener includes both the saved preference and explicit --listen.
+    let advertiser = runtime.lan.get().map(|_| {
+        tokio::spawn(super::lan::advertise(
+            runtime.clone(),
+            port,
+            shutdown_rx.clone(),
+        ))
+    });
     let lan_watcher = listen.is_unspecified().then(|| {
         tokio::spawn(watch_lan(
             runtime.clone(),
@@ -269,8 +283,8 @@ pub async fn serve(config: Config) -> Result<()> {
         })
     });
     let http_result = axum::serve(
-        listener,
-        web.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+        super::lan::transport::WebListener::new(listener, runtime.clone()),
+        web.into_make_service_with_connect_info::<super::lan::transport::Peer>(),
     )
     .with_graceful_shutdown(async move {
         let _ = shutdown4.wait_for(|stopping| *stopping).await;
@@ -283,6 +297,9 @@ pub async fn serve(config: Config) -> Result<()> {
         "backend.stop",
         json!({"phase": if http_result.is_err() { "http-error" } else { reason }}),
     );
+    if let Some(task) = advertiser {
+        task.await.map_err(storage)?;
+    }
     if let Some(watcher) = lan_watcher {
         watcher.await.map_err(storage)?;
     }

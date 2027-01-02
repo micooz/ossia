@@ -1,6 +1,7 @@
 import { soundJobWarning } from '@ossia/viewer/sounds.ts';
 import { createUuid } from '@ossia/viewer/utils/uuid.ts';
 
+import { checkLanSession } from '../../components/lanAccess.ts';
 import type {
   AgentStatus,
   DocumentPage,
@@ -56,6 +57,7 @@ export function makeApi(language: () => UiLanguage, signal?: AbortSignal) {
       ...init,
       signal: init.signal ?? signal,
     });
+    checkLanSession(response);
     if (!response.ok) {
       const body = await response.json().catch(() => null);
       const error = body?.error;

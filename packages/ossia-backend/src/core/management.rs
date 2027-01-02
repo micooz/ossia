@@ -123,7 +123,27 @@ impl Runtime {
     pub fn management_score_url(&self, args: DocumentIdArgs) -> Result<String> {
         self.available()?;
         self.library.get_document(args.document_id)?;
-        Ok(self.document_url(args.document_id))
+        Ok(format!(
+            "{}/scores?documentId={}",
+            self.management_service_url(),
+            args.document_id
+        ))
+    }
+
+    /// A desktop window opens its own library locally, even when it advertises
+    /// a different address for paired readers.
+    pub(crate) fn management_service_url(&self) -> String {
+        let access = self.web_access();
+        if self.lan.get().is_some()
+            && let Some(port) = access
+                .base_url
+                .parse::<axum::http::Uri>()
+                .ok()
+                .and_then(|url| url.port_u16())
+        {
+            return format!("http://localhost:{port}");
+        }
+        access.base_url.clone()
     }
 }
 

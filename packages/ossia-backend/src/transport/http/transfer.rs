@@ -132,7 +132,11 @@ pub(super) async fn upload(
     Ok((StatusCode::ACCEPTED, axum::Json(job)).into_response())
 }
 
-pub(super) fn events(state: WebState, query: &str) -> Result<Response> {
+pub(super) fn events(
+    state: WebState,
+    query: &str,
+    remote: Option<super::lan::Remote>,
+) -> Result<Response> {
     let mut instance = None;
     let mut after = None;
     let mut document = None;
@@ -161,12 +165,41 @@ pub(super) fn events(state: WebState, query: &str) -> Result<Response> {
     let instance = instance.ok_or_else(|| invalid("events requires snapshot instanceId"))?;
     let mut after = after.ok_or_else(|| invalid("events requires snapshot cursor after"))?;
     state.runtime.events(document, &instance, after)?;
-    let stream = async_stream::stream! {loop{
-        let notified=state.runtime.changed.notified();
-        match state.runtime.events(document,&instance,after){Ok(events)=>{for event in events{after=event.seq;yield Ok::<_,Infallible>(Event::default().id(event.seq.to_string()).event("runtime").data(event_data(&event)));}},Err(_)=>{yield Ok(Event::default().event("resync-required").data("{}"));break;}}
-        if state.runtime.stopping.load(std::sync::atomic::Ordering::Acquire){break;}
-        tokio::select!{_=notified=>{},_=tokio::time::sleep(Duration::from_secs(1))=>{}}
-    }};
+    let stream = async_stream::stream! {
+        loop {
+            if remote.is_some_and(|device| !state.runtime.lan.get().is_some_and(|lan| lan.active(device.0))) {
+                break;
+            }
+            let notified = state.runtime.changed.notified();
+            match state.runtime.events(document, &instance, after) {
+                Ok(events) => {
+                    for mut event in events {
+                        after = event.seq;
+                        if remote.is_some() {
+                            // Browser listeners need only invalidation hints, never local job bodies.
+                            if let Some(payload) = event.payload.as_object_mut() {
+                                payload.retain(|key, _| matches!(key.as_str(), "language" | "kinds" | "clientId" | "revision"));
+                            } else {
+                                event.payload = serde_json::json!({});
+                            }
+                        }
+                        yield Ok::<_, Infallible>(Event::default().id(event.seq.to_string()).event("runtime").data(event_data(&event)));
+                    }
+                }
+                Err(_) => {
+                    yield Ok(Event::default().event("resync-required").data("{}"));
+                    break;
+                }
+            }
+            if state.runtime.stopping.load(std::sync::atomic::Ordering::Acquire) {
+                break;
+            }
+            tokio::select! {
+                _ = notified => {},
+                _ = tokio::time::sleep(Duration::from_secs(1)) => {}
+            }
+        }
+    };
     Ok(Sse::new(stream)
         .keep_alive(KeepAlive::new().interval(Duration::from_secs(15)))
         .into_response())

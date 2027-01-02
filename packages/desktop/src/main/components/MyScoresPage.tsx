@@ -33,6 +33,7 @@ import {
   type ScoreSort,
   type ScoreSortMetric,
 } from '../utils/scoreLibrary.ts';
+import { LibraryCode } from './LanDevices.tsx';
 import { ScoreCard } from './ScoreCard.tsx';
 import { Segmented } from './ui.tsx';
 
@@ -389,6 +390,7 @@ export function MyScoresPage({
         <div className="page-intro">
           <div className="scores-title">
             <h1>{t('myScores')}</h1>
+            {!browser && lanBaseUrl && <LibraryCode url={lanBaseUrl} />}
             {!browser && (
               <button
                 type="button"

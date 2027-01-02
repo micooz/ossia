@@ -11,6 +11,7 @@ import { loadScorePlayback } from '@ossia/viewer/utils/renderCache.ts';
 import { focusScorePage } from '@ossia/viewer/utils/scoreFocus.ts';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
+import { lanReader } from '../components/lanAccess.ts';
 import { ToastRegion, useToasts } from '../components/Toast.tsx';
 import type {
   DocumentState,
@@ -454,7 +455,9 @@ function ScoreApp({
       <ScoreFeatureToolbar
         {...tools.toolbar}
         editing={agentEditing}
-        onRestoreVersion={viewingVersion ? () => requestRestore(viewingVersion) : undefined}
+        onRestoreVersion={
+          !lanReader && viewingVersion ? () => requestRestore(viewingVersion) : undefined
+        }
         onStylusOnly={(enabled) => {
           tools.toolbar.onStylusOnly(enabled);
           toast.show(enabled ? t('drawingStylusEnabled') : t('drawingTouchEnabled'));

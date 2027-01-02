@@ -7,6 +7,7 @@ import {
 } from '@ossia/viewer/components/ui/dropdown-menu.tsx';
 import { useEffect, useRef, useState } from 'react';
 
+import { lanReader } from '../../components/lanAccess.ts';
 import type { Version } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 import { registerDialogFallback } from '../../polyfills.ts';
@@ -155,13 +156,19 @@ export function ScoreVersionMenu({
               className="score-version-row"
               key={version.versionId}
               data-comparable={selectedVersion !== version.versionId || undefined}
-              data-deletable={version.versionId !== latestVersion?.versionId ? 'true' : undefined}
+              data-deletable={
+                !lanReader && version.versionId !== latestVersion?.versionId ? 'true' : undefined
+              }
               data-selected={selected.includes(version.versionId) ? 'true' : undefined}
             >
               <DropdownMenuRadioItem
                 value={version.versionId}
                 onKeyDown={(event) => {
-                  if (event.key === ' ' && version.versionId !== latestVersion?.versionId) {
+                  if (
+                    event.key === ' ' &&
+                    !lanReader &&
+                    version.versionId !== latestVersion?.versionId
+                  ) {
                     event.preventDefault();
                     event.stopPropagation();
                     toggleSelected(version.versionId);
@@ -171,7 +178,7 @@ export function ScoreVersionMenu({
                 <VersionItem version={version} />
               </DropdownMenuRadioItem>
               {compareAction(version.versionId, `${t('version')} ${version.seq}`)}
-              {version.versionId !== latestVersion?.versionId && (
+              {!lanReader && version.versionId !== latestVersion?.versionId && (
                 <label className="score-version-checkbox">
                   <input
                     type="checkbox"

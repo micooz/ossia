@@ -1,5 +1,6 @@
 pub(crate) mod browser;
 pub mod diagnostics;
+pub(crate) mod lan;
 pub mod preferences;
 pub(crate) mod runtime_spawn;
 pub mod server;

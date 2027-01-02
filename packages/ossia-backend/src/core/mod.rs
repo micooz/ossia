@@ -64,6 +64,7 @@ struct RunningJob {
 }
 
 pub struct Runtime {
+    pub(crate) lan: std::sync::OnceLock<crate::runtime::lan::Lan>,
     pub(crate) documentation: std::sync::RwLock<Result<ossia_library::Documentation>>,
     pub(crate) documentation_resources: std::sync::RwLock<Option<std::path::PathBuf>>,
     pub(crate) documentation_cache: std::sync::RwLock<Option<DocumentationStatus>>,
@@ -129,6 +130,7 @@ impl Runtime {
         access: WebAccess,
     ) -> Arc<Self> {
         Arc::new(Self {
+            lan: std::sync::OnceLock::new(),
             browser_diagnostics: Mutex::new(VecDeque::new()),
             documentation: std::sync::RwLock::new(Err(invalid(
                 "offline documentation is not configured",

@@ -82,7 +82,6 @@ fn main() {
         ui,
         ScoreOffer,
         ScoreClaim,
-        ScoreChunk,
         ScoreCopyRequest,
         ScoreCopyResult,
         AgentSkillSummary,

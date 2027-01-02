@@ -6,6 +6,7 @@ import { TooltipHint } from '@ossia/viewer/components/ui/tooltip.tsx';
 import { FileMusic, X } from 'lucide-react';
 import type { ComponentProps, ReactNode, RefObject } from 'react';
 
+import { lanReader } from '../../components/lanAccess.ts';
 import { lanScoreUrl } from '../../components/ScoreQrPanel.tsx';
 import type {
   DocumentState,
@@ -125,7 +126,7 @@ export function ScorePageHeader({
           ? {
               qrUrl: lanScoreUrl(webBaseUrl, doc.documentId),
               settings: {
-                onLanguageChange: api.setLanguage,
+                onLanguageChange: lanReader ? undefined : api.setLanguage,
                 settings: { ...scoreSettings, notes: settingsPlayback?.notes },
                 parts: settingsPlayback?.parts ?? null,
                 onError,

@@ -82,7 +82,6 @@ export function managementData({
     storageCacheLimit: 'gib1',
     storageAutoCleanup: true,
     lanAccess,
-    allowLanScoreCopy: false,
     autoDownload: true,
     updateChannel: 'stable',
     updateChannelPreference: 'auto',

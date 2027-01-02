@@ -113,7 +113,7 @@ fn upgrade_removes_both_generations_of_remote_credentials_only_once() {
         migrate(root.path()).unwrap();
         let bytes = std::fs::read(&file).unwrap();
         let saved: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
-        assert_eq!(saved["schemaVersion"], 2);
+        assert_eq!(saved["schemaVersion"], SCHEMA_VERSION);
         assert_eq!(saved["githubToken"], "keep");
         assert_eq!(saved["futureSetting"], 42);
         assert_eq!(saved["audiverisEnabled"], true);
@@ -165,7 +165,7 @@ fn rejects_invalid_versions_without_rewriting() {
 
 #[test]
 fn preserves_unknown_fields_and_newer_version_when_saving() {
-    for version in [None, Some(1), Some(2), Some(3)] {
+    for version in [None, Some(1), Some(2), Some(3), Some(4)] {
         let root = tempfile::tempdir().unwrap();
         let mut value = serde_json::json!({
             "theme":"dark", "language":null, "trayClickAction":"menu",
@@ -193,7 +193,7 @@ fn preserves_unknown_fields_and_newer_version_when_saving() {
 #[test]
 fn incompatible_known_field_in_newer_version_is_not_overwritten() {
     let root = tempfile::tempdir().unwrap();
-    let bytes = br#"{"schemaVersion":3,"theme":"future-theme","language":null,"trayClickAction":"menu","futureFeature":true}"#;
+    let bytes = br#"{"schemaVersion":4,"theme":"future-theme","language":null,"trayClickAction":"menu","futureFeature":true}"#;
     std::fs::write(path(root.path()), bytes).unwrap();
     assert!(load(root.path()).is_err());
     assert!(migrate(root.path()).is_err());
@@ -258,7 +258,6 @@ fn legacy_preferences_use_the_default_storage_limit() {
             storage_cache_limit: StorageCacheLimit::Gib1,
             storage_auto_cleanup: true,
             lan_access: false,
-            allow_lan_score_copy: false,
             auto_download: true,
             update_source: UpdateSource::Ossia,
             update_channel: UpdateChannelPreference::Auto,
@@ -309,7 +308,6 @@ fn round_trips_all_preferences() {
         storage_cache_limit: StorageCacheLimit::Gib10,
         storage_auto_cleanup: false,
         lan_access: true,
-        allow_lan_score_copy: true,
         auto_download: false,
         update_source: UpdateSource::Github,
         update_channel: UpdateChannelPreference::Beta,
@@ -433,4 +431,23 @@ fn retired_muscriptor_int4_is_not_implicitly_replaced() {
         ..UiPreferences::default()
     };
     assert!(preferences.muscriptor_models().is_empty());
+}
+
+#[test]
+fn upgrade_drops_the_persistent_copy_grant_without_changing_lan_access() {
+    for enabled in [false, true] {
+        let root = tempfile::tempdir().unwrap();
+        let file = path(root.path());
+        let mut value = serde_json::to_value(UiPreferences::default()).unwrap();
+        value["schemaVersion"] = 2.into();
+        value["allowLanScoreCopy"] = enabled.into();
+        value["lanAccess"] = true.into();
+        std::fs::write(&file, serde_json::to_vec(&value).unwrap()).unwrap();
+        migrate(root.path()).unwrap();
+        let saved: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+        assert_eq!(saved["schemaVersion"], SCHEMA_VERSION);
+        assert!(saved.get("allowLanScoreCopy").is_none());
+        assert!(load(root.path()).unwrap().lan_access);
+    }
 }

@@ -3,6 +3,7 @@ import { packageLimits } from '@ossia/viewer/protocol';
 import { Copy, FileUp, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import { lanReader } from '../../components/lanAccess.ts';
 import type { useToasts } from '../../components/Toast.tsx';
 import { useI18n } from '../../i18n.tsx';
 import { formatBytes } from '../components/ui.tsx';
@@ -23,6 +24,7 @@ export function useScoreCopy(
   origin: string,
   notify: ReturnType<typeof useToasts>['show'],
   openLibrary?: () => void,
+  tlsRoot?: string,
 ) {
   const { t } = useI18n();
   const [dropTarget, setDropTarget] = useState<EventTarget | null>(null);
@@ -30,7 +32,11 @@ export function useScoreCopy(
   const [importing, setImporting] = useState(false);
   const [imported, setImported] = useState<{ documentId: string } | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
-  const [progress, setProgress] = useState<{ offset: number; total: number } | null>(null);
+  const [progress, setProgress] = useState<{
+    offset: number;
+    total: number;
+    remote: boolean;
+  } | null>(null);
   const active = useRef<AbortController | null>(null);
   const dragging = useRef(false);
   // The first instance poll may complete while a file is already being read.
@@ -46,32 +52,37 @@ export function useScoreCopy(
   useEffect(() => {
     function failure(error: unknown) {
       const message = describe(error);
-      const label =
-        message === 'score-copy-disabled'
-          ? 'scoreCopyDisabled'
-          : message === 'score-copy-expired'
-            ? 'scoreCopyExpired'
-            : message === 'score-copy-self'
-              ? 'scoreCopySelf'
-              : message === 'score-copy-incompatible' || message === 'unsupported score copy format'
-                ? 'scoreCopyIncompatible'
-                : message === 'score-copy-address'
-                  ? 'scoreCopyAddress'
-                  : null;
+      const errors = {
+        'score-copy-denied': 'scoreCopyDenied',
+        'score-copy-unauthorized': 'scoreCopyUnauthorized',
+        'score-copy-expired': 'scoreCopyExpired',
+        'score-copy-self': 'scoreCopySelf',
+        'score-copy-incompatible': 'scoreCopyIncompatible',
+        'unsupported score copy format': 'scoreCopyIncompatible',
+        'score-copy-address': 'scoreCopyAddress',
+        'score-copy-unavailable': 'scoreCopyUnavailable',
+        'score-copy-busy': 'scoreCopyBusy',
+      } as const;
+      const label = Object.hasOwn(errors, message) ? errors[message as keyof typeof errors] : null;
       notify(label ? t(label) : t('scoreCopyFailed', { message }), 'error');
     }
     function start(event: DragEvent) {
       if (!(event.target instanceof Element) || !event.dataTransfer) return;
       const card = event.target.closest<HTMLElement>('.score-card[draggable=true]');
       if (!card?.dataset.scoreId) return;
-      if (!instance) {
+      if (!instance || (lanReader && !tlsRoot)) {
         event.preventDefault();
         return;
       }
       dragging.current = true;
-      void offerScore(event.dataTransfer, native, instance, origin, card.dataset.scoreId).catch(
-        failure,
-      );
+      void offerScore(
+        event.dataTransfer,
+        native,
+        instance,
+        origin,
+        card.dataset.scoreId,
+        tlsRoot,
+      ).catch(failure);
       const bounds = card.getBoundingClientRect();
       const preview = scoreDragPreview(card);
       document.body.append(preview);
@@ -94,6 +105,7 @@ export function useScoreCopy(
       if (kind === 'text') return;
       event.preventDefault();
       const allowed =
+        !lanReader &&
         (kind === 'package' || (kind === 'score' && instance)) &&
         !active.current &&
         !dragging.current;
@@ -162,7 +174,7 @@ export function useScoreCopy(
       }
       if (!offer && scoreDropKind(event.dataTransfer, event.target) === 'text') return;
       event.preventDefault();
-      if (active.current) return;
+      if (lanReader || active.current) return;
       if (!offer && event.dataTransfer.types.includes('Files')) {
         if (dragging.current) return;
         const file = event.dataTransfer.files[0];
@@ -178,14 +190,14 @@ export function useScoreCopy(
       }
       const controller = new AbortController();
       active.current = controller;
-      let current = { offset: 0, total: 0 };
+      let current = { offset: 0, total: 0, remote: !!offer.ca };
       let visible = false;
       const timer = window.setTimeout(() => {
         visible = true;
         setProgress(current);
       }, 350);
       void receiveScore(native, offer, instance, controller.signal, (offset, total) => {
-        current = { offset, total };
+        current = { ...current, offset, total };
         if (visible) setProgress(current);
       })
         .then((result) => {
@@ -218,7 +230,7 @@ export function useScoreCopy(
       window.removeEventListener('pointerdown', end, true);
       window.removeEventListener('drop', drop, true);
     };
-  }, [native, instance, origin, t, notify, openLibrary]);
+  }, [native, instance, origin, t, notify, openLibrary, tlsRoot]);
   return {
     copied,
     imported,
@@ -241,7 +253,9 @@ export function useScoreCopy(
         )}
         {progress && (
           <div className="score-copy-progress" role="status">
-            <strong>{t('scoreCopying')}</strong>
+            <strong>
+              {t(progress.remote && !progress.total ? 'scoreCopyWaiting' : 'scoreCopying')}
+            </strong>
             <button type="button" aria-label={t('cancel')} onClick={() => active.current?.abort()}>
               <X aria-hidden="true" />
             </button>

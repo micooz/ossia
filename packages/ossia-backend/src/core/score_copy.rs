@@ -1,8 +1,10 @@
 //! Drag offers are short-lived and can be claimed by one receiver only.
 //! Temporary files keep both process and HTTP messages independent of score size.
+mod remote;
 use super::*;
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use ossia_engine::Cancellation;
+use remote::Remote;
 use std::{
     fs::File,
     io::{Read, Write},
@@ -16,9 +18,8 @@ const IDLE: Duration = Duration::from_secs(90);
 const MAX_SESSIONS: usize = 8;
 
 struct Outgoing {
-    allow_lan: bool,
     file: File,
-    owner: Option<(Uuid, Uuid, bool)>,
+    owner: Option<(Uuid, Uuid)>,
     total: u64,
     offset: u64,
 }
@@ -27,12 +28,11 @@ enum Session {
     Preparing(Cancellation),
     Sending(Outgoing),
     Receiving {
-        source: Uuid,
-        claim: Uuid,
-        lan: bool,
+        request: ScoreClaim,
+        remote: Option<Arc<Remote>>,
+        reading: bool,
         file: File,
         total: Option<u64>,
-        offset: u64,
     },
     Publishing(Cancellation),
     Finished(DocumentId, String),
@@ -96,41 +96,14 @@ impl Copies {
 }
 
 impl Runtime {
-    fn permits_copy(&self) -> Result<()> {
-        if !preferences::load(self.library.home())?.allow_lan_score_copy {
-            return Err(AppError::new(ErrorCode::Forbidden, "score-copy-disabled"));
-        }
-        Ok(())
-    }
-
     pub(crate) fn reap_copies(&self) {
-        if let Ok(mut sessions) = self.copies.sessions()
-            && !sessions.is_empty()
-            && self.permits_copy().is_err()
-        {
-            for (_, state) in sessions.values_mut() {
-                if let Session::Sending(out) = state {
-                    out.allow_lan = false;
-                }
-                if matches!(
-                    state,
-                    Session::Receiving { lan: true, .. }
-                        | Session::Sending(Outgoing {
-                            owner: Some((_, _, true)),
-                            ..
-                        })
-                ) {
-                    *state = Session::Closed;
-                }
-            }
-        }
+        drop(self.copies.sessions());
     }
 
     fn prepare_copy(&self, offer: ScoreOffer, id: DocumentId) -> Result<ScoreCopyResult> {
-        if offer.source.to_string() != self.local_info.instance_id {
+        if offer.source.to_string() != self.local_info.instance_id || offer.ca.is_some() {
             return Err(expired());
         }
-        let allow_lan = self.permits_copy().is_ok();
         let run = RunContext::new(IDLE);
         self.copies
             .reserve(offer.ticket, Session::Preparing(run.cancellation.clone()))?;
@@ -142,7 +115,6 @@ impl Runtime {
                 return Err(invalid("score copy too large"));
             }
             Ok(Outgoing {
-                allow_lan,
                 file,
                 total,
                 offset: 0,
@@ -166,16 +138,14 @@ impl Runtime {
         }
     }
 
-    /// Only the private local socket can set lan=false.
-    pub(crate) fn read_copy(&self, request: ScoreClaim, lan: bool) -> Result<Option<ScoreChunk>> {
+    /// Only the private local socket can read a locally prepared offer.
+    pub(crate) fn read_copy(&self, request: ScoreClaim) -> Result<Option<ScoreChunk>> {
         self.available()?;
         if request.offer.source.to_string() != self.local_info.instance_id
+            || request.offer.ca.is_some()
             || request.target == request.offer.source
         {
             return Err(expired());
-        }
-        if lan {
-            self.permits_copy()?;
         }
         let mut sessions = self.copies.sessions()?;
         let Some((at, slot)) = sessions.get_mut(&request.offer.ticket) else {
@@ -187,10 +157,7 @@ impl Runtime {
             Session::Failed(error) => return Err(error.clone()),
             _ => return Err(expired()),
         };
-        if lan && !out.allow_lan {
-            return Err(AppError::new(ErrorCode::Forbidden, "score-copy-disabled"));
-        }
-        let owner = (request.target, request.claim, lan);
+        let owner = (request.target, request.claim);
         if out.offset != request.offset || out.owner.is_some_and(|v| v != owner) {
             return Err(expired());
         }
@@ -218,26 +185,36 @@ impl Runtime {
             }
             ScoreCopyRequest::Cancel { ticket } => {
                 let mut sessions = self.copies.sessions()?;
+                let mut notify = None;
                 if let Some((_, slot)) = sessions.get_mut(&ticket)
                     && !matches!(slot, Session::Finished(..))
                 {
-                    if let Session::Preparing(token) | Session::Publishing(token) = slot {
-                        token.cancel();
+                    match slot {
+                        Session::Preparing(token) | Session::Publishing(token) => token.cancel(),
+                        Session::Receiving {
+                            remote: Some(peer),
+                            request,
+                            ..
+                        } => {
+                            notify = Some((peer.clone(), request.clone()));
+                        }
+                        _ => {}
                     }
                     *slot = Session::Closed;
                 }
+                drop(sessions);
+                if let Some((peer, request)) = notify {
+                    tokio::runtime::Handle::current().spawn(async move {
+                        peer.cancel(&request).await;
+                    });
+                }
                 Ok(ScoreCopyResult::Ready)
             }
-            ScoreCopyRequest::Receive { request } => self.receive_copy(request, None),
-            ScoreCopyRequest::Append { request, chunk } => self.receive_copy(request, Some(chunk)),
+            ScoreCopyRequest::Receive { request } => self.receive_copy(request),
         }
     }
 
-    fn receive_copy(
-        &self,
-        request: ScoreClaim,
-        relay: Option<ScoreChunk>,
-    ) -> Result<ScoreCopyResult> {
+    fn receive_copy(&self, request: ScoreClaim) -> Result<ScoreCopyResult> {
         if request.target.to_string() != self.local_info.instance_id {
             return Err(expired());
         }
@@ -245,59 +222,86 @@ impl Runtime {
             return Err(invalid("score-copy-self"));
         }
         let ticket = request.offer.ticket;
-        let lan = match self.copies.sessions()?.get(&ticket) {
-            Some((_, Session::Finished(id, title))) => {
-                return Ok(ScoreCopyResult::Copied {
-                    document_id: *id,
-                    title: title.clone(),
-                });
+        let new = {
+            let sessions = self.copies.sessions()?;
+            match sessions.get(&ticket) {
+                Some((_, Session::Finished(id, title))) => {
+                    return Ok(ScoreCopyResult::Copied {
+                        document_id: *id,
+                        title: title.clone(),
+                    });
+                }
+                Some((_, Session::Receiving { .. })) => false,
+                None if request.offset == 0 => true,
+                _ => return Err(expired()),
             }
-            Some((
+        };
+        if new {
+            let remote = request
+                .offer
+                .ca
+                .as_deref()
+                .map(|ca| Remote::new(&request.offer.origin, ca).map(Arc::new))
+                .transpose()?;
+            self.copies.reserve(
+                ticket,
+                Session::Receiving {
+                    request: request.clone(),
+                    remote,
+                    reading: false,
+                    file: tempfile::tempfile().map_err(storage)?,
+                    total: None,
+                },
+            )?;
+        }
+        // Bind every poll and block to the original address, certificate and
+        // claim. Only one read may advance the source file at a time.
+        let remote = {
+            let mut sessions = self.copies.sessions()?;
+            let (
                 _,
                 Session::Receiving {
-                    source,
-                    claim,
-                    lan,
-                    offset,
+                    request: bound,
+                    remote,
+                    reading,
                     ..
                 },
-            )) if *source == request.offer.source
-                && *claim == request.claim
-                && *offset == request.offset =>
-            {
-                Some(*lan)
-            }
-            None if request.offset == 0 && relay.is_none() => None,
-            _ => return Err(expired()),
-        };
-        let chunk = if let Some(chunk) = relay {
-            if lan != Some(true) {
+            ) = sessions.get_mut(&ticket).ok_or_else(expired)?
+            else {
+                return Err(expired());
+            };
+            if *bound != request || *reading {
                 return Err(expired());
             }
-            chunk
-        } else {
-            if lan == Some(true) {
-                return Err(expired());
-            }
-            let local = tokio::runtime::Handle::current().block_on(ipc::read_score_copy(&request));
-            match local {
-                Ok(Some(chunk)) => chunk,
-                Ok(None) => return Ok(ScoreCopyResult::Waiting),
-                Err(e) if e.code == ErrorCode::RuntimeUnavailable && lan.is_none() => {
-                    self.permits_copy()?;
-                    self.start_receiving(&request, true)?;
-                    return Ok(ScoreCopyResult::Relay);
-                }
-                Err(e) => return Err(e),
-            }
+            *reading = true;
+            remote.clone()
         };
-        if lan.is_none() {
-            self.start_receiving(&request, false)?;
+        let response = tokio::runtime::Handle::current().block_on(async {
+            match remote {
+                Some(peer) => peer.read(&request).await,
+                None => ipc::read_score_copy(&request).await,
+            }
+        });
+        let mut sessions = self.copies.sessions()?;
+        let (at, state) = sessions.get_mut(&ticket).ok_or_else(expired)?;
+        let Session::Receiving {
+            request: bound,
+            file,
+            total,
+            reading,
+            ..
+        } = state
+        else {
+            return Err(expired());
+        };
+        if *bound != request || !*reading {
+            return Err(expired());
         }
-        let is_lan = lan == Some(true);
-        if is_lan {
-            self.permits_copy()?;
-        }
+        *reading = false;
+        *at = Instant::now();
+        let Some(chunk) = response? else {
+            return Ok(ScoreCopyResult::Waiting);
+        };
         let bytes = STANDARD
             .decode(chunk.data)
             .map_err(|_| invalid("invalid score copy block"))?;
@@ -314,32 +318,14 @@ impl Runtime {
         {
             return Err(invalid("invalid score copy size"));
         }
-        let mut sessions = self.copies.sessions()?;
-        let (at, state) = sessions.get_mut(&ticket).ok_or_else(expired)?;
-        let Session::Receiving {
-            file,
-            total,
-            offset,
-            claim,
-            lan,
-            ..
-        } = state
-        else {
-            return Err(expired());
-        };
-        if *offset != request.offset
-            || *claim != request.claim
-            || *lan != is_lan
-            || *total.get_or_insert(chunk.total) != chunk.total
-        {
+        if *total.get_or_insert(chunk.total) != chunk.total {
             return Err(expired());
         }
         file.write_all(&bytes).map_err(storage)?;
-        *offset += bytes.len() as u64;
-        *at = Instant::now();
-        if *offset < chunk.total {
+        bound.offset += bytes.len() as u64;
+        if bound.offset < chunk.total {
             return Ok(ScoreCopyResult::Progress {
-                offset: *offset,
+                offset: bound.offset,
                 total: chunk.total,
             });
         }
@@ -353,9 +339,6 @@ impl Runtime {
         let copy = self
             .library
             .import_score_copy(&mut file, &run, context::validate_annotations, || {
-                if is_lan {
-                    self.permits_copy()?;
-                }
                 if !matches!(
                     self.copies.sessions()?.get(&ticket),
                     Some((_, Session::Publishing(_)))
@@ -389,18 +372,8 @@ impl Runtime {
         self.state().observed.insert(id, hash.clone());
         self.emit("document-created", Some(id), Some(hash), json!({}));
     }
-
-    fn start_receiving(&self, request: &ScoreClaim, lan: bool) -> Result<()> {
-        self.copies.reserve(
-            request.offer.ticket,
-            Session::Receiving {
-                source: request.offer.source,
-                claim: request.claim,
-                lan,
-                file: tempfile::tempfile().map_err(storage)?,
-                total: None,
-                offset: 0,
-            },
-        )
-    }
 }
+
+#[cfg(test)]
+#[path = "../../tests/core/score_copy.rs"]
+mod tests;

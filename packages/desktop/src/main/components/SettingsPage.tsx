@@ -9,6 +9,7 @@ import type {
   UiTheme,
 } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
+import { LanSettings, LibraryCode } from './LanDevices.tsx';
 import { Segmented, formatBytes } from './ui.tsx';
 
 export function SettingsPage({
@@ -28,7 +29,6 @@ export function SettingsPage({
   onExportLogs,
   onAutoCleanup,
   onLanAccess,
-  onLanScoreCopy,
   pendingLanAccess,
   onConfirmLanAccess,
   onCancelLanAccess,
@@ -53,7 +53,6 @@ export function SettingsPage({
   exportingLogs: boolean;
   onExportLogs: () => void;
   onAutoCleanup: (enabled: boolean) => void;
-  onLanScoreCopy: (enabled: boolean) => void;
   onLanAccess: (enabled: boolean) => void;
   pendingLanAccess: boolean | null;
   onConfirmLanAccess: () => void;
@@ -164,6 +163,13 @@ export function SettingsPage({
                 <span />
               </button>
             </div>
+          </div>
+        </section>
+        <section className="settings-group" aria-labelledby="sharing-title">
+          <h2 className="settings-group-title" id="sharing-title">
+            {t('sharing')}
+          </h2>
+          <div className="settings-list">
             <div className="settings-row">
               <div className="setting-copy">
                 <span className="setting-label">{t('lanAccess')}</span>
@@ -174,6 +180,7 @@ export function SettingsPage({
                   </span>
                 )}
               </div>
+              {preferences?.lanAccess && accessUrl && <LibraryCode url={accessUrl} />}
               <button
                 className="switch"
                 type="button"
@@ -186,23 +193,7 @@ export function SettingsPage({
                 <span />
               </button>
             </div>
-            <div className="settings-row">
-              <div className="setting-copy">
-                <span className="setting-label">{t('allowLanScoreCopy')}</span>
-                <span className="setting-note">{t('allowLanScoreCopyNote')}</span>
-              </div>
-              <button
-                className="switch"
-                type="button"
-                role="switch"
-                aria-label={t('allowLanScoreCopy')}
-                aria-checked={preferences?.allowLanScoreCopy ?? false}
-                disabled={disabled}
-                onClick={() => onLanScoreCopy(!preferences?.allowLanScoreCopy)}
-              >
-                <span />
-              </button>
-            </div>
+            {native && preferences?.lanAccess && runtimeRunning && <LanSettings />}
           </div>
           {pendingLanAccess !== null && (
             <div
