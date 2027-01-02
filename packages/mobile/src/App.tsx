@@ -34,7 +34,9 @@ export default function App() {
   const [score, setScore] = useState<Opened | null>(null);
   const [returning, setReturning] = useState(false);
   const leftReader = useRef(false);
-  const [pending, setPending] = useState<'scan' | 'open' | 'dialog' | 'close' | null>(null);
+  const [pending, setPending] = useState<'scan' | 'open' | 'download' | 'dialog' | 'close' | null>(
+    null,
+  );
   const busy = pending !== null || checking;
   const queue = useOfflineQueue(library);
   const updates = useScoreUpdates(score, busy, library.refresh);
@@ -60,7 +62,8 @@ export default function App() {
   }, [entries]);
 
   async function open(target: string | Entry, reconnect = false) {
-    setPending(form.dialog.current?.open ? 'dialog' : 'open');
+    const download = typeof target === 'string' || reconnect;
+    setPending(form.dialog.current?.open ? 'dialog' : download ? 'download' : 'open');
     leftReader.current = false;
     if (nativeLibrary) form.reset();
     library.clearCheck();
@@ -170,6 +173,7 @@ export default function App() {
         <NativeLibrary
           library={library}
           busy={busy}
+          downloading={pending === 'download'}
           reading={!!score}
           returning={returning}
           onReturn={leaveReader}
@@ -187,7 +191,7 @@ export default function App() {
           <LibraryPage
             library={library}
             busy={busy}
-            opening={pending === 'open'}
+            opening={pending === 'open' || pending === 'download'}
             progress={progress}
             scan={scan}
             open={open}

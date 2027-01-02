@@ -56,7 +56,7 @@ struct ScoreList: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(uiColor: .systemGroupedBackground))
         .overlay(alignment: .top) {
-            if state.busy && !state.reading && state.pairingCode == nil {
+            if !state.activity.isEmpty && !state.reading && state.pairingCode == nil {
                 HStack {
                     ProgressView().controlSize(.small)
                     Text(state.activity).font(.subheadline)

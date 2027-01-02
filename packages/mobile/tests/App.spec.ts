@@ -703,14 +703,27 @@ test('iOS routes native actions through the pinned reader and protects saved rev
   expect(calls.some(([name]) => name === 'open_saved')).toBe(false);
   await send('remove', second);
   await send('remove', { ...first, savedAt: 1 });
+  const busyStates = (start: number) =>
+    snapshots()
+      .slice(start)
+      .flatMap(([, args]) => {
+        const { state } = args as {
+          state: { busy: boolean; activity: string; navigating: boolean; rows: unknown };
+        };
+        return state.busy ? [state] : [];
+      });
+  const opening = snapshots().length;
   await send('open');
   await expect
     .poll(() => snapshots().at(-1)?.[1])
     .toMatchObject({ state: { repair: true, retryTitle: '练习曲' } });
   expect(calls.some(([name]) => name === 'clean_storage')).toBe(false);
+  expect(busyStates(opening)).toMatchObject([{ activity: '', navigating: true, rows: null }]);
+  const repairing = snapshots().length;
   await send('retry');
   await expect(page.locator('.mobile-reader')).toBeVisible();
   await expect.poll(() => snapshots().at(-1)?.[1]).toMatchObject({ state: { reading: true } });
+  expect(busyStates(repairing).map((state) => state.activity)).toContain('正在打开乐谱…');
   const surface = page.locator('.score-scroll');
   const touch = { pointerType: 'touch', pointerId: 1, button: 0, bubbles: true };
   await surface.dispatchEvent('pointerdown', { ...touch, clientX: 5 });
@@ -729,8 +742,26 @@ test('iOS routes native actions through the pinned reader and protects saved rev
   await expect.poll(() => snapshots().at(-1)?.[1]).toMatchObject({ state: { returning: true } });
   expect(calls.some(([name]) => name === 'close_score')).toBe(false);
   await expect(page.locator('.mobile-reader')).toBeVisible();
+  // Hold the native close until React has sent the intermediate locked state.
+  await page.evaluate(() => {
+    const record = window.recordCommand;
+    window.recordCommand = async (name, args) => {
+      await record(name, args);
+      if (name === 'close_score')
+        await new Promise<void>((resolve) => {
+          window.addEventListener('finish-close', () => resolve(), { once: true });
+        });
+    };
+  });
+  const closing = snapshots().length;
   await send('back');
   await expect(page.locator('.mobile-reader')).toHaveCount(0);
+  await expect
+    .poll(() => busyStates(closing))
+    .toMatchObject([{ activity: '', navigating: true, rows: null }]);
+  await send('open');
+  expect(calls.filter(([name]) => name === 'open_saved')).toHaveLength(1);
+  await page.evaluate(() => window.dispatchEvent(new Event('finish-close')));
   await expect
     .poll(() => snapshots().at(-1)?.[1])
     .toMatchObject({ state: { reading: false, busy: false } });

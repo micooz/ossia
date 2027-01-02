@@ -25,6 +25,7 @@ type Action =
 export function NativeLibrary({
   library,
   busy,
+  downloading,
   reading,
   returning,
   onReturn,
@@ -35,6 +36,7 @@ export function NativeLibrary({
 }: {
   library: ReturnType<typeof useLibrary>;
   busy: boolean;
+  downloading: boolean;
   reading: boolean;
   returning: boolean;
   onReturn: () => void;
@@ -153,7 +155,10 @@ export function NativeLibrary({
           return result.date;
       }
     }
+    // Keep the native list on its last complete snapshot through the local open/close.
+    const navigating = !reading && busy && !downloading && !connection.activity;
     const state = {
+      navigating,
       ...connection.state,
       language,
       reading,
@@ -162,7 +167,8 @@ export function NativeLibrary({
       canGoBack: reading && canGoBack,
       busy: busy || !!connection.activity,
       listFailed,
-      activity: connection.activity || t('opening'),
+      // Local navigation locks the list without presenting a progress overlay.
+      activity: connection.activity || (downloading ? t('opening') : ''),
       error: connection.error ?? form.error,
       canRetry: !!form.target || !!connection.retry,
       retryTitle: typeof form.target === 'object' ? title(form.target) : null,
@@ -173,7 +179,7 @@ export function NativeLibrary({
         failed: language === 'zh-CN' ? '操作失败' : 'Operation failed',
       },
       rows:
-        reading || !entries
+        reading || navigating || !entries
           ? null
           : Array.from(groupEditions(entries).values(), (group) => {
               const entry = group[0]!;

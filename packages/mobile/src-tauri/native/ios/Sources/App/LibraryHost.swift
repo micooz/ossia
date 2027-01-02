@@ -24,6 +24,9 @@ final class LibraryHost: NSObject, UINavigationControllerDelegate, UIGestureReco
         navigation = UINavigationController(rootViewController: library)
         super.init()
 
+        // The parked WebView can repaint while SwiftUI's translucent bars are visible.
+        navigation.view.backgroundColor = .systemGroupedBackground
+        library.view.backgroundColor = .systemGroupedBackground
         navigation.setNavigationBarHidden(true, animated: false)
         parent.addChild(navigation)
         navigation.view.frame = parent.view.bounds
@@ -46,6 +49,10 @@ final class LibraryHost: NSObject, UINavigationControllerDelegate, UIGestureReco
     }
 
     func update(_ state: LibraryState) {
+        // Disabling every SwiftUI button for a local open or close dims the entire
+        // visible list. Block input without publishing those intermediate snapshots.
+        library.view.isUserInteractionEnabled = !state.navigating && !(awaitingClose && state.reading)
+        if state.navigating { return }
         var next = state
         if state.reading { next.rows = model.state.rows }
         model.state = next
@@ -73,7 +80,7 @@ final class LibraryHost: NSObject, UINavigationControllerDelegate, UIGestureReco
 
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         let state = model.state
-        let velocity = edge.velocity(in: web)
+        let velocity = edge.velocity(in: navigation.view)
         return velocity.x > abs(velocity.y) && navigation.topViewController === reader
             && navigation.transitionCoordinator == nil
             && state.canGoBack && !state.busy && !state.returning
@@ -90,9 +97,9 @@ final class LibraryHost: NSObject, UINavigationControllerDelegate, UIGestureReco
     }
 
     @objc private func dragBack() {
-        guard let web else { return }
-        let width = max(web.bounds.width, 1)
-        let progress = min(1, max(0, edge.translation(in: web).x / width))
+        // The reader moves with the finger. Measure against the stationary navigation view.
+        let width = max(navigation.view.bounds.width, 1)
+        let progress = min(1, max(0, edge.translation(in: navigation.view).x / width))
         switch edge.state {
         case .began:
             interaction = UIPercentDrivenInteractiveTransition()
@@ -101,7 +108,7 @@ final class LibraryHost: NSObject, UINavigationControllerDelegate, UIGestureReco
         case .changed:
             interaction?.update(progress)
         case .ended:
-            let projected = progress + edge.velocity(in: web).x * 0.16 / width
+            let projected = progress + edge.velocity(in: navigation.view).x * 0.16 / width
             if projected > 0.5 && model.state.canGoBack {
                 interaction?.finish()
             } else {
@@ -142,6 +149,7 @@ final class LibraryHost: NSObject, UINavigationControllerDelegate, UIGestureReco
         if viewController === library && web?.superview === reader.view {
             parkWebView()
             if model.state.canGoBack {
+                library.view.isUserInteractionEnabled = false
                 awaitingClose = true
                 model.send("back")
             }
@@ -190,10 +198,13 @@ private final class ReaderPop: NSObject, UIViewControllerAnimatedTransitioning {
         } completion: { _ in
             let finished = !context.transitionWasCancelled
             shade.removeFromSuperview()
-            if !finished { library.removeFromSuperview() }
+            // Remove the outgoing view before resetting its transform. Otherwise
+            // UIKit can briefly composite it at the origin over the restored list.
+            if finished { reader.removeFromSuperview() }
+            else { library.removeFromSuperview() }
             library.transform = .identity
-            context.completeTransition(finished)
             reader.transform = .identity
+            context.completeTransition(finished)
         }
     }
 }

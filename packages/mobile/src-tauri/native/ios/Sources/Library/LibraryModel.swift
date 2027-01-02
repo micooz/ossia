@@ -10,7 +10,7 @@ struct LibraryRequest: Decodable {
 struct LibraryState: Decodable {
     let backEdge: CGFloat
     let canGoBack, returning, canRetry: Bool
-    let reading, busy, listFailed, repair: Bool
+    let reading, navigating, busy, listFailed, repair: Bool
     let activity, language: String
     let error, retryTitle, storageSize: String?
     let labels: [String: String]
