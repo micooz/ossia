@@ -282,7 +282,7 @@ fn validate_svg(bytes: &[u8]) -> Result<(), Error> {
                     let xmlns = tag.try_get_attribute("xmlns").map_err(|_| Error::Corrupt)?;
                     if root
                         || tag.name().as_ref() != "svg"
-                        || !xmlns.is_some_and(|a| a.value.as_ref() == "http://www.w3.org/2000/svg")
+                        || xmlns.is_none_or(|a| a.value.as_ref() != "http://www.w3.org/2000/svg")
                     {
                         return Err(Error::Corrupt);
                     }

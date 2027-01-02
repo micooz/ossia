@@ -204,9 +204,9 @@ pub(super) fn send(
     }
     if let Scope::Desktop(library) | Scope::Version(library) = scope {
         let mut values = response.headers().get_all(LIBRARY_HEADER).iter();
-        if !values
+        if values
             .next()
-            .is_some_and(|value| value == library.to_string().as_str())
+            .is_none_or(|value| value != library.to_string().as_str())
             || values.next().is_some()
         {
             return Err(Error::SourceChanged);
