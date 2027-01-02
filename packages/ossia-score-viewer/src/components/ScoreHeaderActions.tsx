@@ -2,7 +2,6 @@ import * as Popover from '@radix-ui/react-popover';
 import { MoreHorizontal } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type ReactNode, type ReactElement } from 'react';
 
-import { useTouchOnlyInput } from '../hooks/useTouchOnlyInput.ts';
 import { useI18n } from '../i18n.tsx';
 import { ScoreSettingsPanel, SettingsPanelContext } from './ScoreSettingsPanel.tsx';
 import { Button } from './ui/button.tsx';
@@ -10,6 +9,7 @@ import { TooltipHintsDisabled } from './ui/tooltip.tsx';
 
 export function ScoreHeaderActions({
   versionControl,
+  touchOnly,
   preferCompactVersion = false,
   actions,
   qrOpen,
@@ -17,6 +17,7 @@ export function ScoreHeaderActions({
   setOverflowOpen,
 }: {
   versionControl: ReactNode;
+  touchOnly: boolean;
   preferCompactVersion?: boolean;
   actions: ReactElement[];
   qrOpen: boolean;
@@ -56,7 +57,6 @@ export function ScoreHeaderActions({
     preferCompactVersion && rightWidth < versionLabelWidth + 2 * actionWidth
       ? actionWidth
       : versionLabelWidth;
-  const touchOnly = useTouchOnlyInput();
   const visibleActions = !versionControl
     ? actions.length
     : rightWidth >= (touchOnly ? actionWidth : versionLabelWidth) + actionWidth * 4

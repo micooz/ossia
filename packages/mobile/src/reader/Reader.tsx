@@ -1,14 +1,10 @@
-import { ScoreFeatureToolbar } from '@ossia/viewer/components/ScoreFeatureToolbar.tsx';
 import { ScoreHeader } from '@ossia/viewer/components/ScoreHeader.tsx';
+import { ScoreReader } from '@ossia/viewer/components/ScoreReader.tsx';
 import { ScoreWorkspace } from '@ossia/viewer/components/ScoreWorkspace.tsx';
 import { Button } from '@ossia/viewer/components/ui/button.tsx';
 import { TooltipProvider } from '@ossia/viewer/components/ui/tooltip.tsx';
 import { ScoreAppearance } from '@ossia/viewer/hooks/ScoreAppearance.tsx';
-import { useModalGestureLock } from '@ossia/viewer/hooks/useModalGestureLock.ts';
-import { useScoreFullscreen } from '@ossia/viewer/hooks/useScoreFullscreen.ts';
-import { useScoreInteraction } from '@ossia/viewer/hooks/useScoreInteraction.ts';
-import { useScorePlayback } from '@ossia/viewer/hooks/useScorePlayback.ts';
-import { useScoreViewMemory } from '@ossia/viewer/hooks/useScoreViewMemory.ts';
+import { useScoreReader } from '@ossia/viewer/hooks/useScoreReader.ts';
 import type { UiLanguage } from '@ossia/viewer/protocol';
 import { ScoreAudio } from '@ossia/viewer/scoreAudio.ts';
 import { ChevronLeft } from 'lucide-react';
@@ -52,40 +48,31 @@ export function Reader({
   );
   const [audio] = useState(() => new ScoreAudio(audioBase));
   const { settings, save, progress, error } = useMobileSettings(score);
-  const view = useScoreViewMemory(entry.id, score.render.renderKey);
   const [failed, setFailed] = useState(false);
   const onError = useCallback(() => setFailed(true), []);
-  const playback = useScorePlayback(
+  const marks = useMarks(score);
+  const { tools, playback, fullscreen, workspace } = useScoreReader({
     api,
     render,
+    documentId: entry.id,
+    versionId: score.render.renderKey,
     viewKey,
-    viewKey,
+    tempoKey: viewKey,
     playable,
-    onError,
     settings,
-    undefined,
     audio,
-  );
-  useAudioInterruption(audio, playback);
-  useEffect(() => () => audio.dispose(), [audio]);
-  useModalGestureLock();
-  const fullscreen = useScoreFullscreen();
-  const marks = useMarks(score);
-  const [annotationMode, setAnnotationMode] = useState(false);
-  const tools = useScoreInteraction({
-    playback,
-    playbackEnabled: playback.available,
-    fullscreen,
+    onError,
+    gestureScope: 'score',
     drawingAvailable: marks.controller.ready,
     annotationAvailable: marks.controller.ready && !entry.archived,
-    annotationMode,
-    setAnnotationMode,
   });
-  const toolbar = <ScoreFeatureToolbar editing={false} {...tools.toolbar} />;
+  useAudioInterruption(audio, playback);
+  useEffect(() => () => audio.dispose(), [audio]);
   return (
     <TooltipProvider>
       <ScoreAppearance documentId={entry.id}>
-        <main
+        <ScoreReader
+          tools={tools}
           onPointerDownCapture={(event) => {
             // UIKit recognizes the swipe after movement. Do not start a second pan underneath it.
             if (
@@ -96,14 +83,22 @@ export function Reader({
               event.target.closest('.score-scroll')
             ) {
               event.stopPropagation();
-              return;
             }
-            tools.onPointerDownCapture(event);
           }}
-          className="score-app ossia-viewer mobile-reader"
-          tabIndex={-1}
-        >
-          {!fullscreen.active && (
+          className="ossia-viewer mobile-reader"
+          notice={status(
+            <>
+              {score.marks !== undefined && <MarkStatus state={marks} />}
+              {failed && (
+                <span role="alert">
+                  {zh
+                    ? '无法读取此设备乐谱资源，请重新扫描乐谱二维码。'
+                    : 'Cannot read the saved score resources. Scan the score QR code again.'}
+                </span>
+              )}
+            </>,
+          )}
+          header={(toolbar) => (
             <ScoreHeader
               mode="mobile"
               versionControl={!marks.saving && !marks.failed && versionControl}
@@ -176,43 +171,18 @@ export function Reader({
               {toolbar}
             </ScoreHeader>
           )}
+        >
           <ScoreWorkspace
             pageRecovery={t('pageRecovery')}
-            notice={status(
-              <>
-                {score.marks !== undefined && <MarkStatus state={marks} />}
-                {failed && (
-                  <span role="alert">
-                    {zh
-                      ? '无法读取此设备乐谱资源，请重新扫描乐谱二维码。'
-                      : 'Cannot read the saved score resources. Scan the score QR code again.'}
-                  </span>
-                )}
-              </>,
-            )}
-            playback={playback}
-            toolbar={fullscreen.active && toolbar}
             documentTitle={title}
             canAudition={playback.available}
-            annotate={tools.annotationActive}
-            onAnnotationClose={() => setAnnotationMode(false)}
             annotations={marks.marks.annotations}
             onAnnotationsChange={marks.annotate}
             onClearAnnotations={() => marks.annotate([])}
             drawing={marks.controller}
-            {...tools.options}
-            api={api}
-            render={render}
-            viewKey={viewKey}
-            layout={view.layout}
-            onLayoutChange={view.setLayout}
-            zoom={view.zoom}
-            onZoomChange={view.setZoom}
-            initialPan={view.initialPan}
-            onPanChange={view.savePan}
-            onResourceError={onError}
+            {...workspace}
           />
-        </main>
+        </ScoreReader>
       </ScoreAppearance>
     </TooltipProvider>
   );

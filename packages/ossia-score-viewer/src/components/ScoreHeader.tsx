@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState, type ComponentProps, type ReactNode } from 'react';
 
+import { useTouchOnlyInput } from '../hooks/useTouchOnlyInput.ts';
 import { ScoreExportButton } from './ScoreExportButton.tsx';
 import { ScoreHeaderActions } from './ScoreHeaderActions.tsx';
 import { ScoreHelpDialog } from './ScoreHelpDialog.tsx';
@@ -37,6 +38,7 @@ export function ScoreHeader({
   const [overflowOpen, setOverflowOpen] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const touchOnly = useTouchOnlyInput();
   const published = mode === 'published';
   const available = comparisonActions ? undefined : actions;
   const qrUrl = available?.qrUrl;
@@ -81,6 +83,10 @@ export function ScoreHeader({
     <>
       <header
         className="bar score-topbar"
+        data-stack-tools={
+          (!comparisonActions && (touchOnly || !!scoreInfo || mode === 'mobile')) || undefined
+        }
+        data-version={!!versionControl || undefined}
         data-score-info={scoreInfo ? true : undefined}
         data-comparing={comparisonActions ? true : undefined}
       >
@@ -94,6 +100,7 @@ export function ScoreHeader({
         ) : (
           <ScoreHeaderActions
             versionControl={versionControl}
+            touchOnly={touchOnly}
             preferCompactVersion={!!scoreInfo}
             actions={buttons}
             qrOpen={qrOpen}

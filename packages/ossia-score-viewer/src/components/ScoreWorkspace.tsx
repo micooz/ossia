@@ -39,8 +39,6 @@ type WorkspaceProps = Pick<
   documentTitle: string;
   onClearAnnotations?: () => void;
   canAudition?: boolean;
-  toolbar?: ReactNode;
-  notice?: ReactNode;
   placeholder?: ReactNode;
   children?: ReactNode;
 };
@@ -51,8 +49,6 @@ export function ScoreWorkspace({
   documentTitle,
   onClearAnnotations,
   canAudition = true,
-  toolbar,
-  notice,
   placeholder,
   children,
   render,
@@ -61,9 +57,7 @@ export function ScoreWorkspace({
   const annotationCount = view.annotations?.length ?? 0;
   return (
     <div className="score-workspace">
-      {toolbar}
       <PlaybackIndicators playback={playback} hideSounds={view.annotate || annotationCount > 0} />
-      {notice}
       {onClearAnnotations && (
         <ScoreAnnotationBadge
           documentTitle={documentTitle}

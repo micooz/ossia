@@ -1,3 +1,4 @@
+import { ScoreNotice } from '@ossia/viewer/components/ScoreFeedback.tsx';
 import { translate } from '@ossia/viewer/i18n.tsx';
 import { soundNames, soundReasons } from '@ossia/viewer/sounds.ts';
 import { Check, CheckCheck, CircleAlert, Clock3 } from 'lucide-react';
@@ -88,13 +89,12 @@ export function ReaderNotice({
     );
   }
   return (
-    <div
+    <ScoreNotice
       className="offline-status"
-      role="status"
-      data-updated={(update === 'updated' && !issues.length) || undefined}
+      transient={(update === 'updated' && !issues.length) || undefined}
     >
       {children}
       {tips.length > 0 && <span className="offline-detail">{[...new Set(tips)].join(' ')}</span>}
-    </div>
+    </ScoreNotice>
   );
 }

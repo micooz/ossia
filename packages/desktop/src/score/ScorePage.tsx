@@ -1,4 +1,5 @@
-import { ScoreFeatureToolbar } from '@ossia/viewer/components/ScoreFeatureToolbar.tsx';
+import { ScoreNotice } from '@ossia/viewer/components/ScoreFeedback.tsx';
+import { ScoreReader } from '@ossia/viewer/components/ScoreReader.tsx';
 import { TooltipProvider } from '@ossia/viewer/components/ui/tooltip.tsx';
 import { describe } from '@ossia/viewer/errors.ts';
 import { ScoreAppearance } from '@ossia/viewer/hooks/ScoreAppearance.tsx';
@@ -450,51 +451,60 @@ function ScoreApp({
     annotationAvailable ||
     (viewingVersion && connected && !working) ||
     fullscreen.active;
-  const featureToolbar =
-    !compareVersion && showFeatureToolbar ? (
-      <ScoreFeatureToolbar
-        {...tools.toolbar}
+  return (
+    <ScoreAppearance documentId={memory ? (documentId ?? null) : null} store={memory?.store}>
+      <ScoreReader
+        tools={tools}
+        className="app"
+        showTools={!compareVersion && !!showFeatureToolbar}
         editing={agentEditing}
         onRestoreVersion={
           !lanReader && viewingVersion ? () => requestRestore(viewingVersion) : undefined
         }
-        onStylusOnly={(enabled) => {
-          tools.toolbar.onStylusOnly(enabled);
-          toast.show(enabled ? t('drawingStylusEnabled') : t('drawingTouchEnabled'));
-        }}
-      />
-    ) : null;
-  return (
-    <ScoreAppearance documentId={memory ? (documentId ?? null) : null} store={memory?.store}>
-      <main
-        className={`app score-app${fullscreen.active ? ' is-fullscreen' : ''}`}
-        tabIndex={-1}
-        onPointerDownCapture={tools.onPointerDownCapture}
+        onStylusOnly={(enabled) =>
+          toast.show(enabled ? t('drawingStylusEnabled') : t('drawingTouchEnabled'))
+        }
+        notice={
+          doc &&
+          !notFound &&
+          !compareVersion &&
+          drawing.error && (
+            <ScoreNotice>
+              <span role="alert">
+                <button type="button" className="score-drawing-error" onClick={drawing.retry}>
+                  {t('drawingSaveFailed')}
+                </button>
+              </span>
+            </ScoreNotice>
+          )
+        }
+        header={(toolbar) => (
+          <ScorePageHeader
+            api={api}
+            doc={doc}
+            notFound={notFound}
+            versions={state.versions}
+            draftAvailable={draftAvailable}
+            historyVersion={historyVersion}
+            comparison={comparison}
+            compareVersion={compareVersion}
+            render={render ?? null}
+            documentHint={documentHint}
+            exportVersionId={exportVersionId}
+            onSelectDocument={selectDocument}
+            onViewVersion={selectVersion}
+            onCompare={selectComparison}
+            onClearNotice={() => setNotice('')}
+            featureToolbar={toolbar}
+            drawing={drawing}
+            webBaseUrl={state.status?.runtime.webBaseUrl ?? null}
+            scoreSettings={scoreSettings}
+            settingsPlayback={settingsPlayback}
+            onError={onError}
+            onRefreshVersions={refresh}
+          />
+        )}
       >
-        <ScorePageHeader
-          api={api}
-          doc={doc}
-          notFound={notFound}
-          versions={state.versions}
-          draftAvailable={draftAvailable}
-          historyVersion={historyVersion}
-          comparison={comparison}
-          compareVersion={compareVersion}
-          render={render ?? null}
-          documentHint={documentHint}
-          exportVersionId={exportVersionId}
-          onSelectDocument={selectDocument}
-          onViewVersion={selectVersion}
-          onCompare={selectComparison}
-          onClearNotice={() => setNotice('')}
-          featureToolbar={fullscreen.active ? null : featureToolbar}
-          drawing={drawing}
-          webBaseUrl={state.status?.runtime.webBaseUrl ?? null}
-          scoreSettings={scoreSettings}
-          settingsPlayback={settingsPlayback}
-          onError={onError}
-          onRefreshVersions={refresh}
-        />
         <EditorWorkspace
           draftHint={documentHint}
           api={api}
@@ -531,7 +541,6 @@ function ScoreApp({
           onPanChange={savePan}
           showHitBoxes={showHitBoxes}
           debugAgentRing={debugFlags.has('ring')}
-          featureToolbar={fullscreen.active ? featureToolbar : null}
           drawing={drawing}
           {...tools.options}
         />
@@ -541,7 +550,7 @@ function ScoreApp({
           onConfirm={() => void restore()}
         />
         <ToastRegion toasts={toast.toasts} onDismiss={toast.dismiss} />
-      </main>
+      </ScoreReader>
     </ScoreAppearance>
   );
 }

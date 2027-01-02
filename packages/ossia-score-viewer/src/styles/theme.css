@@ -188,6 +188,7 @@ code {
   color: var(--warn);
 }
 .score-app {
+  container: reader / inline-size;
   position: relative;
   block-size: 100dvh;
   min-block-size: 100dvh;
@@ -209,9 +210,18 @@ code {
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 34%, transparent);
   }
 }
-.score-app.is-fullscreen .score-topbar {
-  display: none;
+.score-reader {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  background: var(--score-bed);
 }
+
+.score-reader:has(> header) {
+  background: linear-gradient(
+    var(--topbar-bg-top) env(safe-area-inset-top),
+    var(--score-bed) env(safe-area-inset-top)
+  );
+}
+
 .bar {
   display: flex;
   align-items: center;

@@ -132,6 +132,7 @@
   }
 }
 .score-empty {
+  overflow-wrap: anywhere;
   flex: 1 1 auto;
   min-block-size: 0;
   display: flex;
@@ -184,4 +185,68 @@
 }
 .not-found a {
   color: var(--accent-text);
+}
+
+.score-notice {
+  overflow-wrap: anywhere;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  padding: 6px 16px;
+  max-block-size: 24dvh;
+  overflow: auto;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  border-block-end: 1px solid var(--rule);
+  text-wrap: pretty;
+}
+
+.score-notice:empty {
+  display: none;
+}
+
+.score-notice [role='alert'] {
+  color: var(--bad);
+}
+
+.score-notice button {
+  min-height: 36px;
+  color: var(--accent-text);
+}
+
+.score-reader-notice {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+}
+/* The pen palette hangs below the toolbar and must not cover a recovery action. */
+.score-app:has(.score-drawing-options)
+  .score-reader-notice:has(.score-notice:not([data-transient]), [role='alert'], button) {
+  order: -1;
+}
+/* A background update must not move the score during playback. */
+.score-notice[data-transient]:not(:has([role='alert'], button)) {
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  align-self: center;
+  max-width: 90%;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  pointer-events: none;
+}
+
+.score-notice > p {
+  margin: 0;
+}
+.viewer-message {
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
 }

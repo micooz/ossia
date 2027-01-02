@@ -79,12 +79,6 @@
     padding: 1rem 2rem 2.8rem;
   }
 }
-@media (max-width: 680px) {
-  .score-topbar {
-    /* Expand gradually so the version label keeps its space as the window grows. */
-    column-gap: clamp(0.15rem, calc(25vw - 9.2rem), 0.75rem);
-  }
-}
 @media (hover: none) {
   .score-title-copy {
     display: none;
@@ -189,4 +183,63 @@
 }
 .export-preview-error p {
   margin: 0;
+}
+
+.score-document-controls .score-title-selector,
+.score-title-selector .score-title-trigger {
+  inline-size: 100%;
+}
+.score-title-selector .score-title-trigger {
+  justify-content: flex-start;
+}
+.score-topbar .score-loop-hint {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+@container reader (max-width: 680px) {
+  .score-topbar {
+    column-gap: clamp(0.15rem, calc(25cqi - 9.2rem), 0.75rem);
+  }
+}
+@container reader (max-width: 800px) {
+  .score-topbar[data-stack-tools] {
+    grid-template-columns: minmax(0, 1fr) 144px;
+    column-gap: 4px;
+    padding: 0.5rem 0.75rem;
+  }
+  .score-topbar[data-stack-tools][data-version] {
+    grid-template-columns: minmax(0, 1fr) clamp(144px, 50cqi, 248px);
+  }
+  .score-topbar[data-stack-tools][data-score-info] {
+    grid-template-columns: minmax(0, 1fr) clamp(108px, 100% - 260px, 248px);
+  }
+  .score-topbar[data-stack-tools] .topbar-right {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .score-topbar[data-stack-tools] .score-feature-slot {
+    grid-area: 2/1/3/-1;
+  }
+  .score-topbar[data-stack-tools] .score-loop-hint {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+  .score-title-trigger:only-child {
+    padding-inline: 0;
+  }
+  .score-title-trigger:only-child .score-title-menu-icon {
+    display: none;
+  }
+}
+@container reader (max-width: 359px) {
+  .score-feature-toolbar {
+    gap: 2px;
+  }
+  .score-topbar[data-stack-tools] .score-feature-toggle,
+  .score-feature-toolbar.is-floating .score-feature-toggle {
+    min-inline-size: 0;
+    inline-size: calc((100cqi - 64px) / 7);
+  }
 }

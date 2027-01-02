@@ -1,15 +1,3 @@
-.mobile-reader {
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
-  background: var(--score-bed);
-}
-
-.mobile-reader:has(> header) {
-  background: linear-gradient(
-    var(--topbar-bg-top) env(safe-area-inset-top),
-    var(--score-bed) env(safe-area-inset-top)
-  );
-}
-
 .mobile-reader .score-document-controls h1 {
   margin: 0;
   flex: 1;
@@ -34,35 +22,8 @@
   color: var(--accent-text);
 }
 
-.mobile-reader > header .score-loop-hint {
-  left: auto;
-  right: 0;
-  transform: none;
-}
-
 .score-settings-panel [role='alert'] {
   color: var(--bad);
-}
-
-@media (max-width: 800px) {
-  .mobile-reader.ossia-viewer .score-topbar {
-    grid-template-columns: minmax(0, 1fr) 9.6rem;
-    column-gap: 4px;
-  }
-
-  .mobile-reader .score-title-trigger {
-    padding-inline: 0;
-  }
-
-  .mobile-reader .score-title-menu-icon {
-    display: none;
-  }
-
-  .mobile-reader > header .score-loop-hint {
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-  }
 }
 
 .mark-status {
@@ -127,88 +88,6 @@
   height: 20dvh;
   background: white;
   margin: 10px auto;
-}
-
-@media (max-width: 359px) {
-  .mobile-reader .score-feature-toolbar {
-    gap: 2px;
-  }
-  .mobile-reader .score-feature-toolbar .score-feature-toggle {
-    min-inline-size: 0;
-    inline-size: calc((100vw - 64px) / 7);
-  }
-}
-
-/* The reader already insets the workspace. Reserve the toolbar's actual height
-   so the first system stays reachable at every zoom level. */
-.mobile-reader .score-feature-toolbar.is-floating {
-  position: relative;
-  inset: auto;
-  transform: none;
-  flex: none;
-  align-self: center;
-  margin-block: 4px;
-  max-inline-size: 100%;
-}
-
-.mobile-reader .score-title-selector,
-.mobile-reader .score-title-trigger {
-  inline-size: 100%;
-}
-
-.mobile-reader .score-title-trigger {
-  justify-content: flex-start;
-}
-
-.mobile-reader .score-title-label {
-  flex: 0 1 auto;
-}
-
-.offline-status {
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 4px 12px;
-  padding: 6px 16px;
-  max-block-size: 24dvh;
-  overflow: auto;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--ink);
-  background: var(--paper);
-  border-block-end: 1px solid var(--rule);
-  text-wrap: pretty;
-}
-
-.offline-status:empty {
-  display: none;
-}
-
-.offline-status [role='alert'] {
-  color: var(--bad);
-}
-
-.offline-status button {
-  min-height: 36px;
-  color: var(--accent-text);
-}
-
-/* A background update must not move the score during playback. */
-.offline-status[data-updated]:not(:has(.mark-status, [role='alert'])) {
-  position: absolute;
-  z-index: 3;
-  top: 8px;
-  align-self: center;
-  max-width: 90%;
-  border: 1px solid var(--rule);
-  border-radius: 14px;
-  pointer-events: none;
-}
-
-.score-feature-toolbar.is-floating ~ .offline-status[data-updated] {
-  top: 72px;
 }
 
 .score-settings-panel > p,

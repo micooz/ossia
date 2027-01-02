@@ -1,9 +1,10 @@
+import { ScoreEmptyState } from '@ossia/viewer/components/ScoreFeedback.tsx';
 import { ScoreHeader } from '@ossia/viewer/components/ScoreHeader.tsx';
 import { ScoreLoading } from '@ossia/viewer/components/ScoreLoading.tsx';
 import { ScoreWorkspace } from '@ossia/viewer/components/ScoreWorkspace.tsx';
 import { Button } from '@ossia/viewer/components/ui/button.tsx';
 import { TooltipHint } from '@ossia/viewer/components/ui/tooltip.tsx';
-import { FileMusic, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import type { ComponentProps, ReactNode, RefObject } from 'react';
 
 import { lanReader } from '../../components/lanAccess.ts';
@@ -221,7 +222,6 @@ interface EditorWorkspaceProps extends Pick<
   onAnnotationMode: (mode: boolean) => void;
   showHitBoxes: boolean;
   debugAgentRing: boolean;
-  featureToolbar: ReactNode;
   drawing: DrawingController;
 }
 
@@ -248,7 +248,6 @@ export function EditorWorkspace({
   onAnnotationMode,
   showHitBoxes,
   debugAgentRing,
-  featureToolbar,
   drawing,
   ...view
 }: EditorWorkspaceProps) {
@@ -276,7 +275,6 @@ export function EditorWorkspace({
   const engraving = historyError ? null : playback.render;
   return (
     <ScoreWorkspace
-      toolbar={featureToolbar}
       api={api}
       documentTitle={doc.title}
       playback={playback}
@@ -297,30 +295,15 @@ export function EditorWorkspace({
         onAnnotationsChange: selection.setAnnotations,
         showHitBoxes,
       })}
-      notice={
-        drawing.error && (
-          <button type="button" className="score-drawing-error" onClick={drawing.retry}>
-            {t('drawingSaveFailed')}
-          </button>
-        )
-      }
       placeholder={
         historyError ? (
-          <p className="error" role="alert">
-            {historyError}
-          </p>
+          <ScoreEmptyState error title={historyError} />
         ) : historyVersion ? (
           <ScoreLoading label={t('loadingHistoryScore')} />
         ) : renderPending || render ? (
           <ScoreLoading label={t('loadingLatestDraft')} />
         ) : (
-          <section className="score-empty">
-            <div className="score-empty-icon" aria-hidden="true">
-              <FileMusic size={28} strokeWidth={1.5} />
-            </div>
-            <h2>{t('noRenderTitle')}</h2>
-            <p>{t('noRenderBody')}</p>
-          </section>
+          <ScoreEmptyState title={t('noRenderTitle')} detail={t('noRenderBody')} />
         )
       }
     />

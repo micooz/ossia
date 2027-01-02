@@ -9,7 +9,7 @@ export function ScoreLoading({ label }: { label: string }) {
   }, []);
   if (!visible) return null;
   return (
-    <div className="score-loading-state">
+    <div className="score-loading-state" role="status">
       <div className="score-loading-melody" aria-hidden="true">
         <span className="score-loading-note">♪</span>
         <span className="score-loading-note">♫</span>

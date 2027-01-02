@@ -234,15 +234,6 @@
     inset: -8px 0 -7px;
   }
 }
-@media (pointer: coarse) and (max-width: 480px) {
-  .score-topbar:not([data-comparing]) .score-feature-slot {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-  .score-topbar .topbar-right {
-    grid-row: 1;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   .tempo-trigger svg {
     transform-origin: 50% 75%;

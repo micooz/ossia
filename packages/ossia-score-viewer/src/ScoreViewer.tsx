@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { PublishedHeader, type PublishedControls } from './components/PublishedHeader.tsx';
-import { ScoreFeatureToolbar } from './components/ScoreFeatureToolbar.tsx';
+import { ScoreNotice } from './components/ScoreFeedback.tsx';
+import { ScoreReader } from './components/ScoreReader.tsx';
 import { ScoreWorkspace } from './components/ScoreWorkspace.tsx';
 import { TooltipProvider } from './components/ui/tooltip.tsx';
 import { describe } from './errors.ts';
@@ -9,12 +10,8 @@ import type { UiLanguage } from './generated/protocol.ts';
 import { ScoreAppearance, useScoreAppearance } from './hooks/ScoreAppearance.tsx';
 import { useLocalAnnotations } from './hooks/useLocalAnnotations.ts';
 import { useLocalDrawing } from './hooks/useLocalDrawing.ts';
-import { useModalGestureLock } from './hooks/useModalGestureLock.ts';
 import { usePublishedReverb } from './hooks/usePublishedReverb.ts';
-import { useScoreFullscreen } from './hooks/useScoreFullscreen.ts';
-import { useScoreInteraction } from './hooks/useScoreInteraction.ts';
-import { useScorePlayback } from './hooks/useScorePlayback.ts';
-import { useScoreViewMemory } from './hooks/useScoreViewMemory.ts';
+import { useScoreReader } from './hooks/useScoreReader.ts';
 import { I18nProvider, translate } from './i18n.tsx';
 import { ScoreAudio } from './scoreAudio.ts';
 import { geometryFingerprint, type ScoreMemorySnapshot } from './scoreMemory.ts';
@@ -100,23 +97,23 @@ function Player({
   const viewKey = id + ':' + score.revision;
   const { controller, failed } = useLocalDrawing(viewKey);
   const local = useLocalAnnotations(viewKey);
-  const [annotationMode, setAnnotationMode] = useState(false);
-  useModalGestureLock('dialog');
-  const view = useScoreViewMemory(id, score.revision);
-  const fullscreen = useScoreFullscreen();
   const [audio] = useState(() => new ScoreAudio(score.audioBase));
   const reverb = usePublishedReverb(id);
-  const playback = useScorePlayback(
-    score,
-    score.render,
-    id,
+  const { tools, playback, view, workspace } = useScoreReader({
+    api: score,
+    render: score.render,
+    documentId: id,
+    versionId: score.revision,
     viewKey,
-    true,
-    onError,
-    { revision: 0, instruments: {}, reverb: reverb.value },
-    undefined,
+    tempoKey: id,
+    playable: true,
     audio,
-  );
+    onError,
+    gestureScope: 'dialog',
+    settings: { revision: 0, instruments: {}, reverb: reverb.value },
+    drawingAvailable: controller.ready,
+    annotationAvailable: true,
+  });
   useEffect(() => () => audio.dispose(), [audio]);
   const { loop } = playback;
   const { minimap } = useScoreAppearance();
@@ -157,79 +154,57 @@ function Player({
     minimap,
     loop,
   ]);
-  const tools = useScoreInteraction({
-    playback,
-    playbackEnabled: playback.available,
-    fullscreen,
-    drawingAvailable: controller.ready,
-    annotationAvailable: true,
-    annotationMode,
-    setAnnotationMode,
-  });
-  const toolbar = <ScoreFeatureToolbar editing={false} {...tools.toolbar} />;
   const zh = locale === 'zh-CN';
   return (
-    <main
-      className={'app score-app ossia-viewer' + (fullscreen.active ? ' is-fullscreen' : '')}
-      tabIndex={-1}
-      onPointerDownCapture={tools.onPointerDownCapture}
-    >
-      <PublishedHeader
-        {...controls}
-        score={score}
-        annotations={local.annotations}
-        strokes={controller.drawing.strokes}
-        systems={playback.timeline?.systems}
-        reverb={reverb}
-        parts={playback.timeline?.parts ?? (playback.phase === 'loading' ? null : [])}
-        onError={onError}
-      >
-        {!fullscreen.active && toolbar}
-      </PublishedHeader>
-      <ScoreWorkspace
-        pageRecovery={translate(locale, 'publishedPageRecovery')}
-        playback={playback}
-        toolbar={fullscreen.active && toolbar}
-        documentTitle={score.title[zh ? 'zh' : 'en']}
-        onClearAnnotations={() => local.save([])}
-        notice={
-          <>
-            {error && (
-              <button className="viewer-error" role="alert" onClick={() => setError('')}>
+    <ScoreReader
+      tools={tools}
+      className="app ossia-viewer"
+      notice={
+        <ScoreNotice>
+          {error && (
+            <span role="alert">
+              <button type="button" onClick={() => setError('')}>
                 {zh ? '加载失败' : 'Loading failed'} · {error} ×
               </button>
-            )}
-            {(failed || local.failed) && !error && (
-              <p className="viewer-error" role="alert">
-                {failed && (zh ? '无法在本地保存笔迹。' : 'Cannot save drawings locally. ')}
-                {local.failed &&
-                  (zh ? '无法在本地保存标注。' : 'Cannot save annotations locally. ')}
-                {zh
-                  ? '关闭或刷新页面后，未保存的更改将丢失。'
-                  : 'Unsaved changes will be lost when you close or reload this page.'}
-              </p>
-            )}
-          </>
-        }
-        annotate={annotationMode}
-        onAnnotationClose={() => setAnnotationMode(false)}
+            </span>
+          )}
+          {(failed || local.failed) && !error && (
+            <p role="alert">
+              {failed && (zh ? '无法在本地保存笔迹。' : 'Cannot save drawings locally. ')}
+              {local.failed && (zh ? '无法在本地保存标注。' : 'Cannot save annotations locally. ')}
+              {zh
+                ? '关闭或刷新页面后，未保存的更改将丢失。'
+                : 'Unsaved changes will be lost when you close or reload this page.'}
+            </p>
+          )}
+        </ScoreNotice>
+      }
+      header={(toolbar) => (
+        <PublishedHeader
+          {...controls}
+          score={score}
+          annotations={local.annotations}
+          strokes={controller.drawing.strokes}
+          systems={playback.timeline?.systems}
+          reverb={reverb}
+          parts={playback.timeline?.parts ?? (playback.phase === 'loading' ? null : [])}
+          onError={onError}
+        >
+          {toolbar}
+        </PublishedHeader>
+      )}
+    >
+      <ScoreWorkspace
+        pageRecovery={translate(locale, 'publishedPageRecovery')}
+        documentTitle={score.title[zh ? 'zh' : 'en']}
+        onClearAnnotations={() => local.save([])}
         annotations={local.annotations}
         onAnnotationsChange={local.save}
         drawing={controller}
-        {...tools.options}
-        api={score}
-        render={score.render}
-        layout={view.layout}
-        onLayoutChange={view.setLayout}
-        zoom={view.zoom}
-        onZoomChange={view.setZoom}
-        viewKey={viewKey}
-        initialPan={view.initialPan}
-        onPanChange={view.savePan}
-        onResourceError={onError}
+        {...workspace}
       >
         {renderAction?.(score)}
       </ScoreWorkspace>
-    </main>
+    </ScoreReader>
   );
 }

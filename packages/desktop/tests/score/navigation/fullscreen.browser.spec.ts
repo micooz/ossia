@@ -25,6 +25,9 @@ test('fullscreen remains available for draft and historical scores with a focus-
   await expect(page.locator('.score-feature-toolbar')).toHaveClass(/is-floating/);
   const floatingToolbar = await page.locator('.score-feature-toolbar').boundingBox();
   expect(floatingToolbar!.y).toBeGreaterThanOrEqual(30);
+  expect(floatingToolbar!.y + floatingToolbar!.height).toBeLessThanOrEqual(
+    (await page.locator('.score-scroll').boundingBox())!.y,
+  );
   const exit = page
     .locator('.score-feature-toolbar')
     .getByRole('button', { name: '退出全屏', exact: true });
@@ -143,5 +146,5 @@ test('touchscreen PC uses native fullscreen and follows external exit', async ({
     (window as Window & { exitNativeFullscreen?: () => void }).exitNativeFullscreen?.(),
   );
   await expect(page.locator('.score-topbar')).toBeVisible();
-  await expect(page.getByRole('button', { name: '全屏', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '全屏', exact: true })).toBeFocused();
 });

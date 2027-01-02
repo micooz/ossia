@@ -31,6 +31,17 @@ export function useScoreInteraction({
   const { drawingMode } = tools.options;
   const annotationActive = annotationMode && annotationAvailable;
   const fullscreenButton = useRef<HTMLButtonElement>(null);
+  const wasFullscreen = useRef(fullscreen.active);
+  useEffect(() => {
+    const exited = wasFullscreen.current && !fullscreen.active;
+    wasFullscreen.current = fullscreen.active;
+    if (!exited) return;
+    // The header button remounts on both native and in-app exits.
+    const frame = requestAnimationFrame(() =>
+      fullscreenButton.current?.focus({ preventScroll: true }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [fullscreen.active]);
 
   function toggleLoop() {
     if (!loop.enabled) return;
@@ -87,11 +98,7 @@ export function useScoreInteraction({
       fullscreen: fullscreen.active,
       floating: fullscreen.active,
       fullscreenButtonRef: fullscreenButton,
-      onToggleFullscreen: () => {
-        fullscreen.toggle();
-        // The toolbar moves back into the header on exit, remounting the button.
-        if (fullscreen.active) requestAnimationFrame(() => fullscreenButton.current?.focus());
-      },
+      onToggleFullscreen: fullscreen.toggle,
     },
   };
 }
