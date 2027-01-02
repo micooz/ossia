@@ -163,7 +163,7 @@ test.describe('touch loop', () => {
       context,
       playback([measureSpan(1, 0, 1, 10, 30), measureSpan(2, 1, 2, 30, 50)]),
     );
-    for (const width of [320, 360, 375, 390, 430]) {
+    for (const width of [320, 350, 351, 359, 360, 375, 390, 391, 430]) {
       await page.setViewportSize({ width, height: 844 });
       await page.evaluate(
         () =>

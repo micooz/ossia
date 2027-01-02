@@ -233,12 +233,16 @@
   }
 }
 @container reader (max-width: 359px) {
-  .score-feature-toolbar {
-    gap: 2px;
+  .score-topbar[data-stack-tools] .score-feature-toolbar,
+  .score-feature-toolbar.is-floating {
+    max-inline-size: 100cqi;
+    padding-inline: 0;
+    gap: 0;
   }
   .score-topbar[data-stack-tools] .score-feature-toggle,
   .score-feature-toolbar.is-floating .score-feature-toggle {
+    inline-size: 44px;
+    flex-shrink: 1;
     min-inline-size: 0;
-    inline-size: calc((100cqi - 64px) / 7);
   }
 }
