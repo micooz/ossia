@@ -1,8 +1,13 @@
 import { ExportDialog, type ExportChoices } from '@ossia/viewer/components/ExportDialog.tsx';
 import type { ExportFormat } from '@ossia/viewer/components/ExportParts.tsx';
+import { ExportProgress } from '@ossia/viewer/components/ExportProgress.tsx';
 import { Button } from '@ossia/viewer/components/ui/button.tsx';
 import { lastExportMeasure, useExportPreview } from '@ossia/viewer/hooks/useExportPreview.ts';
 import { exportBaseName, triggerUrlDownload } from '@ossia/viewer/utils/exportDownload.ts';
+import {
+  readExportSettings,
+  rememberExportSettings,
+} from '@ossia/viewer/utils/exportSettingsMemory.ts';
 import { loadScorePlayback } from '@ossia/viewer/utils/renderCache.ts';
 import { zipSync } from 'fflate';
 import { useEffect, useMemo, useState } from 'react';
@@ -21,7 +26,6 @@ import { useI18n } from '../../i18n.tsx';
 import { useDrawing, type DrawingController } from '../hooks/useDrawing.ts';
 import { useVersionRender } from '../hooks/useVersionRender.ts';
 import { ApiError, type Api } from '../utils/api.ts';
-import { readExportSettings, rememberExportSettings } from '../utils/exportSettingsMemory.ts';
 import { ExportAgentHint } from './ExportAgentHint.tsx';
 import { ExportFailure } from './ExportFailure.tsx';
 import { MusicXmlWarnings } from './MusicXmlWarnings.tsx';
@@ -53,7 +57,7 @@ function triggerBlobDownload(blob: Blob, fileName: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1_000);
 }
 
-function ExportProgress({ progress }: { progress: JobProgress }) {
+function JobExportProgress({ progress }: { progress: JobProgress }) {
   const { t } = useI18n();
   const { phase, completed, total } = progress;
   const label =
@@ -72,21 +76,8 @@ function ExportProgress({ progress }: { progress: JobProgress }) {
                 : phase === 'packaging'
                   ? t('exportPackaging')
                   : t('exportGenerating');
-  const determinate = completed !== null && total !== null && total > 0;
   return (
-    <div className="export-progress">
-      <div className="export-progress-heading">
-        <span>{label}</span>
-        {determinate && (
-          <span className="export-progress-value">
-            {phase === 'pages'
-              ? `${completed} / ${total}`
-              : `${Math.floor((completed * 100) / total)}%`}
-          </span>
-        )}
-      </div>
-      <progress aria-label={label} {...(determinate ? { value: completed, max: total } : {})} />
-    </div>
+    <ExportProgress label={label} completed={completed} total={total} pages={phase === 'pages'} />
   );
 }
 
@@ -375,7 +366,7 @@ export function EditorExport({
       footer={
         <>
           <ExportAgentHint exporting={exporting} />
-          {exporting && exportProgress && <ExportProgress progress={exportProgress} />}
+          {exporting && exportProgress && <JobExportProgress progress={exportProgress} />}
           {!lanReader && exporting && packageJob && (
             <Button
               type="button"

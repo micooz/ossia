@@ -15,6 +15,9 @@ declare global {
       requests: string[];
       exports?: { action: string; pdf?: boolean; png?: string; id: string }[];
       exportFailed?: boolean;
+      holdPage?: number;
+      resumePage?: () => void;
+      quality?: number;
       updates: number;
       syncs: number;
       rejectWrite?: boolean;
@@ -32,6 +35,7 @@ async function library(
   page: Page,
   mode:
     | 'export'
+    | 'multipage'
     | 'readable'
     | 'playable'
     | 'duet'
@@ -149,6 +153,8 @@ async function library(
           annotations: [annotation],
           strokes: [{ page: 1, width: 0.025, color: 'red', points: [{ x: 0.5, y: 0.5 }] }],
         };
+      }
+      if (mode === 'export' || mode === 'multipage') {
         practice.exports = [];
       }
       Object.assign(window, {
@@ -158,6 +164,8 @@ async function library(
             name: string,
             args: {
               action: string;
+              quality?: number;
+              png?: string;
               edition: string;
               change: {
                 instrument?: { partId: string; value: 'guitar' | 'violin' | null };
@@ -167,7 +175,19 @@ async function library(
               edit: { marks: ScoreMarks; resolution?: { local: boolean } };
             },
           ) {
+            if (name === 'quantize_page') {
+              practice.quality = args.quality;
+              return args.png;
+            }
             if (name === 'plugin:ossia-native|share' && practice.exports) {
+              if (
+                args.action === 'page' &&
+                practice.holdPage ===
+                  practice.exports.filter((item) => item.action === 'page').length + 1
+              )
+                await new Promise<void>((resolve) => {
+                  practice.resumePage = resolve;
+                });
               practice.exports.push(args);
               if (args.action === 'page' && practice.exportFailed) throw new Error('storage');
               return { completed: true };
@@ -244,7 +264,12 @@ async function library(
                   sourceHash,
                   optionsHash: renderKey,
                   engineBuildId: 'test',
-                  pages: [{ page: 1, path: '1.svg', bytes: 10, sha256: sourceHash }],
+                  pages: Array.from({ length: mode === 'multipage' ? 3 : 1 }, (_, index) => ({
+                    page: index + 1,
+                    path: index + 1 + '.svg',
+                    bytes: 10,
+                    sha256: sourceHash,
+                  })),
                   pdf: null,
                   midi: null,
                   diagnostics: [],
@@ -308,7 +333,10 @@ async function library(
                 },
               ],
             });
-          if (value === base + '1.svg')
+          if (
+            value === base + '1.svg' ||
+            (mode === 'multipage' && [base + '2.svg', base + '3.svg'].includes(value))
+          )
             return new Response(
               '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297"><text x="10" y="15">' +
                 entry.title.zh +
@@ -752,6 +780,77 @@ test('instrument and reverb changes persist locally and a rejected sound keeps t
   await expect(reverb).toHaveValue('off');
 });
 
+test('share selected pages offline with actual progress and desktop drawing controls', async ({
+  page,
+}) => {
+  await library(page, 'multipage');
+  await page.getByRole('button', { name: /First/ }).tap();
+  await page.getByRole('button', { name: '分享', exact: true }).tap();
+  const dialog = page.getByRole('dialog', { name: '分享乐谱' });
+  await expect(dialog.getByRole('checkbox', { name: '包含绘图' })).toBeChecked();
+  await dialog.getByLabel(/分享指定页面/).click();
+  await expect(dialog.getByLabel('结束页')).toHaveValue('3');
+  const share = dialog.getByRole('button', { name: '分享', exact: true });
+  await dialog.getByLabel('起始页').fill('4');
+  await expect(share).toBeDisabled();
+  await dialog.getByLabel('起始页').fill('2');
+  await page.setViewportSize({ width: 568, height: 320 });
+  await expect(share).toBeInViewport({ ratio: 1 });
+  await page.evaluate(() => {
+    window.practice.holdPage = 2;
+  });
+  await share.tap();
+  const progress = dialog.getByRole('progressbar', { name: '生成页面' });
+  await expect(progress).toHaveAttribute('value', '1');
+  await expect(progress).toHaveAttribute('max', '2');
+  await expect(dialog.getByText('1 / 2', { exact: true })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: '分享中…' })).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: '取消' })).toBeInViewport();
+  const footer = dialog.locator('.export-dialog-footer');
+  await expect(footer.getByRole('button')).toHaveCount(1);
+  for (const width of [390, 1180]) {
+    await page.setViewportSize({ width, height: 820 });
+    const bar = (await progress.boundingBox())!;
+    const action = (await footer.getByRole('button').boundingBox())!;
+    expect(action.x - bar.x - bar.width).toBeGreaterThan(0);
+    expect(action.x - bar.x - bar.width).toBeLessThanOrEqual(18);
+    expect(bar.y).toBeLessThan(action.y + action.height);
+  }
+  await page.waitForFunction(() => !!window.practice.resumePage);
+  await page.evaluate(() => window.practice.resumePage!());
+  await expect(dialog).toBeHidden();
+  expect(await page.evaluate(() => window.practice.exports!.map((item) => item.action))).toEqual([
+    'start',
+    'page',
+    'page',
+    'present',
+  ]);
+});
+
+test('cancelling a page in progress clears the shared status and skips presentation', async ({
+  page,
+}) => {
+  await library(page, 'multipage');
+  await page.getByRole('button', { name: /First/ }).tap();
+  await page.getByRole('button', { name: '分享', exact: true }).tap();
+  const dialog = page.getByRole('dialog', { name: '分享乐谱' });
+  await page.evaluate(() => {
+    window.practice.holdPage = 1;
+  });
+  await dialog.getByRole('button', { name: '分享', exact: true }).tap();
+  await page.waitForFunction(() => !!window.practice.resumePage);
+  await expect(dialog.getByRole('progressbar')).toHaveAttribute('value', '0');
+  await dialog.getByRole('button', { name: '取消' }).tap();
+  await page.evaluate(() => window.practice.resumePage!());
+  await expect(dialog.getByRole('progressbar')).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: '分享', exact: true })).toBeEnabled();
+  expect(await page.evaluate(() => window.practice.exports!.map((item) => item.action))).toEqual([
+    'start',
+    'page',
+    'cancel',
+  ]);
+});
+
 test('offline export shares numbered annotation text and optional ink, clears failed jobs and retries', async ({
   page,
 }) => {
@@ -759,17 +858,25 @@ test('offline export shares numbered annotation text and optional ink, clears fa
   await page.getByRole('button', { name: /First/ }).click();
   const open = page.locator('.topbar-export');
   await open.click();
-  const dialog = page.getByRole('dialog', { name: '导出' });
-  await expect(dialog.locator('.export-preview-page img')).toBeVisible();
-  await expect(dialog.getByLabel('文件名')).toHaveValue('First');
+  const dialog = page.getByRole('dialog', { name: '分享乐谱' });
+  await expect(dialog.getByLabel('文件名')).toBeVisible();
   await expect(dialog.locator('.export-format')).toHaveCount(2);
-  await expect(dialog.locator('.export-format').last()).toBeInViewport({ ratio: 1 });
-  await dialog.getByLabel('导出指定页面').click();
-  await expect(dialog.getByLabel('结束页')).toHaveValue('1');
-  const share = dialog.getByRole('button', { name: '导出', exact: true });
-  await expect(dialog.getByRole('button', { name: 'PDF' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(dialog.getByLabel('分享指定页面')).not.toBeChecked();
+  await expect(dialog.getByRole('button', { name: /^PDF/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(dialog.locator('.export-preview-page img')).toBeVisible();
+  const share = dialog.getByRole('button', { name: '分享', exact: true });
+  const password = dialog.getByLabel('PDF 密码', { exact: true });
+  await password.fill('测试');
+  await expect(share).toBeDisabled();
+  await password.fill('test-314');
   await share.click();
   await expect(dialog).toBeHidden();
+  expect(await page.evaluate(() => window.practice.exports![0])).toMatchObject({
+    password: 'test-314',
+  });
   const actions = () => page.evaluate(() => window.practice.exports!.map(({ action }) => action));
   expect(await actions()).toEqual(['start', 'page', 'page', 'present']);
   expect(await page.evaluate(() => window.practice.exports![0]!.pdf)).toBe(true);
@@ -785,18 +892,28 @@ test('offline export shares numbered annotation text and optional ink, clears fa
   }
   expect(await pageColor(1)).toEqual([255, 59, 48, 255]);
   await open.click();
-  await dialog.getByRole('button', { name: 'PNG' }).click();
+  await expect(password).toHaveValue('');
+  await dialog.getByRole('button', { name: /^PNG/ }).click();
+  await expect(dialog.getByText('图片质量 90%')).toBeVisible();
+  await expect(dialog.getByLabel('像素宽度')).toBeVisible();
+  await expect(dialog.getByLabel('文件名')).toHaveValue('First');
   await dialog.getByLabel('文件名').fill('练习');
   await dialog.getByLabel('像素宽度').fill('840');
   await dialog.getByLabel('透明背景').click();
   await dialog.getByRole('checkbox', { name: /包含绘图/ }).click();
-  await dialog.getByRole('checkbox', { name: /为批注编号/ }).click();
+  await dialog.getByRole('checkbox', { name: /包含标注/ }).click();
   await page.evaluate(() => {
     window.practice.exportFailed = true;
   });
   await share.click();
   await expect(dialog.getByRole('alert')).toBeVisible();
   expect((await actions()).slice(-3)).toEqual(['start', 'page', 'cancel']);
+  expect(await page.evaluate(() => window.practice.quality)).toBe(90);
+  await expect(dialog.getByRole('progressbar')).toHaveCount(0);
+  await dialog.getByRole('slider', { name: '图片质量' }).press('End');
+  await page.evaluate(() => {
+    window.practice.quality = undefined;
+  });
   await page.evaluate(() => {
     window.practice.exportFailed = false;
   });
@@ -816,6 +933,14 @@ test('offline export shares numbered annotation text and optional ink, clears fa
   expect(await page.evaluate(() => window.practice.exports!.at(-3))).toMatchObject({
     title: '练习',
   });
+  expect(await page.evaluate(() => window.practice.quality)).toBeUndefined();
+  await open.click();
+  await expect(dialog.getByText('图片质量 100%')).toBeVisible();
+  await expect(dialog.getByLabel('文件名')).toHaveValue('练习');
+  await expect(dialog.getByLabel('像素宽度')).toHaveValue('840');
+  await expect(dialog.getByLabel('透明背景')).toBeChecked();
+  await expect(dialog.getByLabel('包含绘图')).not.toBeChecked();
+  await expect(dialog.getByLabel(/包含标注/)).not.toBeChecked();
 });
 
 test('identically named parts have independent instrument settings', async ({ page }) => {
@@ -848,7 +973,7 @@ test('the shared score bar keeps title, practice tools and actions accessible af
   const bar = page.locator('.score-topbar');
   const title = bar.getByRole('button', { name: /First/ });
   const play = bar.locator('.score-playback-toggle');
-  const download = bar.getByRole('button', { name: '导出', exact: true });
+  const download = bar.getByRole('button', { name: '分享', exact: true });
   const gear = bar.getByRole('button', { name: '乐谱设置', exact: true });
   for (const [width, height] of [
     [320, 568],
@@ -921,10 +1046,10 @@ test('a missing page shows an illustrated message and the phone title uses the f
   await expect(message).not.toContainText('Missing score resource');
   await expect(message.locator('svg')).toBeVisible();
   await page.locator('.topbar-export').click();
-  const dialog = page.getByRole('dialog', { name: '导出' });
+  const dialog = page.getByRole('dialog', { name: '分享乐谱' });
   await expect(dialog.getByRole('alert')).toContainText('无法载入预览');
   await expect(dialog.getByRole('button', { name: '重试' })).toHaveCount(0);
-  await expect(dialog.getByRole('button', { name: '导出', exact: true })).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: '分享', exact: true })).toBeDisabled();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   const title = page.locator('.mobile-reader h1');

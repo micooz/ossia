@@ -18,6 +18,7 @@ fn main() {
             "remove_scores",
             "save_marks",
             "sync_marks",
+            "quantize_page",
             "first_page",
             "list_scores",
             "open_link",

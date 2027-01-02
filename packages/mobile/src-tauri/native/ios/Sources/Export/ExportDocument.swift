@@ -8,11 +8,16 @@ final class ExportDocument {
     private let directory: URL
     private let name: String
     private let pdf: Bool
+    private let password: String
     private var pages: [URL] = []
 
-    init(_ id: UUID, _ title: String, _ pdf: Bool) throws {
+    init(_ id: UUID, _ title: String, _ pdf: Bool, _ password: String) throws {
+        guard password.utf8.count <= 32, password.utf8.allSatisfy({ (32...126).contains($0) }) else {
+            throw CocoaError(.fileWriteInvalidFileName)
+        }
         self.id = id
         self.pdf = pdf
+        self.password = password
         // Never interpret a score title or a caller-supplied identifier as a path.
         let safe = title.components(separatedBy: .controlCharacters.union(
             CharacterSet(charactersIn: "/\\:"))).joined(separator: "-")
@@ -37,7 +42,12 @@ final class ExportDocument {
         guard !pages.isEmpty else { throw CocoaError(.fileReadCorruptFile) }
         guard pdf else { return pages }
         let output = directory.appendingPathComponent(name + ".pdf")
-        guard let context = CGContext(output as CFURL, mediaBox: nil, nil) else {
+        let options: [CFString: Any] = password.isEmpty ? [:] : [
+            kCGPDFContextUserPassword: password,
+            kCGPDFContextOwnerPassword: password,
+            kCGPDFContextEncryptionKeyLength: 128
+        ]
+        guard let context = CGContext(output as CFURL, mediaBox: nil, options as CFDictionary) else {
             throw CocoaError(.fileWriteUnknown)
         }
         for page in pages {
@@ -57,7 +67,11 @@ final class ExportDocument {
             }
         }
         context.closePDF()
-        guard CGPDFDocument(output as CFURL)?.numberOfPages == pages.count else {
+        // Never present an unprotected or unreadable file when a password was requested.
+        guard let document = CGPDFDocument(output as CFURL),
+              password.isEmpty || (document.isEncrypted && !document.isUnlocked
+                  && document.unlockWithPassword(password)),
+              document.numberOfPages == pages.count else {
             throw CocoaError(.fileWriteUnknown)
         }
         return [output]

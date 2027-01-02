@@ -1,13 +1,13 @@
-import { isExportFormat } from '@ossia/viewer/components/ExportParts.tsx';
-import {
-  defaultExportSettings as defaults,
-  type ExportSettings,
-} from '@ossia/viewer/components/exportSettings.ts';
+import { isExportFormat } from '../components/ExportParts.tsx';
+import { defaultExportSettings, type ExportSettings } from '../components/exportSettings.ts';
 
 const storageKey = (documentId: string) => `ossia:export-settings:v1:${documentId}`;
 
 /** Reads optional export preferences stored for one score. */
-export function readExportSettings(documentId: string): ExportSettings {
+export function readExportSettings(
+  documentId: string,
+  defaults: ExportSettings = defaultExportSettings,
+): ExportSettings {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(storageKey(documentId)) ?? 'null');
     if (!value || typeof value !== 'object' || Array.isArray(value)) return { ...defaults };

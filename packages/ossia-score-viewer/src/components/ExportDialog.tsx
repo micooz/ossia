@@ -38,7 +38,13 @@ type ExportDialogProps = {
   failure: ReactNode;
   measureAvailability?: number | null | 'error';
 } & (
-  | { mode: 'local'; onExport: () => void; footer: ReactNode; annotationControl: ReactNode }
+  | {
+      mode: 'local';
+      onExport: (password: string) => void;
+      onCancelShare?: () => void;
+      footer: ReactNode;
+      annotationControl: ReactNode;
+    }
   | { mode: 'preview'; downloadHref: string; onDownload?: () => void }
   | {
       mode: 'export';
@@ -125,7 +131,10 @@ export function ExportDialog(props: ExportDialogProps) {
       pageStart >= 1 &&
       pageEnd >= pageStart &&
       pageEnd <= pageCount);
+  // Core Graphics accepts a limited password character set for protected PDFs.
+  const invalidPassword = !!local && format === 'pdf' && !/^[ -~]{0,32}$/.test(pdfPassword);
   const canExport =
+    !invalidPassword &&
     (local ? pageCount > 0 && !previewError : (editor?.enabled ?? !!downloadPackage)) &&
     (format !== 'ossia' ||
       !packageOptions.includeDrawing ||
@@ -179,7 +188,7 @@ export function ExportDialog(props: ExportDialogProps) {
             );
           }}
         />
-        <span>{t('exportPageRange')}</span>
+        <span>{t(local ? 'shareRange' : 'exportPageRange')}</span>
       </label>
       {pageRangeEnabled && (
         <div className="export-measure-fields">
@@ -246,19 +255,23 @@ export function ExportDialog(props: ExportDialogProps) {
       aria-labelledby="export-dialog-title"
       onClose={onClose}
       onCancel={(event) => {
-        if (exporting) event.preventDefault();
-        else cancelDialog(event);
+        if (exporting) {
+          event.preventDefault();
+          local?.onCancelShare?.();
+        } else cancelDialog(event);
       }}
     >
       <ExportHeader
-        disabled={exporting}
+        share={!!local}
+        onCancelShare={local?.onCancelShare}
+        disabled={exporting && !local?.onCancelShare}
         onClose={() => dialog.current && void closeDialog(dialog.current)}
       />
       {local && props.failure}
       <div className="export-dialog-body">
         <ExportFormats
           formats={local ? ['pdf', 'png'] : undefined}
-          losslessPng={!!local}
+          share={!!local}
           disabled={!!local && exporting}
           packages={!!editor || !!onDownload}
           format={format}
@@ -268,11 +281,12 @@ export function ExportDialog(props: ExportDialogProps) {
           id={canSubmit ? 'export-settings-form' : undefined}
           className="export-settings"
           data-format={format}
-          aria-label={t('exportSettings')}
+          aria-label={t(local ? 'shareTitle' : 'exportSettings')}
+          inert={!!local && exporting}
           onSubmit={(event) => {
             event.preventDefault();
             if (canExport && !exporting && dialog.current?.matches('[open]:not([data-closing])')) {
-              if (local) local.onExport();
+              if (local) local.onExport(format === 'pdf' ? pdfPassword : '');
               else if (downloadPackage) {
                 downloadPackage();
               } else {
@@ -414,7 +428,7 @@ export function ExportDialog(props: ExportDialogProps) {
               disabled={exporting}
             />
           )}
-          {!local && format === 'pdf' && (
+          {format === 'pdf' && (
             <div className="export-field">
               <label htmlFor="export-pdf-password">{t('pdfPassword')}</label>
               <div className="export-password">
@@ -422,6 +436,8 @@ export function ExportDialog(props: ExportDialogProps) {
                   id="export-pdf-password"
                   type={passwordVisible ? 'text' : 'password'}
                   autoComplete="new-password"
+                  aria-invalid={invalidPassword || undefined}
+                  aria-describedby={invalidPassword ? 'pdf-password-error' : undefined}
                   value={pdfPassword}
                   placeholder={t('optional')}
                   onChange={(event) => setPdfPassword(event.target.value)}
@@ -442,12 +458,17 @@ export function ExportDialog(props: ExportDialogProps) {
                   )}
                 </Button>
               </div>
+              {invalidPassword && (
+                <span role="alert" id="pdf-password-error" className="export-error">
+                  {t('sharePasswordError')}
+                </span>
+              )}
             </div>
           )}
           {format === 'png' && (
             <ExportPngFields
               width={width}
-              pngQuality={local ? undefined : pngQuality}
+              pngQuality={pngQuality}
               updateSettings={updateSettings}
             />
           )}
@@ -495,6 +516,7 @@ export function ExportDialog(props: ExportDialogProps) {
         {!(local && previewError) && (
           <ExportPages
             {...preview}
+            share={!!local}
             key={format === 'ossia' ? editor?.packageVersion : undefined}
             open={open}
             strokes={
@@ -521,7 +543,9 @@ export function ExportDialog(props: ExportDialogProps) {
           disabled={exporting || !canExport}
           aria-busy={exporting}
         >
-          {exporting ? t('exporting') : t('exportAction')}
+          {local
+            ? t(exporting ? 'sharingScore' : 'shareAction')
+            : t(exporting ? 'exporting' : 'exportAction')}
         </button>
       </div>
     </dialog>

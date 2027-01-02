@@ -25,19 +25,25 @@ export interface ExportSource {
 const command = 'plugin:ossia-native|share';
 const edge = 3200;
 
-async function append(id: string, canvas: HTMLCanvasElement, signal: AbortSignal) {
+async function append(id: string, canvas: HTMLCanvasElement, signal: AbortSignal, quality: number) {
   try {
     signal.throwIfAborted();
     const url = canvas.toDataURL('image/png');
     if (!url.startsWith('data:image/png;base64,')) throw new Error('Cannot encode page');
-    await invoke(command, { action: 'page', id, png: url.slice(url.indexOf(',') + 1) });
+    // Release the high-resolution bitmap before native palette conversion.
+    canvas.width = canvas.height = 0;
+    const raw = url.slice(url.indexOf(',') + 1);
+    const png =
+      quality === 100 ? raw : await invoke<string>('quantize_page', { png: raw, quality });
+    signal.throwIfAborted();
+    await invoke(command, { action: 'page', id, png });
   } finally {
     canvas.width = canvas.height = 0;
   }
 }
 
 // Print text in a separate numbered key so even long notes never cover the notation.
-async function appendNotes(id: string, marks: ScoreMarks, signal: AbortSignal) {
+async function appendNotes(id: string, marks: ScoreMarks, signal: AbortSignal, quality: number) {
   const width = 2263;
   const margin = 128;
   const lineHeight = 68;
@@ -54,7 +60,7 @@ async function appendNotes(id: string, marks: ScoreMarks, signal: AbortSignal) {
     for (const char of annotation.text + '\n') {
       if (char === '\n' || context.measureText(line + char).width > width - 2 * margin) {
         if (y + lineHeight > edge - margin) {
-          await append(id, context.canvas, signal);
+          await append(id, context.canvas, signal, quality);
           context = paper(width, edge);
           setup();
           y = margin;
@@ -67,17 +73,23 @@ async function appendNotes(id: string, marks: ScoreMarks, signal: AbortSignal) {
     }
     y += lineHeight / 2;
   }
-  await append(id, context.canvas, signal);
+  await append(id, context.canvas, signal, quality);
 }
+
+export type ShareProgress =
+  | { phase: 'preparingShare' | 'writingNotes' | 'openingShare' }
+  | { phase: 'generatingPages'; completed: number; total: number };
 
 /** Rasterize one sanitized page at a time and present only finished files to iOS. */
 export async function exportScore(
   { api, render, title, marks }: ExportSource,
   settings: ExportSettings,
+  password: string,
   signal: AbortSignal,
-  progress: (page: number) => void,
+  progress: (state: ShareProgress) => void,
 ) {
   const pdf = settings.format === 'pdf';
+  const quality = pdf ? 100 : settings.pngQuality;
   const pages = [...render.manifest.pages].sort((a, b) => a.page - b.page);
   const selected = settings.pageRangeEnabled
     ? pages.slice(settings.pageStart - 1, settings.pageEnd)
@@ -98,11 +110,17 @@ export async function exportScore(
     marks = { ...marks, annotations: marks.annotations.filter((item) => ids.has(item.id)) };
   }
   signal.throwIfAborted();
-  await invoke(command, { action: 'start', id, title: exportBaseName(title), pdf });
+  await invoke(command, {
+    action: 'start',
+    id,
+    title: exportBaseName(title),
+    pdf,
+    password: pdf && password ? password : undefined,
+  });
   try {
     for (const [index, { page }] of selected.entries()) {
       signal.throwIfAborted();
-      progress(index + 1);
+      progress({ phase: 'generatingPages', completed: index, total: selected.length });
       const source = await loadRenderPage(api, key, page, signal, page);
       const { ctx, box } = await pageCanvas(
         source,
@@ -144,14 +162,17 @@ export async function exportScore(
           ctx.fillText(String(index + 1), x, y, radius * 1.65);
         }
       }
-      await append(id, ctx.canvas, signal);
+      await append(id, ctx.canvas, signal, quality);
     }
-    if (marks.annotations.length) await appendNotes(id, marks, signal);
+    if (marks.annotations.length) {
+      progress({ phase: 'writingNotes' });
+      await appendNotes(id, marks, signal, quality);
+    }
     signal.throwIfAborted();
   } catch (error) {
     await invoke(command, { action: 'cancel', id });
     throw error;
   }
-  progress(0);
+  progress({ phase: 'openingShare' });
   return invoke<{ completed: boolean }>(command, { action: 'present', id });
 }

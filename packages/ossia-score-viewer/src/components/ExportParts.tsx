@@ -119,21 +119,24 @@ export function ExportReverb({
 export function ExportFormats({
   format,
   packages,
-  losslessPng,
+  share,
   formats,
   disabled,
   chooseFormat,
 }: {
   format: ExportFormat;
   packages: boolean;
-  losslessPng?: boolean;
+  share?: boolean;
   formats?: readonly ExportFormat[];
   disabled?: boolean;
   chooseFormat: (next: ExportFormat) => void;
 }) {
   const { t } = useI18n();
   return (
-    <nav className="export-formats" aria-label={t('exportFormatHeading')}>
+    <nav
+      className="export-formats"
+      aria-label={t(share ? 'shareFormatLabel' : 'exportFormatHeading')}
+    >
       {FORMATS.map((option) => {
         if (formats && !formats.includes(option.value)) return null;
         if (!packages && option.value === 'ossia') return null;
@@ -155,13 +158,7 @@ export function ExportFormats({
                   <span className="export-format-badge">{t('musicXmlBeta')}</span>
                 )}
               </span>
-              <small>
-                {t(
-                  losslessPng && option.value === 'png'
-                    ? 'pngLosslessDescription'
-                    : option.description,
-                )}
-              </small>
+              <small>{t(option.description)}</small>
             </span>
           </button>
         );
@@ -170,19 +167,29 @@ export function ExportFormats({
   );
 }
 
-export function ExportHeader({ disabled, onClose }: { disabled: boolean; onClose: () => void }) {
+export function ExportHeader({
+  disabled,
+  onClose,
+  onCancelShare,
+  share,
+}: {
+  share?: boolean;
+  disabled: boolean;
+  onClose: () => void;
+  onCancelShare?: () => void;
+}) {
   const { t } = useI18n();
   return (
     <div className="export-dialog-header">
       <h2 id="export-dialog-title" tabIndex={-1} autoFocus>
-        {t('exportDialogTitle')}
+        {t(share ? 'shareTitle' : 'exportDialogTitle')}
       </h2>
       <button
         type="button"
         className="export-dialog-close"
-        aria-label={t('close')}
+        aria-label={t(onCancelShare ? 'cancel' : 'close')}
         disabled={disabled}
-        onClick={onClose}
+        onClick={onCancelShare ?? onClose}
       >
         <X aria-hidden="true" size={18} />
       </button>
@@ -196,7 +203,7 @@ export function ExportPngFields({
   updateSettings,
 }: {
   width: number;
-  pngQuality?: number;
+  pngQuality: number;
   updateSettings: (changes: { width: number } | { pngQuality: number }) => void;
 }) {
   const { t } = useI18n();
@@ -216,25 +223,23 @@ export function ExportPngFields({
           onChange={(event) => updateSettings({ width: Number(event.target.value) })}
         />
       </label>
-      {pngQuality !== undefined && (
-        <div className="export-field">
-          <span>
-            {t('pngQuality')} {pngQuality}%
-          </span>
-          <div className="export-quality-slider">
-            <span className="export-quality-disabled" aria-hidden="true" />
-            <Slider
-              id="export-quality"
-              aria-label={t('pngQuality')}
-              min={PNG_QUALITY_MIN}
-              max={PNG_QUALITY_MAX}
-              step={1}
-              value={[pngQuality]}
-              onValueChange={([value]) => updateSettings({ pngQuality: value ?? PNG_QUALITY_MIN })}
-            />
-          </div>
+      <div className="export-field">
+        <span>
+          {t('pngQuality')} {pngQuality}%
+        </span>
+        <div className="export-quality-slider">
+          <span className="export-quality-disabled" aria-hidden="true" />
+          <Slider
+            id="export-quality"
+            aria-label={t('pngQuality')}
+            min={PNG_QUALITY_MIN}
+            max={PNG_QUALITY_MAX}
+            step={1}
+            value={[pngQuality]}
+            onValueChange={([value]) => updateSettings({ pngQuality: value ?? PNG_QUALITY_MIN })}
+          />
         </div>
-      )}
+      </div>
     </>
   );
 }
@@ -244,6 +249,7 @@ export function ExportPages({
   open,
   pageNumbers,
   previewUrls,
+  share,
   previewLoading,
   previewError,
   retry,
@@ -251,6 +257,7 @@ export function ExportPages({
 }: {
   open: boolean;
   pageNumbers: number[];
+  share?: boolean;
   previewUrls: Record<number, string>;
   previewLoading: boolean;
   previewError: string;
@@ -301,7 +308,7 @@ export function ExportPages({
   }, [open, previewError, previewUrls, previewLoading]);
 
   return (
-    <section className="export-preview" aria-label={t('exportPreview')}>
+    <section className="export-preview" aria-label={t(share ? 'sharePreview' : 'exportPreview')}>
       <div
         ref={previewStage}
         className={[

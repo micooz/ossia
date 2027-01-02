@@ -11,6 +11,7 @@ final class ScoreExports {
         let title: String?
         let png: Data?
         let pdf: Bool?
+        let password: String?
     }
 
     private var current: ExportDocument?
@@ -18,7 +19,7 @@ final class ScoreExports {
     func handle(_ invoke: Invoke) throws {
         let request = try invoke.parseArgs(Request.self)
         if request.action == .start, let title = request.title, let pdf = request.pdf {
-            current = try ExportDocument(request.id, title, pdf)
+            current = try ExportDocument(request.id, title, pdf, request.password ?? "")
             invoke.resolve()
             return
         }

@@ -215,6 +215,13 @@ async fn verify_scores(app: AppHandle) -> Result<Vec<Entry>, Error> {
         .map_err(|_| Error::Storage)?
 }
 
+#[tauri::command]
+async fn quantize_page(png: String, quality: u8) -> Result<String, Error> {
+    spawn_blocking(move || crate::png_export::quantize(&png, quality))
+        .await
+        .map_err(|_| Error::Invalid)?
+}
+
 /// Bind native commands and the reader protocol to the same application library.
 pub fn register(builder: Builder<Wry>) -> Builder<Wry> {
     crate::protocol::register(builder)
@@ -238,6 +245,7 @@ pub fn register(builder: Builder<Wry>) -> Builder<Wry> {
             sync_marks,
             clean_storage,
             close_score,
+            quantize_page,
             first_page,
             list_scores,
             open_link,

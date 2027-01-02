@@ -18,6 +18,7 @@
     "allow-remove-scores",
     "allow-save-marks",
     "allow-sync-marks",
+    "allow-quantize-page",
     "allow-first-page",
     "allow-list-scores",
     "allow-open-link",

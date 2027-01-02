@@ -108,11 +108,16 @@ Playback, practice and annotation tools remain available.
 The scanning device needs access to the website or to the desktop hosting
 the score. **Help** describes playback, touch gestures, annotations and drawing.
 
-Choose **Export** to save or share the open edition through the iOS share
+Choose **Share** to save or share the open edition through the iOS share
 sheet, even offline. Choose a single raster PDF or one PNG per page.
-Use the preview to choose a page range and enter a file name.
+The dialog remembers settings per score. PDF passwords apply to one share
+only and accept up to 32 printable ASCII characters. The progress bar counts
+completed score pages before any annotation appendix is added.
 The [exporter](src/reader/exportScore.ts) renders PDF pages with a long edge
-of 3200 pixels. PNG sheets support a custom pixel width and transparency. Drawings and annotations can be included independently.
+of 3200 pixels. PNG sheets support a custom pixel width and transparency.
+At 100% quality the canvas PNG stays lossless. At 30–99% the [native encoder](src-tauri/src/png_export.rs)
+uses imagequant, with the same 90% default as desktop.
+Drawings and annotations can be included independently.
 Annotation numbers appear on the score and their text follows the last page.
 The [native writer](src-tauri/native/ios/Sources/Export/ExportDocument.swift)
 preserves each page's aspect ratio and removes temporary files after sharing.

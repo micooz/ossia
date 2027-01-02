@@ -3,6 +3,7 @@ mod error;
 mod library;
 mod marks;
 mod playback;
+mod png_export;
 mod protocol;
 mod source;
 

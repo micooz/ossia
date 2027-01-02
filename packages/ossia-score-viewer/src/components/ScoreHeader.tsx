@@ -56,6 +56,7 @@ export function ScoreHeader({
     buttons.push(
       <ScoreExportButton
         key="export"
+        share={mode === 'mobile'}
         disabled={available.exportDisabled}
         onClick={() => {
           // Dismiss the popover so Escape belongs to the modal.
