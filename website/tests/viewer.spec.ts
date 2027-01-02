@@ -444,14 +444,43 @@ test('skip the static summary and blank paper while the viewer starts', async ({
   await expect(sheet).not.toHaveCSS('box-shadow', 'none');
 });
 
-test('load failures are local and can be retried', async ({ page }) => {
-  await page.route('**/manifest.json', (route) => route.fulfill({ status: 404 }), { times: 1 });
-  await page.goto(score);
-  await expect(page.getByRole('alert')).toContainText('404');
+test('retry a failed score without showing navigation or a playback error banner', async ({
+  page,
+}) => {
+  let release!: () => void;
+  const hold = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(
+    '**/manifest.json',
+    async (route) => {
+      await hold;
+      await route.fulfill({ status: 404 });
+    },
+    { times: 1 },
+  );
+  await page.goto(score, { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.score-loading-state')).toBeVisible();
+  await expect(page.locator('.examples-back')).toHaveCount(0);
+  release();
+  const empty = page.locator('.score-empty');
+  await expect(empty.getByRole('alert')).toHaveText('无法打开乐谱');
+  await expect(empty.locator(':scope > svg')).toBeVisible();
+  await expect(empty).not.toContainText('manifest.json');
+  await expect(page.locator('.examples-back')).toHaveCount(0);
+  const retry = empty.getByRole('button', { name: '重试' });
+  await expect(retry).toHaveCSS(
+    'color',
+    await empty.locator('h2').evaluate((node) => getComputedStyle(node).color),
+  );
   await page.route('**/playback.json*', (route) => route.fulfill({ status: 503 }));
-  await page.getByRole('button', { name: '重试' }).click();
-  await expect(page.getByRole('alert')).toContainText('503');
+  const response = page.waitForResponse('**/playback.json*');
+  await retry.click();
+  await response;
+  await expect(page.locator('.examples-back')).toBeVisible();
   await expect(page.locator('.overlay.interactive').first()).toBeVisible();
+  await expect(page.locator('.score-playback-toggle')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('.score-notice')).toHaveCount(0);
 });
 
 test.describe('mobile catalog', () => {

@@ -246,7 +246,25 @@
   margin: 0;
 }
 .viewer-message {
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
+  background: var(--score-bed);
+  overflow: auto;
+}
+.viewer-message .score-empty {
+  min-block-size: min-content;
+  padding-block: 1rem;
+}
+.viewer-message .score-empty > svg {
+  width: min(160px, 42vw, 36dvh);
+  color: var(--score-paper-muted);
+  margin-block-end: 1.25rem;
+}
+.viewer-message .score-empty h2 {
+  font-size: 1.25rem;
+}
+.viewer-message .score-empty button {
+  margin-block-start: 1.25rem;
+  padding-inline: 1.25rem;
+  min-block-size: 42px;
+  color: var(--ink);
+  font-weight: 500;
 }

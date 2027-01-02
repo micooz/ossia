@@ -122,6 +122,8 @@ export const enUS = {
   zoomLabel: 'Score zoom',
   pageFailed: 'Could not load this page',
   pageRecovery: 'Reopen the score or compile it again.',
+  publishedOpenFailed: 'Could not open score',
+  publishedOpenRecovery: 'Check your connection and try again.',
   publishedPageRecovery: 'Check your connection and refresh the page.',
   scoreLoadFailed: 'Could not load score: {error}',
   loadingScore: 'Loading score…',

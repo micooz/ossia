@@ -122,6 +122,8 @@ export const zhCN: Record<MessageKey, string> = {
   zoomLabel: '谱面缩放',
   pageFailed: '无法载入此页',
   pageRecovery: '请重新打开乐谱，或重新编译后再试。',
+  publishedOpenFailed: '无法打开乐谱',
+  publishedOpenRecovery: '请检查网络连接后重试。',
   publishedPageRecovery: '请检查网络连接后刷新页面。',
   scoreLoadFailed: '无法载入谱面：{error}',
   loadingScore: '载入谱面…',
