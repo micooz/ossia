@@ -18,4 +18,5 @@ cat > "$wordmark/Contents.json" <<'JSON'
 }
 JSON
 cp -R ../../locales/*.lproj ossia-mobile_iOS/
+node ../../ios-notices.mjs
 xcodegen generate
