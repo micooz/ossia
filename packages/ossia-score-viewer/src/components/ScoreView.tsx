@@ -85,6 +85,7 @@ interface Props {
   loop?: LoopController;
   loopPosition?: number;
   playbackSystems?: PlaybackSystemSpan[];
+  pageRecovery?: string;
   onResourceError?: (reason: unknown) => void;
   onAuditionNote?: (element: GeometryElement, simultaneous: boolean) => void;
   onCueMeasure?: (page: number, measure: number) => void;
@@ -111,6 +112,7 @@ export function ScoreView({
   layout,
   onLayoutChange,
   onResourceError,
+  pageRecovery,
   zoom: savedZoom,
   onZoomChange,
   comparison,
@@ -676,6 +678,7 @@ export function ScoreView({
                         api={api}
                         geometry={geometry}
                         pageLayout={pageLayout}
+                        pageRecovery={pageRecovery}
                         priority={visible.has(page) ? 0 : 1}
                         selectionKeys={selectionKeys}
                         graphicColors={graphicColors}

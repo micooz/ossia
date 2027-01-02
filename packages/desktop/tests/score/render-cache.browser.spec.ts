@@ -95,3 +95,15 @@ test('version renders and immutable render assets are reused when switching back
   expect(runtime.pageRequests).toHaveLength(firstVersionPages);
   expect(runtime.playbackRequests).toHaveLength(firstVersionPlayback);
 });
+
+test('a missing page shows illustrated desktop recovery guidance', async ({ context, page }) => {
+  await mockScoreRuntime(context);
+  await page.route('**/renders/*/pages/1', (route) =>
+    route.fulfill({ status: 404, body: 'unavailable' }),
+  );
+  await page.goto(`/scores?documentId=${firstId}`);
+  const failure = page.locator('.score-page-error');
+  await expect(failure).toContainText('无法载入此页');
+  await expect(failure).toContainText('重新编译');
+  await expect(failure.locator('svg')).toBeVisible();
+});

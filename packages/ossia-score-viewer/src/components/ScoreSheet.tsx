@@ -1,7 +1,6 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import type { CSSProperties, MouseEvent, PointerEvent } from 'react';
 
-import { describe } from '../errors.ts';
 import type {
   AnnotationBox,
   EditFocus,
@@ -27,6 +26,7 @@ import {
   selectedElementBounds,
   selectedGraphics,
 } from '../utils/selectionGeometry.ts';
+import { PageFailure } from './PageFailure.tsx';
 import { ScoreAnnotationLayer } from './ScoreAnnotationLayer.tsx';
 import { ScoreLoading } from './ScoreLoading.tsx';
 import { ScoreSvg } from './ScoreSvg.tsx';
@@ -43,6 +43,7 @@ interface Props {
   geometry: RenderGeometry;
   pageLayout: GeometryPage;
   priority: number;
+  pageRecovery?: string;
   selectionKeys: Set<string>;
   graphicColors: ReadonlyMap<string, string>;
   activeElementIds: Set<string>;
@@ -74,6 +75,7 @@ export const ScoreSheet = memo(function ScoreSheet({
   api,
   geometry,
   pageLayout,
+  pageRecovery,
   priority,
   selectionKeys,
   graphicColors,
@@ -104,8 +106,11 @@ export const ScoreSheet = memo(function ScoreSheet({
   const currentDrawing = displayed?.geometry.renderKey === renderKey;
   const displayLayout = displayed?.layout ?? pageLayout;
   const box = displayLayout.viewBox;
-  const [error, setError] = useState<string | null>(null);
-  const svgError = useCallback((reason: unknown) => setError(describe(reason)), []);
+  const [error, setError] = useState(false);
+  const svgError = useCallback((reason: unknown) => {
+    reportBrowserFailure('resource-load', reason);
+    setError(true);
+  }, []);
   const onReady = useCallback(
     (svg: SVGSVGElement) => {
       if (candidate?.renderKey !== renderKey) return;
@@ -120,7 +125,7 @@ export const ScoreSheet = memo(function ScoreSheet({
   }, [currentDrawing, displayed, geometry, onReady]);
   useEffect(() => {
     const controller = new AbortController();
-    setError(null);
+    setError(false);
     void loadRenderPage(api, renderKey, page, controller.signal, priority)
       .then((value) => {
         if (!controller.signal.aborted)
@@ -131,10 +136,7 @@ export const ScoreSheet = memo(function ScoreSheet({
           );
       })
       .catch((reason: unknown) => {
-        if (!controller.signal.aborted) {
-          reportBrowserFailure('resource-load', reason);
-          svgError(reason);
-        }
+        if (!controller.signal.aborted) svgError(reason);
       });
     return () => controller.abort();
   }, [api, renderKey, page, priority, svgError]);
@@ -208,11 +210,7 @@ export const ScoreSheet = memo(function ScoreSheet({
   const loopRow = loopRegions?.find((row) => row.system === playhead?.span.systemIndex);
   return (
     <>
-      {error && (
-        <p className="error score-page-error" role="alert">
-          {t('scoreLoadFailed', { error })}
-        </p>
-      )}
+      {error && <PageFailure recovery={pageRecovery} />}
       {candidate && (
         <ScoreSvg
           source={candidate.source}

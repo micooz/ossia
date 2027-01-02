@@ -15,7 +15,7 @@ import { useScoreFullscreen } from './hooks/useScoreFullscreen.ts';
 import { useScoreInteraction } from './hooks/useScoreInteraction.ts';
 import { useScorePlayback } from './hooks/useScorePlayback.ts';
 import { useScoreViewMemory } from './hooks/useScoreViewMemory.ts';
-import { I18nProvider } from './i18n.tsx';
+import { I18nProvider, translate } from './i18n.tsx';
 import { ScoreAudio } from './scoreAudio.ts';
 import { geometryFingerprint, type ScoreMemorySnapshot } from './scoreMemory.ts';
 import type { ViewerSource, ViewerScore } from './source.ts';
@@ -187,6 +187,7 @@ function Player({
         {!fullscreen.active && toolbar}
       </PublishedHeader>
       <ScoreWorkspace
+        pageRecovery={translate(locale, 'publishedPageRecovery')}
         playback={playback}
         toolbar={fullscreen.active && toolbar}
         documentTitle={score.title[zh ? 'zh' : 'en']}

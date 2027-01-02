@@ -32,6 +32,7 @@ type WorkspaceProps = Pick<
   | 'debugAgentRing'
   | 'showHitBoxes'
   | 'onResourceError'
+  | 'pageRecovery'
 > & {
   render: ViewProps['render'] | null;
   playback: ReturnType<typeof useScorePlayback>;

@@ -840,3 +840,14 @@ test('narrow export dialog shows every format without scrolling the format list'
     .toBeLessThanOrEqual(1);
   await expect(formats.locator('button').last()).toBeInViewport({ ratio: 1 });
 });
+
+test('a missing published page shows illustrated web recovery guidance', async ({ page }) => {
+  await page.route('**/pages/1.svg*', (route) =>
+    route.fulfill({ status: 404, body: 'unavailable' }),
+  );
+  await page.goto(score);
+  const failure = page.locator('.score-page-error');
+  await expect(failure).toContainText('无法载入此页');
+  await expect(failure).toContainText('刷新页面');
+  await expect(failure.locator('svg')).toBeVisible();
+});
