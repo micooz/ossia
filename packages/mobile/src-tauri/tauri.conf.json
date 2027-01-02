@@ -1,0 +1,40 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Ossia",
+  "version": "0.1.0",
+  "identifier": "dev.ossia.mobile",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://127.0.0.1:5183",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{ "label": "main", "title": "Ossia", "width": 1024, "height": 768 }],
+    "security": {
+      "devCsp": {
+        "default-src": "'self'",
+        "connect-src": "'self' score: ipc: http://ipc.localhost ws://127.0.0.1:5183",
+        "img-src": "'self' data: blob:",
+        "style-src": "'self' 'unsafe-inline'",
+        "font-src": "'self' data:",
+        "script-src": "'self' 'unsafe-inline'"
+      },
+      "csp": {
+        "default-src": "'self'",
+        "connect-src": "'self' score: ipc: http://ipc.localhost",
+        "img-src": "'self' data: blob:",
+        "style-src": "'self' 'unsafe-inline'",
+        "font-src": "'self' data:",
+        "script-src": "'self'",
+        "object-src": "'none'",
+        "frame-src": "'none'",
+        "base-uri": "'none'"
+      }
+    }
+  },
+  "bundle": {
+    "icon": ["../../desktop/src-tauri/icons/icon.png", "../../desktop/src-tauri/icons/icon.icns"],
+    "iOS": { "minimumSystemVersion": "16.0" }
+  }
+}

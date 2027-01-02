@@ -1,0 +1,12 @@
+[package]
+name = "tauri-plugin-ossia-native"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+links = "tauri-plugin-ossia-native"
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }
+
+[dependencies]
+tauri = { version = "2", default-features = false }

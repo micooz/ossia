@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "扫描 Ossia 乐谱二维码，打开对应的乐谱。";
+"NSLocalNetworkUsageDescription" = "连接局域网内的电脑，读取你选择的 Ossia 乐谱。";

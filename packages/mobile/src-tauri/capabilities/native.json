@@ -1,0 +1,12 @@
+{
+  "identifier": "native",
+  "description": "Let the bundled iOS reader present the native library, QR scanner and share score exports.",
+  "platforms": ["iOS"],
+  "windows": ["main"],
+  "permissions": [
+    "ossia-native:allow-library",
+    "ossia-native:allow-thumbnail",
+    "ossia-native:allow-scan",
+    "ossia-native:allow-share"
+  ]
+}

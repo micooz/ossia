@@ -15,8 +15,10 @@ leaves compilation running.
   reads [published scores](docs/publishing-website-scores.md) as static assets.
 - `packages/desktop` uses React and Vite for the browser library, score pages and management
   window. Only the `management` window has Tauri privileges.
+- `packages/mobile` owns the mobile library, local editions and mark journals.
+  Keep native commands and resource serving separate from the library operations.
 - `resources/audio` holds the shared sample catalog and recordings. Desktop
-  bundles the piano subset.
+  bundles the piano subset. Mobile embeds checksums and downloads recordings.
 
 ## Rust core
 
