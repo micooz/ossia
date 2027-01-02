@@ -147,6 +147,15 @@ impl Library {
 }
 
 impl Reader {
+    pub(super) fn pinned(&self, folder: Uuid) -> Result<bool, Error> {
+        Ok(self
+            .active
+            .lock()
+            .map_err(|_| Error::Storage)?
+            .as_ref()
+            .is_some_and(|r| r.record.folder == folder))
+    }
+
     pub(super) fn is_open(&self) -> Result<bool, Error> {
         Ok(self.active.lock().map_err(|_| Error::Storage)?.is_some())
     }

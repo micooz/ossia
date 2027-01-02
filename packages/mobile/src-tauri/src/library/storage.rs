@@ -46,10 +46,14 @@ impl Library {
             }
             removed = Some(record);
         }
-        self.collect(&records, removed.as_ref())
+        self.collect(&records, removed.as_ref().map(std::slice::from_ref))
     }
 
-    fn collect(&self, records: &[Record], removed: Option<&Record>) -> Result<u64, Error> {
+    pub(super) fn collect(
+        &self,
+        records: &[Record],
+        removed: Option<&[Record]>,
+    ) -> Result<u64, Error> {
         let mut freed = 0;
         let mut folders = HashSet::new();
         let mut keep = HashSet::new();
@@ -60,12 +64,12 @@ impl Library {
             let bytes = edition::read_checked(&path, hash).ok()?;
             serde_json::from_slice(&bytes).ok()
         };
-        let candidates = removed.map(|r| {
-            audio(r)
-                .iter()
-                .flat_map(Audio::hashes)
-                .cloned()
-                .collect::<HashSet<_>>()
+        let candidates = removed.map(|group| {
+            let mut hashes = HashSet::new();
+            for bank in group.iter().filter_map(audio) {
+                hashes.extend(bank.hashes().cloned());
+            }
+            hashes
         });
         let mut audio_known = true;
         for record in records {
@@ -103,7 +107,7 @@ impl Library {
                 }
             } else {
                 let disposable = match removed {
-                    Some(record) => name == record.folder.to_string(),
+                    Some(group) => group.iter().any(|record| name == record.folder.to_string()),
                     None => {
                         name.strip_prefix(".partial-")
                             .is_some_and(|s| ContentHash::try_from(s.to_owned()).is_ok())

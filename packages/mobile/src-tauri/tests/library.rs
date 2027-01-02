@@ -9,6 +9,7 @@ pub(super) fn snapshot(data: &[u8]) -> Snapshot {
     let hash = ContentHash::of(data);
     Snapshot {
         head: None,
+        draft: false,
         title: Title {
             zh: "同名".into(),
             en: "Same title".into(),
@@ -335,3 +336,7 @@ fn live_playable() {
             .is_some()
     );
 }
+
+#[cfg(unix)]
+#[path = "library/lan.rs"]
+mod lan;

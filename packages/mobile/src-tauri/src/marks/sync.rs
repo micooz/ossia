@@ -2,6 +2,34 @@
 use super::*;
 
 impl Journal {
+    // A historical version accepts only drawing writes. Its annotations are
+    // read from the desktop without committing local Agent requests.
+    pub(crate) fn merge_drawing(
+        &mut self,
+        store: &MarkStore,
+        key: &ContentHash,
+        snapshot: &MarkSnapshot,
+        drawing: &ossia_types::Drawing,
+    ) -> Result<bool, Error> {
+        let mut remote = snapshot.clone();
+        remote.marks.strokes.clone_from(&drawing.strokes);
+        let previous = self.local.clone();
+        if self.flight.is_none() && self.base == remote.marks {
+            return Ok(false);
+        }
+        self.receive(remote);
+        store.save(key, self)?;
+        Ok(previous != self.local)
+    }
+
+    pub(crate) fn stage_drawing(&self, remote: &mut ossia_types::Drawing) -> bool {
+        if self.local.strokes == remote.strokes {
+            return false;
+        }
+        remote.strokes.clone_from(&self.local.strokes);
+        true
+    }
+
     pub(crate) fn client(&mut self, store: &MarkStore, key: &ContentHash) -> Result<Uuid, Error> {
         if self.generation == 0 {
             store.save(key, self)?;

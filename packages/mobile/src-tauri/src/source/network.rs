@@ -9,7 +9,7 @@ use std::{
 };
 use uuid::Uuid;
 
-const LIBRARY_HEADER: &str = "x-ossia-library-id";
+pub(super) const LIBRARY_HEADER: &str = "x-ossia-library-id";
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -18,7 +18,7 @@ struct Identity {
 }
 
 #[derive(Clone, Copy)]
-enum Scope {
+pub(super) enum Scope {
     Identity,
     Desktop(Uuid),
     Version(Uuid),
@@ -42,7 +42,7 @@ impl Link {
             &client()?,
             Scope::Identity,
             url,
-            4096,
+            16384,
             Instant::now() + Duration::from_secs(5),
         )?;
         let Identity { library_id } = serde_json::from_slice(&bytes).map_err(|_| Error::Corrupt)?;
@@ -65,13 +65,26 @@ impl Link {
             Target::Desktop(_, _, id) => Scope::Desktop(id.ok_or(Error::SourceChanged)?),
             Target::Website(_) => Scope::Website,
         };
-        let client = client()?;
+        let session = match self.0 {
+            Target::Website(_) => super::pairing::Session::website()?,
+            Target::Desktop(address, _, Some(id)) => {
+                super::pairing::Session::authorized(address, id)?
+            }
+            _ => return Err(Error::SourceChanged),
+        };
         let deadline = Instant::now() + budget;
-        Ok(move |url, limit| get(&client, scope, url, limit, deadline))
+        Ok(move |url: String, limit| {
+            send(
+                session.request(reqwest::Method::GET, &url)?,
+                scope,
+                limit,
+                deadline,
+            )
+        })
     }
 }
 
-fn client() -> Result<Client, Error> {
+pub(super) fn client() -> Result<Client, Error> {
     Client::builder()
         .no_proxy()
         .redirect(Policy::none())
@@ -80,7 +93,7 @@ fn client() -> Result<Client, Error> {
         .map_err(|_| Error::Unsupported)
 }
 
-fn get(
+pub(super) fn get(
     client: &Client,
     scope: Scope,
     url: String,
@@ -104,10 +117,10 @@ impl Link {
         };
         let url =
             format!("http://{address}/api/v1/documents/{document}/marks/{key}/{device}/{version}");
-        let bytes = match get(
-            &client()?,
+        let session = super::pairing::Session::authorized(address, library)?;
+        let bytes = match send(
+            session.request(reqwest::Method::GET, &url)?,
             Scope::Version(library),
-            url,
             34 * super::MIB,
             Instant::now() + Duration::from_secs(20),
         ) {
@@ -133,13 +146,13 @@ impl Link {
             return Err(Error::Unverified);
         };
         let url = format!("http://{address}/api/v1/documents/{document}/marks/{key}/{device}");
-        let client = client()?;
+        let session = super::pairing::Session::authorized(address, library)?;
         let request = match change {
-            Some(body) => client
-                .put(url)
+            Some(body) => session
+                .request(reqwest::Method::PUT, &url)?
                 .header("content-type", "application/json")
                 .body(serde_json::to_vec(body).map_err(|_| Error::Corrupt)?),
-            None => client.get(url),
+            None => session.request(reqwest::Method::GET, &url)?,
         };
         let bytes = send(
             request,
@@ -156,7 +169,7 @@ impl Link {
     }
 }
 
-fn send(
+pub(super) fn send(
     request: reqwest::blocking::RequestBuilder,
     scope: Scope,
     limit: u64,
@@ -177,11 +190,16 @@ fn send(
         }
     })?;
     match (scope, response.status()) {
+        (Scope::Desktop(id) | Scope::Version(id), StatusCode::UNAUTHORIZED) => {
+            super::pairing::revoke(id)?;
+            return Err(Error::Unauthorized);
+        }
+        (_, StatusCode::FORBIDDEN) => return Err(Error::Denied),
         (Scope::Identity, StatusCode::NOT_FOUND) => return Err(Error::Incompatible),
         (Scope::Version(_), StatusCode::NOT_FOUND)
         | (Scope::Desktop(_) | Scope::Version(_), StatusCode::CONFLICT)
         | (Scope::Desktop(_), StatusCode::BAD_REQUEST | StatusCode::PAYLOAD_TOO_LARGE)
-        | (_, StatusCode::OK) => {}
+        | (_, StatusCode::OK | StatusCode::ACCEPTED) => {}
         _ => return Err(Error::Corrupt),
     }
     if let Scope::Desktop(library) | Scope::Version(library) = scope {
@@ -201,7 +219,7 @@ fn send(
     }
     // Only an explicit rejection from the pinned library is conclusive.
     // A missing reply or malformed success might follow a committed write.
-    if response.status() != StatusCode::OK {
+    if !response.status().is_success() {
         return Err(Error::Rejected);
     }
     if response.content_length().is_some_and(|len| len > limit) {

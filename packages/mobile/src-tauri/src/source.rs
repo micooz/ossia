@@ -8,8 +8,10 @@ use serde::{Deserialize, Serialize};
 use std::{fs, net::SocketAddrV4, path::Path, time::Duration};
 use uuid::Uuid;
 
+mod history;
 mod link;
 mod network;
+pub(crate) mod pairing;
 
 const WEBSITE: &str = "ossia.apporz.com";
 pub(crate) const MIB: u64 = 1024 * 1024;
@@ -39,6 +41,8 @@ pub(crate) struct Title {
 pub(crate) struct Snapshot {
     #[serde(skip)]
     pub head: Option<ossia_types::VersionId>,
+    #[serde(skip)]
+    pub draft: bool,
     pub title: Title,
     pub revision: ContentHash,
     pub render: RenderReference,
@@ -106,6 +110,7 @@ impl Link {
                 let settings = settings(*address, *id, get).map_err(after_context)?;
                 Snapshot {
                     head: document.head_version_id,
+                    draft: document.dirty || document.head_version_id.is_none(),
                     title: Title {
                         zh: document.title.clone(),
                         en: document.title,
@@ -124,6 +129,14 @@ impl Link {
                 publication.snapshot
             }
         };
+        snapshot.validate()?;
+        Ok(snapshot)
+    }
+}
+
+impl Snapshot {
+    fn validate(&self) -> Result<(), Error> {
+        let snapshot = self;
         let render = &snapshot.render;
         let pages = &render.manifest.pages;
         // Bound what a remote host can add to the startup index using the
@@ -152,9 +165,11 @@ impl Link {
             remaining -= bytes;
         }
 
-        Ok(snapshot)
+        Ok(())
     }
+}
 
+impl Link {
     /// Fetch into the caller's staging directory, one bounded resource at a time.
     pub(crate) fn download_pages(&self, dir: &Path, snapshot: &Snapshot) -> Result<(), Error> {
         self.pages_with(dir, snapshot, self.requests(Duration::from_secs(120))?)

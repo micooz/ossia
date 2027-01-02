@@ -46,7 +46,7 @@ impl Link {
                 }
                 Ok(Self(Target::Website(slug.into())))
             }
-            ("http", Some(Host::Ipv4(ip))) if ip.is_private() => {
+            ("http" | "https", Some(Host::Ipv4(ip))) if ip.is_private() => {
                 let port = url.port().filter(|port| *port != 0).ok_or(Error::Invalid)?;
                 let id = url
                     .query()

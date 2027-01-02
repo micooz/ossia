@@ -3,6 +3,108 @@ use crate::library::{Entry, Library, MarkEdit, MarkView, Offline, Opened, Refres
 use ossia_types::ContentHash;
 use tauri::{AppHandle, Builder, Manager, Wry, async_runtime::spawn_blocking, ipc::Channel};
 
+use crate::library::RemovalPlan;
+use crate::source::pairing::{LibraryInfo, Pairing, RemotePage};
+use uuid::Uuid;
+
+#[tauri::command]
+async fn list_libraries(app: AppHandle) -> Result<Vec<LibraryInfo>, Error> {
+    spawn_blocking(move || app.state::<Library>().libraries())
+        .await
+        .map_err(|_| Error::Storage)?
+}
+
+#[tauri::command]
+async fn probe_library(app: AppHandle, url: String) -> Result<LibraryInfo, Error> {
+    spawn_blocking(move || app.state::<Library>().probe(&url))
+        .await
+        .map_err(|_| Error::Storage)?
+}
+
+#[tauri::command]
+async fn request_pairing(
+    app: AppHandle,
+    url: String,
+    library_id: Uuid,
+    name: String,
+) -> Result<Pairing, Error> {
+    spawn_blocking(move || app.state::<Library>().pair(&url, library_id, name))
+        .await
+        .map_err(|_| Error::Storage)?
+}
+
+#[tauri::command]
+async fn poll_pairing(app: AppHandle, id: Uuid) -> Result<Option<LibraryInfo>, Error> {
+    spawn_blocking(move || app.state::<Library>().poll(id))
+        .await
+        .map_err(|_| Error::Storage)?
+}
+
+#[tauri::command]
+async fn cancel_pairing(app: AppHandle, id: Uuid) -> Result<(), Error> {
+    spawn_blocking(move || app.state::<Library>().cancel(id))
+        .await
+        .map_err(|_| Error::Storage)?
+}
+
+#[tauri::command]
+async fn list_remote(app: AppHandle, library_id: Uuid, offset: usize) -> Result<RemotePage, Error> {
+    spawn_blocking(move || app.state::<Library>().remote(library_id, offset))
+        .await
+        .map_err(|_| Error::Storage)?
+}
+
+#[tauri::command]
+async fn import_score(
+    app: AppHandle,
+    url: String,
+    library_id: Option<Uuid>,
+) -> Result<Entry, Error> {
+    spawn_blocking(move || app.state::<Library>().import_score(&url, library_id))
+        .await
+        .map_err(|_| Error::Storage)?
+}
+
+#[tauri::command]
+async fn sync_score(
+    app: AppHandle,
+    id: ContentHash,
+    progress: Channel<(usize, usize)>,
+) -> Result<(), Error> {
+    spawn_blocking(move || {
+        app.state::<Library>().sync_score(id, |done, total| {
+            let _ = progress.send((done, total));
+        })
+    })
+    .await
+    .map_err(|_| Error::Storage)?
+}
+
+#[tauri::command]
+async fn storage_bytes(app: AppHandle) -> Result<u64, Error> {
+    spawn_blocking(move || app.state::<Library>().storage_bytes())
+        .await
+        .map_err(|_| Error::Storage)?
+}
+
+#[tauri::command]
+async fn removal_plan(app: AppHandle, ids: Vec<ContentHash>) -> Result<RemovalPlan, Error> {
+    spawn_blocking(move || app.state::<Library>().removal_plan(&ids))
+        .await
+        .map_err(|_| Error::Storage)?
+}
+
+#[tauri::command]
+async fn remove_scores(
+    app: AppHandle,
+    ids: Vec<ContentHash>,
+    token: ContentHash,
+) -> Result<(), Error> {
+    spawn_blocking(move || app.state::<Library>().remove_scores(&ids, &token))
+        .await
+        .map_err(|_| Error::Storage)?
+}
+
 #[tauri::command]
 async fn save_marks(app: AppHandle, key: ContentHash, edit: MarkEdit) -> Result<MarkView, Error> {
     spawn_blocking(move || app.state::<Library>().save_marks(key, edit))
@@ -121,6 +223,17 @@ pub fn register(builder: Builder<Wry>) -> Builder<Wry> {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            list_libraries,
+            probe_library,
+            request_pairing,
+            poll_pairing,
+            cancel_pairing,
+            list_remote,
+            import_score,
+            sync_score,
+            storage_bytes,
+            removal_plan,
+            remove_scores,
             save_marks,
             sync_marks,
             clean_storage,

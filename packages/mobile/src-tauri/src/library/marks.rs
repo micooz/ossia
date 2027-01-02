@@ -35,9 +35,27 @@ impl Library {
             })?
         };
         let mut file = self.marks.load(&key)?;
-        file.edit(edit)?;
+        let previous = file.visible().clone();
+        if record.entry.archived {
+            file.edit_drawing(edit)?;
+        } else {
+            file.edit(edit)?;
+        }
         self.marks.save(&key, &mut file)?;
+        if &previous != file.visible() {
+            self.mark_modified(&mut records, &record.entry)?;
+        }
         Ok(file.view(record.syncable()))
+    }
+
+    fn mark_modified(&self, records: &mut [Record], entry: &Entry) -> Result<(), Error> {
+        let now = super::history::now()?;
+        for record in records.iter_mut().filter(|r| {
+            r.entry.score_id == entry.score_id && (!r.entry.archived || r.entry.id == entry.id)
+        }) {
+            record.entry.modified_at = record.entry.modified_at.max(now);
+        }
+        self.persist(records)
     }
 
     fn write_failure(
@@ -114,15 +132,52 @@ impl Library {
         };
         let record = lookup()?;
         let render = record.render(&self.root)?;
-        if mark_key(&record.entry.id, &render.render_key, record.head) != *key {
+        if mark_key(
+            record.entry.score_id.as_ref().ok_or(Error::Unverified)?,
+            &render.render_key,
+            record.head,
+        ) != *key
+        {
             return Err(Error::VersionChanged);
         }
         let link = record.connect()?;
-        let client = {
+        let (client, existing) = {
             let _guard = self.writer.lock().map_err(|_| Error::Storage)?;
             let mut file = self.marks.load(key)?;
-            file.client(&self.marks, key)?
+            let existing = file.generation() != 0;
+            (file.client(&self.marks, key)?, existing)
         };
+        if record.entry.archived {
+            let version = record.entry.version_id.ok_or(Error::VersionChanged)?;
+            let remote = link
+                .version_marks(&render.render_key, version, client)?
+                .ok_or(Error::VersionChanged)?;
+            let mut drawing = link.historical_drawing(&render.render_key, version, None)?;
+            for attempt in 0..=2 {
+                {
+                    let _guard = self.writer.lock().map_err(|_| Error::Storage)?;
+                    lookup()?;
+                    let mut file = self.marks.load(key)?;
+                    let changed = file.merge_drawing(&self.marks, key, &remote, &drawing)?;
+                    if changed && existing {
+                        let mut records = self.records()?;
+                        self.mark_modified(&mut records, &record.entry)?;
+                    }
+                    if attempt == 2 || !file.stage_drawing(&mut drawing) {
+                        return Ok(file.view(true));
+                    }
+                }
+                drawing = match link.historical_drawing(&render.render_key, version, Some(&drawing))
+                {
+                    Ok(saved) => saved,
+                    Err(Error::VersionChanged) => {
+                        link.historical_drawing(&render.render_key, version, None)?
+                    }
+                    Err(error) => return Err(error),
+                };
+            }
+            unreachable!()
+        }
         let mut snapshot = link.marks(&render.render_key, client, None)?;
         for attempt in 0..=2 {
             if snapshot.head_version_id != record.head {
@@ -133,7 +188,12 @@ impl Library {
                 let _guard = self.writer.lock().map_err(|_| Error::Storage)?;
                 lookup()?;
                 let mut file = self.marks.load(key)?;
-                let Some(write) = file.reconcile(&self.marks, key, snapshot, attempt < 2)? else {
+                let previous = file.visible().clone();
+                let write = file.reconcile(&self.marks, key, snapshot, attempt < 2)?;
+                if existing && &previous != file.visible() {
+                    self.mark_modified(&mut self.records()?, &record.entry)?;
+                }
+                let Some(write) = write else {
                     return Ok(file.view(record.syncable()));
                 };
                 write

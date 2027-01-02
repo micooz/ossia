@@ -1,4 +1,8 @@
 //! Coordinate the index, active edition and offline jobs under one writer.
+mod connections;
+mod history;
+mod removal;
+pub use removal::RemovalPlan;
 mod edition;
 mod index;
 mod marks;
@@ -83,6 +87,26 @@ pub struct Entry {
     pages: usize,
     saved_at: u64,
     #[serde(default)]
+    score_id: Option<ContentHash>,
+    #[serde(default)]
+    library_id: Option<Uuid>,
+    #[serde(default)]
+    imported_at: u64,
+    #[serde(default)]
+    modified_at: u64,
+    #[serde(default)]
+    draft: bool,
+    #[serde(default)]
+    retained: bool,
+    #[serde(default)]
+    version_id: Option<ossia_types::VersionId>,
+    #[serde(default)]
+    sequence: Option<u64>,
+    #[serde(default)]
+    version_summary: Option<String>,
+    #[serde(default)]
+    version_created_at: Option<String>,
+    #[serde(default)]
     mark_key: Option<ContentHash>,
     #[serde(default)]
     archived: bool,
@@ -132,6 +156,7 @@ pub struct Opened {
 pub struct Library {
     root: PathBuf,
     writer: Mutex<()>,
+    requests: connections::Requests,
     downloads: Mutex<()>,
     imports: Mutex<()>,
     syncing: Mutex<std::collections::HashSet<ContentHash>>,
@@ -145,6 +170,7 @@ impl Library {
             marks: MarkStore::new(root.clone()),
             root,
             writer: Mutex::new(()),
+            requests: Default::default(),
             downloads: Mutex::new(()),
             imports: Mutex::new(()),
             syncing: Mutex::default(),
@@ -211,6 +237,7 @@ impl Library {
         let link = record.connect()?;
         let snapshot = Snapshot {
             head: record.head,
+            draft: record.entry.draft,
             revision: record.revision.clone().ok_or(Error::Corrupt)?,
             title: record.entry.title.clone(),
             render: record.pages(&self.root)?,

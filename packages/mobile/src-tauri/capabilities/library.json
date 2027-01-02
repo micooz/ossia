@@ -1,8 +1,21 @@
 {
   "identifier": "library",
   "description": "Only the bundled reader can open score links and access local scores.",
-  "windows": ["main"],
+  "windows": [
+    "main"
+  ],
   "permissions": [
+    "allow-list-libraries",
+    "allow-probe-library",
+    "allow-request-pairing",
+    "allow-poll-pairing",
+    "allow-cancel-pairing",
+    "allow-list-remote",
+    "allow-import-score",
+    "allow-sync-score",
+    "allow-storage-bytes",
+    "allow-removal-plan",
+    "allow-remove-scores",
     "allow-save-marks",
     "allow-sync-marks",
     "allow-first-page",

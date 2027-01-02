@@ -94,6 +94,27 @@ impl Journal {
         Ok(())
     }
 
+    pub(crate) fn visible(&self) -> &ScoreMarks {
+        &self.local
+    }
+
+    pub(crate) fn generation(&self) -> u64 {
+        self.generation
+    }
+
+    pub(crate) fn edit_drawing(&mut self, edit: MarkEdit) -> Result<(), Error> {
+        if edit.previous.annotations != edit.marks.annotations
+            || edit.resolution.as_ref().is_some_and(|choice| {
+                self.conflicts
+                    .iter()
+                    .any(|c| matches!(c,Conflict::Annotation{id,..} if *id==choice.id))
+            })
+        {
+            return Err(Error::Rejected);
+        }
+        self.edit(edit)
+    }
+
     fn pending(&self) -> bool {
         self.flight.is_some() || self.local != self.base
     }

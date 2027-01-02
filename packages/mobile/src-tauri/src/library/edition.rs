@@ -110,7 +110,7 @@ impl Record {
         matches!(self.entry.kind, Kind::Private)
             && self.library_id.is_some()
             && self.entry.mark_key.is_some()
-            && !self.entry.archived
+            && !self.entry.retained
     }
 
     pub(super) fn archive(&self) -> Self {
@@ -118,6 +118,8 @@ impl Record {
         copy.entry.id = ContentHash::of(format!("archive:{}", self.key()).as_bytes());
         copy.entry.mark_key = Some(self.key().clone());
         copy.entry.archived = true;
+        copy.entry.draft = false;
+        copy.entry.retained = true;
         copy.library_id = None;
         copy
     }

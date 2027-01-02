@@ -5,6 +5,9 @@ use std::io;
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub enum Error {
+    Unauthorized,
+    Expired,
+    Denied,
     Invalid,
     Loopback,
     Unsupported,

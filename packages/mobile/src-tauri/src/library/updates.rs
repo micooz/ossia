@@ -10,7 +10,7 @@ pub struct Refresh {
 
 impl Record {
     pub(super) fn connect(&self) -> Result<Link, Error> {
-        if self.entry.archived {
+        if self.entry.archived && self.entry.retained {
             return Err(Error::VersionChanged);
         }
         let mut link = Link::parse(&self.entry.url)?;
@@ -19,14 +19,14 @@ impl Record {
             return Err(Error::Unverified);
         }
         link.resolve(self.library_id)?;
-        if score_id(&link)? != self.entry.id {
+        if &score_id(&link)? != self.entry.score_id.as_ref().unwrap_or(&self.entry.id) {
             return Err(Error::SourceChanged);
         }
         Ok(link)
     }
 }
 
-fn score_id(link: &Link) -> Result<ContentHash, Error> {
+pub(super) fn score_id(link: &Link) -> Result<ContentHash, Error> {
     match (link.library_id(), link.document_id()) {
         (Some(library), Some(document)) => Ok(ContentHash::of(
             format!("private:{library}:{document}").as_bytes(),
@@ -75,7 +75,11 @@ impl Library {
     /// Repair and playback retries remain bound to the original source.
     pub fn reopen(&self, id: ContentHash) -> Result<Opened, Error> {
         let _import = self.imports.lock().map_err(|_| Error::Storage)?;
-        let link = self.lookup(&id)?.connect()?;
+        let record = self.lookup(&id)?;
+        if record.entry.archived {
+            return Err(Error::VersionChanged);
+        }
+        let link = record.connect()?;
         self.import(&link, link.snapshot()?)
     }
 
@@ -83,6 +87,9 @@ impl Library {
     pub fn refresh(&self, id: ContentHash) -> Result<Refresh, Error> {
         let _import = self.imports.lock().map_err(|_| Error::Storage)?;
         let old = self.lookup(&id)?;
+        if old.entry.archived {
+            return Err(Error::VersionChanged);
+        }
         let link = old.connect()?;
         let snapshot = link.snapshot()?;
         if old.entry.mark_key.is_some()
@@ -134,7 +141,7 @@ impl Library {
         self.root.join(format!(".partial-{id}"))
     }
 
-    fn stage(&self, link: &Link, snapshot: &Snapshot) -> Result<Record, Error> {
+    pub(super) fn stage(&self, link: &Link, snapshot: &Snapshot) -> Result<Record, Error> {
         let dir = self.partial(&score_id(link)?);
         fs::create_dir_all(&dir)?;
         // A retry reuses only pages matching the new manifest.
@@ -155,6 +162,16 @@ impl Library {
                     snapshot.head,
                 )),
                 archived: false,
+                score_id: Some(id.clone()),
+                library_id: link.library_id(),
+                imported_at: 0,
+                modified_at: 0,
+                version_id: snapshot.head.filter(|_| !snapshot.draft),
+                sequence: None,
+                version_summary: None,
+                version_created_at: None,
+                draft: snapshot.draft,
+                retained: false,
                 copied_marks: 0,
                 protected: false,
                 mark_status: None,
@@ -202,7 +219,7 @@ impl Library {
 
     // Called under the writer lock. Re-read the index to keep work that
     // completed on other scores during the download.
-    fn publish(
+    pub(super) fn publish(
         &self,
         link: &Link,
         next: &mut Record,
@@ -240,13 +257,32 @@ impl Library {
                 .reconcile(&self.marks, &key, snapshot, false)?;
         }
         let previous_time = old.as_ref().map_or(0, |r| r.entry.saved_at);
+        let imported = old.as_ref().map(|r| r.entry.imported_at);
+        let unchanged = old
+            .as_ref()
+            .filter(|r| r.key() == next.key() && r.entry.title == next.entry.title)
+            .map(|r| r.entry.modified_at);
         let mut migration = None;
         if let Some(prior) = &old
             && prior.key() != next.key()
-            && self.marks.has_content(prior.key())?
+            && ((prior.entry.version_id.is_some()
+                && prior.entry.version_id != next.entry.version_id)
+                || self.marks.has_content(prior.key())?)
         {
             let mut archive = prior.archive();
-            migration = self.migrate(prior, next)?;
+            // Keep the published pages and playback available throughout a
+            // refresh. A changed layout of the same version stays local.
+            if prior.entry.version_id != next.entry.version_id && prior.entry.version_id.is_some() {
+                archive.entry.retained = false;
+                archive.library_id = prior.library_id;
+            } else {
+                archive.entry.version_id = None;
+            }
+            // A saved version has its own desktop drawing. Never copy its
+            // ink into another formal version even if their renders match.
+            if prior.entry.version_id.is_none() {
+                migration = self.migrate(prior, next)?;
+            }
             if let Some(marks) = &migration {
                 archive.entry.copied_marks = marks.annotations.len() + marks.strokes.len();
             }
@@ -268,6 +304,8 @@ impl Library {
             .map_err(|_| Error::Storage)?
             .as_millis() as u64)
             .max(previous_time.saturating_add(1));
+        next.entry.imported_at = imported.unwrap_or(next.entry.saved_at);
+        next.entry.modified_at = unchanged.unwrap_or(next.entry.saved_at);
         let folder = self.root.join(next.folder.to_string());
         fs::rename(self.partial(&next.entry.id), &folder)?;
         records.insert(0, next.clone());
