@@ -3823,6 +3823,7 @@ dependencies = [
  "tracing",
  "uuid",
  "windows-sys 0.101.0",
+ "windows-version",
  "zip",
 ]
 

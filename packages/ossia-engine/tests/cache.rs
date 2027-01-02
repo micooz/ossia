@@ -107,8 +107,16 @@ fn cache_lock_wait_observes_deadline_and_cancellation() {
     let cache = Cache::new(temp.path()).unwrap();
     let _guard = cache.lock("same", &RunContext::default()).unwrap();
     let context = RunContext::new(Duration::from_millis(30));
-    assert!(cache.lock("same", &context).is_err());
-    let context = RunContext::default();
-    context.cancellation.cancel();
-    assert!(cache.lock("same", &context).is_err());
+    let error = cache.lock("same", &context).unwrap_err();
+    assert_eq!(error.detail.unwrap()["reason"], "timeout");
+
+    let context = RunContext::new(Duration::from_secs(5));
+    let cancellation = context.cancellation.clone();
+    let cancel = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(30));
+        cancellation.cancel();
+    });
+    let result = cache.lock("same", &context);
+    cancel.join().unwrap();
+    assert_eq!(result.unwrap_err().code, ossia_types::ErrorCode::Cancelled);
 }

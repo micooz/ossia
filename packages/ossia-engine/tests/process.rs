@@ -95,6 +95,39 @@ fn engine_executable_paths_do_not_use_windows_verbatim_prefixes() {
 
 #[cfg(windows)]
 #[test]
+fn guile_jit_default_is_limited_to_lilypond_on_1809_workstations() {
+    for (tool, build, server, inherited, expected) in [
+        ("lilypond", 17763, false, None, Some("-1")),
+        ("lilypond", 17763, false, Some("1000"), None),
+        ("lilypond", 17763, false, Some(""), None),
+        ("lilypond", 17763, true, None, None),
+        ("lilypond", 17134, false, None, None),
+        ("lilypond", 18362, false, None, None),
+        ("lilypond", 26100, false, None, None),
+        ("musicxml2ly", 17763, false, None, None),
+        ("engine-tool", 17763, false, None, None),
+    ] {
+        let mut command = Command::new(tool);
+        configure_guile(
+            &mut command,
+            tool,
+            windows_version::OsVersion::new(10, 0, 0, build),
+            server,
+            inherited.map(std::ffi::OsStr::new),
+        );
+        let setting = command
+            .get_envs()
+            .find(|(key, _)| *key == "GUILE_JIT_THRESHOLD")
+            .map(|(_, value)| value.unwrap().to_str().unwrap());
+        assert_eq!(
+            setting, expected,
+            "{tool}, build {build}, server {server}, inherited {inherited:?}"
+        );
+    }
+}
+
+#[cfg(windows)]
+#[test]
 fn scratch_fontconfig_uses_system_fonts_and_isolated_cache() {
     let root = tempfile::tempdir().unwrap();
     let scratch = Scratch::new(root.path()).unwrap();

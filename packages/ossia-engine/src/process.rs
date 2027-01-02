@@ -256,7 +256,16 @@ pub(crate) fn run(
         command.env_remove("GS_OPTIONS").env_remove("GS_LIB");
     }
     #[cfg(windows)]
-    command.env("FONTCONFIG_FILE", scratch.fontconfig());
+    {
+        command.env("FONTCONFIG_FILE", scratch.fontconfig());
+        configure_guile(
+            &mut command,
+            tool,
+            windows_version::OsVersion::current(),
+            windows_version::is_server(),
+            std::env::var_os("GUILE_JIT_THRESHOLD").as_deref(),
+        );
+    }
     let mut tree = ossia_process::ProcessTree::spawn(&mut command).map_err(|_| {
         let fields = serde_json::json!({"tool":tool,"phase":"spawn"}).to_string();
         tracing::error!(target: "ossia_diagnostics", event_name = "engine.failed", event_fields = fields.as_str());
@@ -294,6 +303,25 @@ pub(crate) fn run(
             });
         }
         std::thread::sleep(Duration::from_millis(10));
+    }
+}
+
+#[cfg(windows)]
+fn configure_guile(
+    command: &mut Command,
+    tool: &str,
+    version: windows_version::OsVersion,
+    server: bool,
+    inherited_threshold: Option<&std::ffi::OsStr>,
+) {
+    // Avoid intermittent Guile crashes on 1809 without changing Server 2019
+    // (the same build), other engine tools, or an explicit user setting.
+    if tool == "lilypond"
+        && !server
+        && version == windows_version::OsVersion::new(10, 0, 0, 17763)
+        && inherited_threshold.is_none()
+    {
+        command.env("GUILE_JIT_THRESHOLD", "-1");
     }
 }
 
