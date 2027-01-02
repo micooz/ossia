@@ -5,7 +5,7 @@ has a separate lockfile. Run native commands from this package to use that works
 
 ## Initialize the Xcode project
 
-On an Apple Silicon Mac, select a full Xcode installation with the iOS SDK.
+On an Apple Silicon Mac, select full Xcode with the iOS 26 SDK or newer.
 Install XcodeGen, CocoaPods and libimobiledevice before initialization.
 The Tauri CLI can attempt to install missing tools with Homebrew or RubyGems.
 Run these commands from the repository root.
@@ -25,6 +25,14 @@ Keep changes to camera and local network usage descriptions in sync with
 [Info.ios.plist](src-tauri/Info.ios.plist), which the CLI merges at build time.
 
 ## Build the bundled reader
+
+The Check workflow runs the mobile web build and Chrome tests on Linux.
+The self-hosted and GitHub-hosted Macs use the same
+[check script](../../scripts/ci/check-macos.sh). From the repository root,
+`bash scripts/ci/check-macos.sh mobile` runs Rust formatting, Clippy and tests.
+In a fresh checkout with dependencies installed, `bash scripts/ci/check-macos.sh ios`
+generates the Xcode project and checks the unsigned device archive for the
+executable and bundled notices. It does not export an IPA.
 
 Run the following in `packages/mobile` to compile the frontend and archive the
 app for physical devices without signing or installing it.

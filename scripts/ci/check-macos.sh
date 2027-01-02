@@ -7,7 +7,7 @@ watcher=watcher_debounces_atomic_saves_and_recovers_deleted_file
 case "${1:-all}" in
   all)
     pnpm install --frozen-lockfile
-    for phase in disk ui lint rust sounds watcher keyboard; do
+    for phase in disk ui lint rust mobile sounds watcher keyboard ios; do
       echo "::group::$phase"
       bash "$0" "$phase"
       echo "::endgroup::"
@@ -17,6 +17,22 @@ case "${1:-all}" in
   ui) pnpm build:ui ;;
   lint) cargo clippy --workspace --all-targets -- -D warnings ;;
   rust) cargo test "${tests[@]}" -- --test-threads=1 --skip "$watcher" ;;
+  mobile)
+    cd packages/mobile/src-tauri
+    cargo fmt --all -- --check
+    cargo clippy --locked --all-targets -- -D warnings
+    cargo test --locked
+    ;;
+  ios)
+    cd packages/mobile
+    pnpm ios:init
+    pnpm tauri ios build --debug --target aarch64 --ci --no-sign --archive-only
+    app=src-tauri/gen/apple/build/ossia-mobile_iOS.xcarchive/Products/Applications/Ossia.app
+    test -x "$app/Ossia"
+    test -s "$app/Notices.json"
+    test ! -e "$app/embedded.mobileprovision"
+    test ! -e "$app/_CodeSignature"
+    ;;
   sounds)
     node scripts/audio/packs.mjs "${OSSIA_TEST_SOUND_PACKS:?}"
     cargo test -p ossia-desktop --lib sounds::tests::verify_sound_archives -- --ignored

@@ -65,6 +65,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@1.92.0
         with:
           components: rustfmt, clippy
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
       - uses: pnpm/setup@v3.1.2
         with:
           runtime: node@24
@@ -78,6 +79,8 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target/debug
+            packages/mobile/src-tauri/target/debug
+            packages/mobile/src-tauri/target/aarch64-apple-ios/debug
           key: check-v1-${{ runner.os }}-aarch64-apple-darwin-rust-1.92.0-${{ hashFiles('**/Cargo.lock') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             check-v1-${{ runner.os }}-aarch64-apple-darwin-rust-1.92.0-${{ hashFiles('**/Cargo.lock') }}-
@@ -90,6 +93,19 @@ jobs:
         run: bash scripts/ci/check-macos.sh lint
       - name: Rust tests
         run: bash scripts/ci/check-macos.sh rust
+      - name: Mobile Rust formatting, Clippy and tests
+        run: bash scripts/ci/check-macos.sh mobile
+      - name: Prepare iOS build tools
+        run: |
+          xcodebuild -version
+          sdk=$(xcrun --sdk iphoneos --show-sdk-version)
+          echo "iPhoneOS SDK $sdk"
+          test "${sdk%%.*}" -ge 26
+          command -v xcodegen || brew install xcodegen
+          command -v pod || brew install cocoapods
+          command -v idevicesyslog || brew install libimobiledevice
+      - name: Archive unsigned iOS app
+        run: bash scripts/ci/check-macos.sh ios
       - name: Install, audition and remove pinned sound packs
         env:
           OSSIA_TEST_SOUND_PACKS: ${{ runner.temp }}/ossia-sounds
@@ -104,6 +120,8 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target/debug
+            packages/mobile/src-tauri/target/debug
+            packages/mobile/src-tauri/target/aarch64-apple-ios/debug
           key: ${{ steps.check-cache.outputs.cache-primary-key }}
 
       - name: Install browser test runtime
@@ -339,6 +357,11 @@ jobs:
       - name: Test the static score viewer
         if: matrix.shard == 1
         run: pnpm test:website
+      - name: Build and test the mobile reader
+        if: matrix.shard == 2
+        run: |
+          pnpm --filter @ossia/mobile build
+          pnpm --filter @ossia/mobile test
       - name: Upload browser timing report
         if: ${{ !cancelled() && steps.browser.outcome != 'skipped' }}
         uses: actions/upload-artifact@v7.0.2
@@ -351,7 +374,9 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: browser-failures-ubuntu-${{ matrix.shard }}
-          path: packages/desktop/test-results/browser/
+          path: |
+            packages/desktop/test-results/browser/
+            packages/mobile/test-results/
           if-no-files-found: ignore
           retention-days: 7
 
