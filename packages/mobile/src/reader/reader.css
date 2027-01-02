@@ -1,0 +1,157 @@
+.mobile-reader {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  background: var(--score-bed);
+}
+
+.mobile-reader:has(> header) {
+  background: linear-gradient(
+    var(--topbar-bg-top) env(safe-area-inset-top),
+    var(--score-bed) env(safe-area-inset-top)
+  );
+}
+
+.mobile-reader .score-document-controls h1 {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+}
+
+.mobile-reader .reader-back {
+  flex: none;
+  gap: 0;
+  padding-inline: 0 4px;
+  color: var(--accent-text);
+}
+
+.mobile-reader > p {
+  background: var(--paper);
+  margin: 0;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.mobile-reader > header .score-loop-hint {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.score-settings-panel [role='alert'] {
+  color: var(--bad);
+}
+
+@media (max-width: 800px) {
+  .mobile-reader.ossia-viewer .score-topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 4px;
+  }
+
+  .mobile-reader > header .score-loop-hint {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+}
+
+.mark-status {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink-soft);
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+
+.mark-status[role='alert'] {
+  color: var(--bad);
+}
+.mark-status button,
+.mark-review button {
+  border: 0;
+  background: transparent;
+  padding-inline: 8px;
+}
+
+.mark-review {
+  width: min(92vw, 440px);
+  max-height: 80dvh;
+  overflow: auto;
+  padding: 20px;
+  margin: auto;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.mark-review::backdrop {
+  background: rgb(0 0 0 / 35%);
+}
+.mark-review h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.mark-review h3 {
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin: 0;
+}
+.mark-review p {
+  font-size: 15px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 8px 0 16px;
+}
+.mark-review section {
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+}
+.mark-review footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.ink-preview {
+  position: relative;
+  aspect-ratio: 1/1.4;
+  height: 20dvh;
+  background: white;
+  margin: 10px auto;
+}
+
+@media (max-width: 359px) {
+  .mobile-reader .score-feature-toolbar {
+    gap: 2px;
+  }
+  .mobile-reader .score-feature-toolbar .score-feature-toggle {
+    min-inline-size: 0;
+    inline-size: calc((100vw - 64px) / 7);
+  }
+}
+
+/* Drawing tools stay open while writing. Keep retry and conflict controls
+   outside the space occupied by the palette on compact displays. */
+@media (max-width: 1024px) {
+  .mobile-reader:has(> .offline-status) {
+    padding-bottom: 0;
+  }
+
+  .mobile-reader > .offline-status {
+    padding-bottom: calc(4px + env(safe-area-inset-bottom));
+    order: 1;
+    border-block-start: 1px solid var(--rule);
+    border-block-end: 0;
+  }
+}
+
+/* The reader already insets the workspace. Reserve the toolbar's actual height
+   so the first system stays reachable at every zoom level. */
+.mobile-reader .score-feature-toolbar.is-floating {
+  position: relative;
+  inset: auto;
+  transform: none;
+  flex: none;
+  align-self: center;
+  margin-block: 4px;
+  max-inline-size: 100%;
+}

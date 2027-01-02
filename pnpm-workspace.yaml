@@ -2,6 +2,7 @@ packages:
   - 'packages/ossia-score-viewer'
   - 'website'
   - 'packages/desktop'
+  - 'packages/mobile'
 
 allowBuilds:
   core-js: false

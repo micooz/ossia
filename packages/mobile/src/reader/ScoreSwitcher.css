@@ -1,0 +1,19 @@
+.score-title-menu {
+  inline-size: min(22rem, calc(100vw - 24px));
+  max-block-size: min(65dvh, var(--radix-dropdown-menu-content-available-height));
+}
+
+.score-title-menu .ui-menu-item {
+  min-block-size: 44px;
+}
+
+.score-title-menu .ui-menu-item-title,
+.score-title-menu [role='alert'] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.score-title-menu [role='alert'] {
+  font-size: 13px;
+  color: var(--bad);
+}
