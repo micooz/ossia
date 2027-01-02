@@ -7,18 +7,22 @@ leaves compilation running.
 
 ## Application packages
 
-- `packages/desktop/src-tauri` ships one executable. It dispatches CLI commands and
-  internal workers without initializing the GUI. With no subcommand it starts
-  the Tauri management app.
-- `packages/ossia-score-viewer` owns the React score view, playback and practice controls.
-  Keep it independent of application packages, Tauri and backend calls. The website
-  reads [published scores](docs/publishing-website-scores.md) as static assets.
-- `packages/desktop` uses React and Vite for the browser library, score pages and management
-  window. Only the `management` window has Tauri privileges.
-- `packages/mobile` owns the mobile library, local editions and mark journals.
-  Keep native commands and resource serving separate from the library operations.
-- `resources/audio` holds the shared sample catalog and recordings. Desktop
-  bundles the piano subset. Mobile embeds checksums and downloads recordings.
+- `packages/desktop/src-tauri` runs CLI commands and workers without a GUI.
+  With no subcommand it starts the management app. Only the `management`
+  window has Tauri privileges in `packages/desktop`.
+- [@ossia/viewer](packages/ossia-score-viewer/README.md) owns the score page,
+  playback and practice controls across desktop, mobile and the website.
+  Prefer reusing or extending shared components, hooks, styles and interactions.
+  Adapt to screen size, input and available features with responsive layouts
+  and capability checks. Validate render keys and source hashes before caching.
+  Keep Tauri calls, backend requests and document mutations in the hosts.
+  The website serves [published scores](docs/publishing-website-scores.md) as static assets.
+- [Mobile](packages/mobile/README.md) uses SwiftUI for the iOS library and React
+  for browser tests and macOS development. Only native code contacts score
+  sources. Serve the pinned edition to the WebView. Keep commands and resource
+  serving separate from library operations.
+- Desktop bundles piano samples from `resources/audio`. Rebuild mobile after
+  sound revisions to refresh embedded checksums for downloaded recordings.
 
 ## Rust core
 
@@ -52,6 +56,13 @@ Keep `ossia-integrations` and `ossia-models` independent of `ossia-backend`.
 
 # Cross-file contracts
 
+- Backend API routes default to local access. Review the [LAN allowlist](packages/ossia-backend/src/transport/http/lan.rs)
+  before granting paired clients access. The source computer must approve
+  each cross-computer copy.
+- Key private mobile scores by library UUID and document ID. Journal marks
+  per version even when pages match. Persist edits before upload. Keep the
+  edition pinned through sync and cancelled swipes until a successful switch
+  or completed return to the library.
 - When upgrading LilyPond in `vendor/ENGINE.lock`, update the target version,
   migration rules and fixtures in `ossia-convert-ly` together. Run the
   [differential tests](packages/ossia-convert-ly/README.md#testing) against
@@ -63,10 +74,15 @@ Keep `ossia-integrations` and `ossia-models` independent of `ossia-backend`.
   builds. The client protocol in `packages/desktop/src/generated/` stays local.
 - After changing `ossia_backend::mcp::tools()`, regenerate
   `tests/fixtures/contracts/mcp-tools.json` with `pnpm generate:mcp`.
-- `pnpm check` rewrites generated types. Use `pnpm check:types` and
-  `pnpm check:mcp` to verify generated files without rewriting them.
-- Tauri commands require matching handler, manifest and permission entries.
-  Follow [Native commands](packages/desktop/README.md#native-commands).
+- `pnpm check` and `pnpm test:ui` rewrite generated types. Use `pnpm check:types`
+  and `pnpm check:mcp` for read-only checks. On a clean checkout, run
+  `pnpm check:types --viewer-only` before generating the desktop protocol.
+- Follow [desktop native commands](packages/desktop/README.md#native-commands).
+  In `packages/mobile/src-tauri`, keep app commands in `src/commands.rs`,
+  `build.rs` and `capabilities/library.json` in sync. For iOS plugin commands,
+  update the Swift handler, `native/build.rs` and `capabilities/native.json`.
+  Use [iOS initialization](packages/mobile/ios.md#initialize-the-xcode-project)
+  to regenerate the Xcode project under `gen/apple`.
 - In `packages/ossia-backend/resources/skills/`, keep `SKILL.md`,
   `SKILL.zh-CN.md` and the catalog entries and demos in `index.toml` in sync.
 
@@ -76,9 +92,17 @@ Keep `ossia-integrations` and `ossia-models` independent of `ossia-backend`.
   [glossary](GLOSSARY.md) for score terminology and the
   [design system](DESIGN.md) for UI work.
 - When editing the Agent guide, follow its [writing rules](docs/agent-guide.md).
-- Bare `cargo test` covers only workspace default members. Select other crates
-  with `cargo test -p <crate>`. Rebuild and restart the resident backend before
-  testing Rust changes through the app or HTTP.
+- For tests of private Rust code, mirror source paths under `tests/` and include
+  them with `#[cfg(test)]` and `#[path = "..."]`.
+- `cargo test` covers default members only. Use `cargo test -p <crate>` for
+  other root workspace crates. Rebuild and restart the resident backend
+  before testing Rust changes through the app or HTTP.
+- Mobile has a separate Cargo workspace and lockfile. Run
+  `cargo test --locked --manifest-path packages/mobile/src-tauri/Cargo.toml`.
+  Use an isolated desktop home for paired tests.
+- Check affected reader hosts with `pnpm test:ui` (viewer and desktop),
+  `pnpm test:website` and the [mobile build and tests](packages/mobile/README.md#verification).
+  Playwright simulates Tauri. Verify [native changes on device](packages/mobile/ios.md).
 - Use [score verification](docs/verify.md) for rendering, playback, selection,
   Jianpu and MusicXML changes.
 - Save standalone notes in `.docs/YYYY-MM-DD/` and group research, experiments
