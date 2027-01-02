@@ -126,7 +126,7 @@ export function ExportDialog(props: ExportDialogProps) {
       pageEnd >= pageStart &&
       pageEnd <= pageCount);
   const canExport =
-    (local ? pageCount > 0 : (editor?.enabled ?? !!downloadPackage)) &&
+    (local ? pageCount > 0 && !previewError : (editor?.enabled ?? !!downloadPackage)) &&
     (format !== 'ossia' ||
       !packageOptions.includeDrawing ||
       (!drawing?.saving && (!drawing?.dirty || drawing.error))) &&
@@ -254,6 +254,7 @@ export function ExportDialog(props: ExportDialogProps) {
         disabled={exporting}
         onClose={() => dialog.current && void closeDialog(dialog.current)}
       />
+      {local && props.failure}
       <div className="export-dialog-body">
         <ExportFormats
           formats={local ? ['pdf', 'png'] : undefined}
@@ -480,7 +481,7 @@ export function ExportDialog(props: ExportDialogProps) {
               <span>{t('pngTransparent')}</span>
             </label>
           )}
-          {props.failure}
+          {!local && props.failure}
           <div className="export-musicxml-warning" role="status">
             {format === 'musicxml' && !editor?.failure && (
               <>
@@ -491,16 +492,18 @@ export function ExportDialog(props: ExportDialogProps) {
           </div>
         </SettingsPanel>
 
-        <ExportPages
-          {...preview}
-          key={format === 'ossia' ? editor?.packageVersion : undefined}
-          open={open}
-          strokes={
-            (format === 'ossia' ? packageOptions.includeDrawing : includeDrawing && visual)
-              ? preview.strokes
-              : undefined
-          }
-        />
+        {!(local && previewError) && (
+          <ExportPages
+            {...preview}
+            key={format === 'ossia' ? editor?.packageVersion : undefined}
+            open={open}
+            strokes={
+              (format === 'ossia' ? packageOptions.includeDrawing : includeDrawing && visual)
+                ? preview.strokes
+                : undefined
+            }
+          />
+        )}
       </div>
       <div className="export-dialog-footer">
         {props.mode === 'preview' ? (

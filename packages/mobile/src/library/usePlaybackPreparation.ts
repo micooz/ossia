@@ -32,21 +32,18 @@ export function usePlaybackPreparation(
           : current,
       );
     }
+    report(entry);
     publish(preparing);
     const update = (value: [number, number]) => {
       if (jobs.current.get(id) === edition) setProgress((all) => ({ ...all, [id]: value }));
     };
     update([0, 0]);
-    let offline: Offline;
+    let offline: Offline | undefined;
     try {
       offline = await prepareScore(edition, update);
     } catch (reason) {
       if (jobs.current.get(id) !== edition) return;
       report(entry, messageKey(reason));
-      offline = {
-        state: 'readable',
-        issues: [],
-      };
     }
     if (jobs.current.get(id) !== edition) return;
     jobs.current.delete(id);
@@ -55,7 +52,8 @@ export function usePlaybackPreparation(
       delete next[id];
       return next;
     });
-    publish(offline);
+    publish(offline ?? { state: 'readable', issues: [] });
+    return offline;
   }
 
   return { progress, prepare, isPreparing: (id: string) => jobs.current.has(id) };

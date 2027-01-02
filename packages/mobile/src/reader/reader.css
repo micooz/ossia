@@ -12,6 +12,7 @@
 
 .mobile-reader .score-document-controls h1 {
   margin: 0;
+  flex: 1;
   min-width: 0;
   display: flex;
 }
@@ -33,14 +34,6 @@
   color: var(--accent-text);
 }
 
-.mobile-reader > p {
-  background: var(--paper);
-  margin: 0;
-  padding: 8px 16px;
-  font-size: 0.9rem;
-  text-align: center;
-}
-
 .mobile-reader > header .score-loop-hint {
   left: auto;
   right: 0;
@@ -53,8 +46,16 @@
 
 @media (max-width: 800px) {
   .mobile-reader.ossia-viewer .score-topbar {
-    grid-template-columns: minmax(0, 1fr) min(46%, 230px);
+    grid-template-columns: minmax(0, 1fr) 9.6rem;
     column-gap: 4px;
+  }
+
+  .mobile-reader .score-title-trigger {
+    padding-inline: 0;
+  }
+
+  .mobile-reader .score-title-menu-icon {
+    display: none;
   }
 
   .mobile-reader > header .score-loop-hint {
@@ -138,21 +139,6 @@
   }
 }
 
-/* Drawing tools stay open while writing. Keep retry and conflict controls
-   outside the space occupied by the palette on compact displays. */
-@media (max-width: 1024px) {
-  .mobile-reader:has(> .offline-status) {
-    padding-bottom: 0;
-  }
-
-  .mobile-reader > .offline-status {
-    padding-bottom: calc(4px + env(safe-area-inset-bottom));
-    order: 1;
-    border-block-start: 1px solid var(--rule);
-    border-block-end: 0;
-  }
-}
-
 /* The reader already insets the workspace. Reserve the toolbar's actual height
    so the first system stays reachable at every zoom level. */
 .mobile-reader .score-feature-toolbar.is-floating {
@@ -165,23 +151,69 @@
   max-inline-size: 100%;
 }
 
-/* Keep background sync out of the reading area until it needs attention. */
-.mobile-reader > .offline-status:not([data-notice]):not(:has(.mark-status, [role='alert'])) {
+.mobile-reader .score-title-selector,
+.mobile-reader .score-title-trigger {
+  inline-size: 100%;
+}
+
+.mobile-reader .score-title-trigger {
+  justify-content: flex-start;
+}
+
+.mobile-reader .score-title-label {
+  flex: 0 1 auto;
+}
+
+.offline-status {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  padding: 6px 16px;
+  max-block-size: 24dvh;
+  overflow: auto;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  border-block-end: 1px solid var(--rule);
+  text-wrap: pretty;
+}
+
+.offline-status:empty {
   display: none;
 }
 
-/* A new edition must not move the score during playback. */
-.mobile-reader > .offline-status[data-updated]:not(:has(.mark-status, [role='alert'])) {
+.offline-status [role='alert'] {
+  color: var(--bad);
+}
+
+.offline-status button {
+  min-height: 36px;
+  color: var(--accent-text);
+}
+
+/* A background update must not move the score during playback. */
+.offline-status[data-updated]:not(:has(.mark-status, [role='alert'])) {
   position: absolute;
   z-index: 3;
-  inset-inline-start: 50%;
-  transform: translateX(-50%);
-  bottom: calc(68px + env(safe-area-inset-bottom));
-  width: max-content;
+  top: 8px;
+  align-self: center;
   max-width: 90%;
-  min-height: 0;
   border: 1px solid var(--rule);
   border-radius: 14px;
-  padding: 6px 14px;
   pointer-events: none;
+}
+
+.score-feature-toolbar.is-floating ~ .offline-status[data-updated] {
+  top: 72px;
+}
+
+.score-settings-panel > p,
+.export-dialog > .export-error {
+  margin: 0;
+  padding: 8px 16px;
+  font-size: 13px;
 }

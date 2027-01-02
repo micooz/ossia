@@ -104,92 +104,92 @@ export function Reader({
           tabIndex={-1}
         >
           {!fullscreen.active && (
-            <>
-              <ScoreHeader
-                mode="mobile"
-                versionControl={!marks.saving && !marks.failed && versionControl}
-                documentControls={
-                  <>
-                    <Button
-                      variant="ghost"
-                      className="reader-back"
-                      disabled={marks.saving || marks.failed}
-                      onClick={onBack}
-                    >
-                      <ChevronLeft size={20} aria-hidden />
-                      {t('scores')}
-                    </Button>
-                    <h1 aria-label={title}>
-                      {marks.saving || marks.failed ? (
-                        <span className="topbar-title" dir="auto">
-                          {title}
-                        </span>
-                      ) : (
-                        switcher
-                      )}
-                    </h1>
-                  </>
-                }
-                actions={{
-                  qrUrl: entry.url,
-                  publicLink: entry.kind === 'public',
+            <ScoreHeader
+              mode="mobile"
+              versionControl={!marks.saving && !marks.failed && versionControl}
+              documentControls={
+                <>
+                  <Button
+                    variant="ghost"
+                    className="reader-back"
+                    disabled={marks.saving || marks.failed}
+                    onClick={onBack}
+                  >
+                    <ChevronLeft size={20} aria-hidden />
+                    {t('scores')}
+                  </Button>
+                  <h1 aria-label={title}>
+                    {marks.saving || marks.failed ? (
+                      <span className="topbar-title" dir="auto">
+                        {title}
+                      </span>
+                    ) : (
+                      switcher
+                    )}
+                  </h1>
+                </>
+              }
+              actions={{
+                qrUrl: entry.url,
+                publicLink: entry.kind === 'public',
+                settings: {
+                  parts: playback.timeline?.parts ?? (playable && !failed ? null : []),
                   settings: {
-                    parts: playback.timeline?.parts ?? (playable && !failed ? null : []),
-                    settings: {
-                      settings,
-                      save,
-                      notes: playback.timeline?.notes,
-                      download: {
-                        hint: zh
-                          ? '首次使用新音色时，需要连接乐谱来源下载采样。'
-                          : 'Connect to the score source to download a new sound the first time you use it.',
-                        reverbHint: zh
-                          ? '混响设置仅用于此设备上播放这份乐谱。'
-                          : 'Reverb applies to this score on this device.',
-                        status: error ? (
-                          <p role="alert">{error}</p>
-                        ) : (
-                          progress && (
-                            <p role="status">
-                              {zh ? '正在下载音色' : 'Downloading sound'} {progress[0]} /{' '}
-                              {progress[1]}
-                            </p>
-                          )
-                        ),
-                      },
+                    settings,
+                    save,
+                    notes: playback.timeline?.notes,
+                    download: {
+                      hint: zh
+                        ? '首次使用新音色时，需要连接乐谱来源下载采样。'
+                        : 'Connect to the score source to download a new sound the first time you use it.',
+                      reverbHint: zh
+                        ? '混响设置仅用于此设备上播放这份乐谱。'
+                        : 'Reverb applies to this score on this device.',
+                      status: error ? (
+                        <p role="alert">{error}</p>
+                      ) : (
+                        progress && (
+                          <p role="status">
+                            {zh ? '正在下载音色' : 'Downloading sound'} {progress[0]} /{' '}
+                            {progress[1]}
+                          </p>
+                        )
+                      ),
                     },
-                    onError,
                   },
-                  renderExport: ({ open, onClose }) =>
-                    open && (
-                      <ExportDialog
-                        api={api}
-                        render={render}
-                        title={title}
-                        marks={marks.marks}
-                        onClose={onClose}
-                      />
-                    ),
-                }}
-              >
-                {toolbar}
-              </ScoreHeader>
-              {status(score.marks === undefined ? null : <MarkStatus state={marks} />)}
-            </>
-          )}
-          {fullscreen.active && marks.failed && (
-            <p>
-              <MarkStatus state={marks} />
-            </p>
-          )}
-          {failed && (
-            <p className="error" role="alert">
-              {zh
-                ? '无法读取此设备乐谱资源，请重新扫描乐谱二维码。'
-                : 'Cannot read the saved score resources. Scan the score QR code again.'}
-            </p>
+                  onError,
+                },
+                renderExport: ({ open, onClose }) =>
+                  open && (
+                    <ExportDialog
+                      key={entry.id}
+                      documentId={entry.id}
+                      api={api}
+                      render={render}
+                      title={title}
+                      marks={marks.marks}
+                      onClose={onClose}
+                    />
+                  ),
+              }}
+            >
+              {toolbar}
+            </ScoreHeader>
           )}
           <ScoreWorkspace
+            pageRecovery={t('pageRecovery')}
+            notice={status(
+              <>
+                {score.marks !== undefined && <MarkStatus state={marks} />}
+                {failed && (
+                  <span role="alert">
+                    {zh
+                      ? '无法读取此设备乐谱资源，请重新扫描乐谱二维码。'
+                      : 'Cannot read the saved score resources. Scan the score QR code again.'}
+                  </span>
+                )}
+              </>,
+            )}
             playback={playback}
             toolbar={fullscreen.active && toolbar}
             documentTitle={title}

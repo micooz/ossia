@@ -18,7 +18,6 @@ export function useMarks(score: Opened) {
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const [checked, setChecked] = useState(false);
   const busy = useRef(false);
   const writing = useRef(false);
   const dirty = useRef(false);
@@ -34,7 +33,15 @@ export function useMarks(score: Opened) {
   }
 
   async function sync() {
-    if (!key || !durable.current?.syncable || busy.current || document.hidden) return;
+    if (
+      !key ||
+      dirty.current ||
+      writing.current ||
+      !durable.current?.syncable ||
+      busy.current ||
+      document.hidden
+    )
+      return;
     busy.current = true;
     try {
       const result = await syncMarks(key);
@@ -44,7 +51,6 @@ export function useMarks(score: Opened) {
         // Let saveMarks merge that edit or the next poll refresh a cancelled edit.
         if (!document.querySelector('.score-annotation-editor')) publish();
       }
-      setChecked(true);
       setError(result.error);
     } catch (reason) {
       setError(reason);
@@ -53,7 +59,11 @@ export function useMarks(score: Opened) {
     }
   }
 
-  useForeground(() => void sync());
+  // A failed local edit must reach the journal before pulling remote changes.
+  useForeground(() => {
+    if (dirty.current) void flush();
+    else void sync();
+  });
   const reconnect = useEffectEvent(() => void sync());
   useEffect(() => {
     if (!score.marks?.syncable) return;
@@ -73,7 +83,7 @@ export function useMarks(score: Opened) {
     if (!key || writing.current) return;
     writing.current = true;
     setSaving(true);
-    setFailed(false);
+
     try {
       while (dirty.current && previous.current) {
         dirty.current = false;
@@ -84,6 +94,7 @@ export function useMarks(score: Opened) {
         if (!durable.current || result.generation >= durable.current.generation)
           durable.current = result;
       }
+      setFailed(false);
       window.clearTimeout(timer.current);
       if (durable.current?.pending) timer.current = window.setTimeout(() => void sync(), 600);
     } catch {
@@ -95,6 +106,16 @@ export function useMarks(score: Opened) {
       publish();
     }
   }
+
+  // Retry transient write failures once. Further attempts follow edits or foreground events.
+  const retryWrite = useEffectEvent(() => {
+    if (dirty.current && !document.hidden) void flush();
+  });
+  useEffect(() => {
+    if (!failed) return;
+    const retry = window.setTimeout(retryWrite, 2000);
+    return () => window.clearTimeout(retry);
+  }, [failed]);
 
   function edit(next: ScoreMarks, choice?: { id: string; local: boolean }) {
     previous.current ??= current.current;
@@ -117,9 +138,7 @@ export function useMarks(score: Opened) {
     marks,
     saving,
     failed,
-    checked,
     error,
-    retry: failed ? flush : sync,
     annotate: (annotations: SelectionAnnotation[]) => {
       if (!score.entry.archived) edit({ ...current.current, annotations });
     },

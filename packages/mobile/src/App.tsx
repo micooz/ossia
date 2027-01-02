@@ -14,7 +14,7 @@ import { messageKey, useI18n } from './i18n.ts';
 import { ImportDialog, useImportDialog } from './library/ImportDialog.tsx';
 import { LibraryPage } from './library/LibraryPage.tsx';
 import { NativeLibrary } from './library/NativeLibrary.tsx';
-import { OfflineStatus } from './library/OfflineStatus.tsx';
+import { ReaderNotice } from './library/OfflineStatus.tsx';
 import { useLibrary } from './library/useLibrary.ts';
 import { useOfflineQueue } from './library/useOfflineQueue.ts';
 import { usePlaybackPreparation } from './library/usePlaybackPreparation.ts';
@@ -23,8 +23,13 @@ import { EditionSwitcher, editionOptions } from './reader/EditionSwitcher.tsx';
 import { Reader } from './reader/Reader.tsx';
 import { ScoreSwitcher } from './reader/ScoreSwitcher.tsx';
 import { useScoreUpdates } from './reader/useScoreUpdates.ts';
+import { useForeground } from './useForeground.ts';
 
 import './library/library.css';
+
+function usesQueue(entry: Entry) {
+  return nativeLibrary && !entry.archived && (!!entry.libraryId || entry.kind === 'public');
+}
 
 /** Start from the device index. Keep the displayed edition pinned during background sync. */
 export default function App() {
@@ -39,7 +44,7 @@ export default function App() {
   );
   const busy = pending !== null || checking;
   const queue = useOfflineQueue(library);
-  const updates = useScoreUpdates(score, busy, library.refresh);
+  const updates = useScoreUpdates(score, library.refresh);
   const { progress, prepare, isPreparing } = usePlaybackPreparation(
     setEntries,
     setScore,
@@ -48,18 +53,41 @@ export default function App() {
   usePendingMarks(entries, score?.entry.markKey, setEntries);
   const form = useImportDialog();
 
+  // A new revision must not replace the active render. Audio can arrive for the same edition.
+  const queued = score && usesQueue(score.entry);
+  const indexed = queued && entries?.find((item) => item.id === score.entry.id);
+  const updated = indexed && indexed.savedAt !== score.entry.savedAt;
   useEffect(() => {
-    if (!nativeLibrary) return;
-    setScore((current) => {
-      if (!current) return current;
-      const item = entries?.find(
-        (e) => e.id === current.entry.id && e.savedAt === current.entry.savedAt,
-      );
-      return item?.offline?.state === 'playable' && current.entry.offline?.state !== 'playable'
-        ? { ...current, entry: item }
-        : current;
-    });
-  }, [entries]);
+    if (!indexed || updated) return;
+    setScore((current) =>
+      current &&
+      current.entry.id === indexed.id &&
+      current.entry.savedAt === indexed.savedAt &&
+      current.entry !== indexed
+        ? { ...current, entry: indexed }
+        : current,
+    );
+  }, [indexed, updated]);
+  const queueError = queued ? queue.errors[score.entry.id] : undefined;
+  const notice = queued
+    ? queueError === 'unavailable'
+      ? undefined
+      : queueError
+    : updates.notice?.status;
+
+  async function preparePlayback({ entry, edition }: Opened) {
+    const result = await prepare(entry, edition);
+    // A missing sound or timeline may be fixed in a newer edition.
+    if (result?.state === 'readable') await updates.check(entry);
+  }
+
+  useForeground(() => {
+    if (!score || queued || busy || score.entry.archived || notice === 'updated') return;
+    const { entry } = score;
+    if (entry.offline?.state === 'readable') {
+      void preparePlayback(score);
+    } else if (entry.offline?.state !== 'preparing') void updates.check(entry);
+  });
 
   async function open(target: string | Entry, reconnect = false) {
     const download = typeof target === 'string' || reconnect;
@@ -94,23 +122,16 @@ export default function App() {
       // Pick up pending uploads from the journal the reader just left.
       if (score?.entry.markKey && !reconnect) void library.refresh();
       const offline = opened.entry.offline;
-      const local = typeof target !== 'string' && !reconnect;
-      if (!local) updates.reset(opened);
-      if (
-        nativeLibrary &&
-        !opened.entry.archived &&
-        (opened.entry.libraryId || opened.entry.kind === 'public')
-      ) {
+      if (download) updates.reset(opened);
+      if (usesQueue(opened.entry)) {
         queue.background(opened.entry, true);
       } else if (
         !opened.entry.archived &&
         !opened.cached &&
-        (offline?.state === 'preparing' ||
-          (offline?.state === 'readable' &&
-            offline.issues.some((issue) => issue.reason === 'interrupted')))
+        (offline?.state === 'preparing' || offline?.state === 'readable')
       ) {
-        void prepare(opened.entry, opened.edition);
-      } else if (local && !opened.entry.archived) {
+        void preparePlayback(opened);
+      } else if (!download && !opened.entry.archived) {
         void updates.check(opened.entry);
       }
     } catch (reason) {
@@ -139,17 +160,6 @@ export default function App() {
         () => library.refresh(),
       )
       .finally(() => setPending((current) => (current === 'close' ? null : current)));
-  }
-
-  async function check(entry: Entry) {
-    if (!nativeLibrary) return updates.check(entry, true);
-    updates.report(entry, 'refreshing');
-    try {
-      await queue.schedule(entry.id, true);
-      updates.report(entry, 'current');
-    } catch (error) {
-      updates.report(entry, messageKey(error));
-    }
   }
 
   async function scan() {
@@ -213,23 +223,9 @@ export default function App() {
             <ScoreSwitcher current={score.entry} entries={entries} busy={busy} onSelect={open} />
           }
           status={(marks) => (
-            <OfflineStatus
-              entry={score.entry}
-              progress={queue.progress[score.entry.id] ?? progress[score.entry.id]}
-              busy={busy}
-              update={
-                nativeLibrary &&
-                entries?.some(
-                  (item) => item.id === score.entry.id && item.savedAt !== score.entry.savedAt,
-                )
-                  ? 'updated'
-                  : updates.notice?.status
-              }
-              onCheck={() => void check(score.entry)}
-              onPrepare={() => void open(score.entry, true)}
-            >
+            <ReaderNotice entry={score.entry} update={updated ? 'updated' : notice}>
               {marks}
-            </OfflineStatus>
+            </ReaderNotice>
           )}
           onBack={nativeLibrary ? () => setReturning(true) : leaveReader}
         />

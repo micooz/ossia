@@ -141,6 +141,7 @@ export function ScoreSettingsPanel({
               <X aria-hidden="true" size={16} />
             </Popover.Close>
           </div>
+          {settings?.download?.status}
           <div className="score-settings-body ui-scrollbar">
             <section className="shared-dialog-group">
               <h3>{t('scoreSettingsPlayback')}</h3>
@@ -258,7 +259,6 @@ export function ScoreSettingsPanel({
                   {settings?.download?.hint ?? t(settings ? 'soundGuide' : 'scoreSettingsInstall')}
                 </p>
               )}
-              {settings?.download?.status}
             </section>
             <section className="shared-dialog-group">
               <h3>{t('appearance')}</h3>

@@ -211,6 +211,7 @@ async function library(
             if (name === 'close_score') return;
             if (name === 'first_page') return Promise.reject('corrupt');
             if (name === 'list_scores') return entries;
+            if (name === 'prepare_score' && mode === 'readable') return entries[0]!.offline;
             if (name === 'prepare_score' && mode === 'preparing') {
               await new Promise<void>((resolve) => {
                 practice.release = resolve;
@@ -604,7 +605,7 @@ test('a refused upload stays editable and can be corrected', async ({ page }) =>
   });
   await page.getByRole('button', { name: '画笔', exact: true }).tap();
   await page.locator('.page-host').first().tap();
-  await expect(page.getByText(/请调整内容后重试/)).toBeVisible();
+  await expect(page.getByText(/修改内容后会自动同步/)).toBeVisible();
   await expect(page.locator('.score-freehand-layer circle')).toHaveCount(1);
   await page.evaluate(() => {
     window.practice.rejectUpload = false;
@@ -646,14 +647,14 @@ test('public ink is local and a failed write stays editable until retry succeeds
     window.practice.rejectWrite = false;
     window.dispatchEvent(new Event('online'));
   });
-  await page.getByRole('button', { name: '重试保存' }).tap();
+  await expect(page.getByRole('button', { name: '重试保存' })).toHaveCount(0);
   await expect(page.locator('.mark-status')).toBeHidden();
   await expect(page.getByRole('heading').getByRole('button')).toBeEnabled();
   await expect(page.locator('.score-freehand-layer circle')).toHaveCount(1);
   expect(await page.evaluate(() => window.practice.syncs)).toBe(0);
 });
 
-test('version changes leave only the update retry when publishing runs out of space', async ({
+test('version and storage failures appear above the page without manual actions', async ({
   page,
 }) => {
   await library(page, 'marks');
@@ -664,20 +665,25 @@ test('version changes leave only the update retry when publishing runs out of sp
   const status = page.locator('.offline-status');
   await expect(status).toContainText('存储空间不足');
   await expect(status).toContainText('乐谱版本已变化');
-  await expect(status.getByRole('button')).toHaveCount(1);
-  await status.getByRole('button', { name: '重试更新' }).tap();
+  await expect(status.getByRole('button')).toHaveCount(0);
+  const box = (await status.boundingBox())!;
+  expect(box.y + box.height).toBeLessThanOrEqual(
+    (await page.locator('.score-scroll').boundingBox())!.y,
+  );
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect.poll(() => page.evaluate(() => window.practice.updates)).toBe(2);
-  expect(await page.evaluate(() => window.practice.syncs)).toBe(1);
+  expect(await page.evaluate(() => window.practice.syncs)).toBe(2);
 });
 
-test('offline marks can retry without initiating a score update', async ({ page }) => {
+test('offline marks sync automatically on reconnect', async ({ page }) => {
   await library(page, 'marks');
   await page.getByRole('button', { name: /First/ }).tap();
   const status = page.locator('.offline-status');
   await expect(status.getByRole('button', { name: '检查更新' })).toHaveCount(0);
-  await status.getByRole('button', { name: '重试同步' }).tap();
+  await expect(status).toBeHidden();
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect.poll(() => page.evaluate(() => window.practice.syncs)).toBe(2);
-  expect(await page.evaluate(() => window.practice.updates)).toBe(1);
+  expect(await page.evaluate(() => window.practice.updates)).toBe(2);
 });
 
 test('hide and restore reading controls across scores without hiding practice tools', async ({
@@ -855,6 +861,12 @@ test('the shared score bar keeps title, practice tools and actions accessible af
       await expect(target).toBeInViewport({ ratio: 1 });
     }
     const left = (await title.boundingBox())!;
+    const first = (await title
+      .locator(width > 800 ? '.score-title-menu-icon' : '.score-title-label')
+      .boundingBox())!;
+    expect(first.x - left.x).toBeLessThanOrEqual(12);
+    const slot = (await bar.locator('h1').boundingBox())!;
+    expect(left.width).toBeCloseTo(slot.width, 0);
     const center = (await play.boundingBox())!;
     const right = (await download.boundingBox())!;
     expect(left.x + left.width).toBeLessThanOrEqual(right.x);
@@ -891,3 +903,75 @@ for (const mode of ['public', 'marks'] as const) {
     },
   );
 }
+
+test('a missing page shows an illustrated message and the phone title uses the free space', async ({
+  page,
+}) => {
+  await library(page, 'playable');
+  await page.evaluate(() => {
+    const fetch = window.fetch;
+    window.fetch = (url, init) =>
+      (url instanceof Request ? url.url : String(url)).endsWith('/1.svg')
+        ? Promise.resolve(new Response(null, { status: 404 }))
+        : fetch(url, init);
+  });
+  await page.getByRole('button', { name: /First/ }).tap();
+  const message = page.getByRole('alert');
+  await expect(message).toContainText('无法载入此页');
+  await expect(message).not.toContainText('Missing score resource');
+  await expect(message.locator('svg')).toBeVisible();
+  await page.locator('.topbar-export').click();
+  const dialog = page.getByRole('dialog', { name: '导出' });
+  await expect(dialog.getByRole('alert')).toContainText('无法载入预览');
+  await expect(dialog.getByRole('button', { name: '重试' })).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: '导出', exact: true })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  const title = page.locator('.mobile-reader h1');
+  const actions = page.locator('.topbar-right');
+  for (const width of [320, 390, 600]) {
+    await page.setViewportSize({ width, height: 844 });
+    const box = (await title.boundingBox())!;
+    const gap = (await actions.boundingBox())!.x - box.x - box.width;
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThanOrEqual(8);
+  }
+});
+
+test('a transient local read recovers without switching editions', async ({ page }) => {
+  await library(page, 'playable');
+  await page.evaluate(() => {
+    const fetch = window.fetch;
+    let first = true;
+    window.fetch = (url, init) => {
+      if (first && (url instanceof Request ? url.url : String(url)).endsWith('/1.svg')) {
+        first = false;
+        return Promise.resolve(new Response(null, { status: 503 }));
+      }
+      return fetch(url, init);
+    };
+  });
+  await page.getByRole('button', { name: /First/ }).tap();
+  await expect(page.locator('.score-drawing svg text')).toHaveText('First');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('an unsaved stroke retries automatically in fullscreen without a network change', async ({
+  page,
+}) => {
+  await library(page, 'public');
+  await page.getByRole('button', { name: /First/ }).tap();
+  await page.locator('.score-fullscreen-toggle').tap();
+  await page.evaluate(() => {
+    window.practice.rejectWrite = true;
+  });
+  await page.getByRole('button', { name: '画笔', exact: true }).tap();
+  await page.locator('.page-host').first().tap();
+  const status = page.getByText(/标记未保存/);
+  await expect(status).toBeVisible();
+  await page.evaluate(() => {
+    window.practice.rejectWrite = false;
+  });
+  await expect(status).toBeHidden();
+  await expect(page.locator('.score-freehand-layer circle')).toHaveCount(1);
+});

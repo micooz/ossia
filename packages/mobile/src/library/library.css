@@ -314,39 +314,6 @@
   color: var(--bad);
 }
 
-.offline-status {
-  flex: none;
-  min-block-size: 53px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 4px 16px;
-  background: var(--paper);
-  border-bottom: 1px solid var(--rule);
-}
-
-.offline-status [role='status'] {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 12px;
-  min-height: 24px;
-  max-height: 20dvh;
-  overflow: auto;
-}
-
-.offline-detail {
-  font-size: 13px;
-  text-wrap: pretty;
-}
-
-.offline-status button {
-  min-height: 44px;
-  flex: none;
-  color: var(--accent-text);
-}
-
 .storage-tools,
 .storage-remove,
 .storage-lock {

@@ -58,7 +58,7 @@ interface Reply {
   qr?: string | null;
   verify?: Entry[];
   cleanup?: (number | string)[];
-  prepare?: Offline | string;
+  prepare?: Offline | string | (Offline | string)[];
 }
 
 // Mock the native boundary so the native scanner and library share one path.
@@ -117,8 +117,9 @@ async function launch(page: Page, replies: Reply) {
           }
           if (name === 'verify_scores') return verify;
           if (name === 'prepare_score') {
-            if (typeof prepare === 'string') return Promise.reject(prepare);
-            return prepare;
+            const result = Array.isArray(prepare) ? prepare.shift() : prepare;
+            if (typeof result === 'string') return Promise.reject(result);
+            return result;
           }
           if (name === 'refresh_score') {
             const result = refresh?.shift();
@@ -372,6 +373,7 @@ test('preflight downgrades the saved copy and reports unavailable instruments wi
     lists: [[ready]],
     verify: [checked],
     saved: [opened(checked)],
+    prepare: checked.offline,
   });
   await expect(page.getByRole('listitem')).toContainText('可离线播放');
   await page.getByRole('button', { name: '检查离线文件' }).click();
@@ -382,6 +384,7 @@ test('preflight downgrades the saved copy and reports unavailable instruments wi
     'list_scores',
     'verify_scores',
     'open_saved',
+    'prepare_score',
     'refresh_score',
   ]);
 });
@@ -400,7 +403,12 @@ test('opening an interrupted edition resumes preparation without reimporting its
   });
   await page.getByRole('button', { name: /可离线查看/ }).click();
   await expect(page.getByText(/吉他 · 未下载/)).toBeVisible();
-  expect(calls.map((call) => call[0])).toEqual(['list_scores', 'open_saved', 'prepare_score']);
+  expect(calls.map((call) => call[0])).toEqual([
+    'list_scores',
+    'open_saved',
+    'prepare_score',
+    'refresh_score',
+  ]);
   await page.getByRole('button', { name: '乐谱', exact: true }).click();
   await expect(page.getByRole('listitem')).toContainText('可离线查看');
 });
@@ -455,15 +463,17 @@ test('offline open is quiet, background failures preserve playback and reconnect
   const status = page.locator('.offline-status');
   await expect(page.getByRole('button', { name: '检查更新' })).toHaveCount(0);
   await expect(page.locator('h1 .offline-icon')).toBeVisible();
-  await expect(status).toBeHidden();
+  await expect(status.locator('.offline-detail')).toBeHidden();
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await expect(status).toContainText('请先更新电脑');
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect(status).toContainText('乐谱库不匹配');
-  await status.getByRole('button', { name: '重试' }).click();
+  await expect(status.getByRole('button')).toHaveCount(0);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect(status).toContainText('已保留此设备上的版本');
-  await status.getByRole('button', { name: '重试' }).click();
-  await expect(status).toBeHidden();
+  await expect(status.getByRole('button')).toHaveCount(0);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(status.locator('.offline-detail')).toBeHidden();
   await expect(page.locator('h1 .offline-icon')).toHaveAttribute('aria-label', '可离线播放');
   expect(calls.slice(2)).toEqual(Array(5).fill(['refresh_score', { id: ready.id }]));
 });
@@ -487,15 +497,15 @@ test('a changed source during preparation and retry never reimports the bare URL
   const calls = await launch(page, {
     lists: [[entry]],
     saved: [{ ...opened(entry), edition: 'private' }],
-    prepare: 'sourceChanged',
-    reopen: ['incompatible'],
+    prepare: ['sourceChanged', 'incompatible'],
   });
   await page.getByRole('button', { name: /练习曲/ }).click();
   const status = page.locator('.offline-status');
   await expect(status).toContainText('乐谱库不匹配');
-  await status.getByRole('button', { name: '重试' }).click();
+  await expect(status.getByRole('button')).toHaveCount(0);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect(status).toContainText('请先更新电脑');
-  expect(calls.at(-1)).toEqual(['reopen_score', { id: first.id }]);
+  expect(calls.at(-1)?.[0]).toBe('prepare_score');
   expect(calls.some(([name]) => name === 'open_link')).toBe(false);
 });
 
@@ -518,7 +528,7 @@ test.describe('Public score', () => {
     await page.getByRole('button', { name: /Serenade/ }).click();
     const status = page.locator('.offline-status');
     await expect(page.locator('h1 .offline-icon')).toBeVisible();
-    await expect(status).toBeHidden();
+    await expect(status.locator('.offline-detail')).toBeHidden();
     await page.evaluate(() => window.dispatchEvent(new Event('online')));
     await expect(status).toContainText('New version ready');
     await expect(page.getByRole('heading', { name: 'Serenade', exact: true })).toBeVisible();
@@ -542,12 +552,12 @@ test('a cached link clears its connection warning when the original library retu
   const status = page.locator('.offline-status');
   await expect(status).toContainText('已打开此设备保存的版本');
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
-  await expect(status).toBeHidden();
+  await expect(status.locator('.offline-detail')).toBeHidden();
   await expect(status).not.toContainText('无法连接来源');
   expect(calls.at(-1)).toEqual(['refresh_score', { id: ready.id }]);
 });
 
-test('a cached link offers a pinned retry when a previous download was interrupted', async ({
+test('a cached link resumes the pinned edition automatically when a previous download was interrupted', async ({
   page,
 }) => {
   const pending: Entry = { ...ready, offline: { state: 'preparing', issues: [] } };
@@ -555,14 +565,15 @@ test('a cached link offers a pinned retry when a previous download was interrupt
     lists: [[pending]],
     qr: pending.url,
     links: [{ ...opened(pending), cached: true }],
-    reopen: [opened(ready)],
+    prepare: ready.offline,
   });
   await page.getByRole('button', { name: '扫码导入' }).tap();
   const status = page.locator('.offline-status');
-  await expect(status).toContainText('可离线查看');
-  await status.getByRole('button', { name: '重试' }).tap();
+  await expect(status).toContainText('已打开此设备保存的版本');
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect(page.locator('h1 .offline-icon')).toHaveAttribute('aria-label', '可离线播放');
-  expect(calls.at(-1)).toEqual(['reopen_score', { id: ready.id }]);
+  await expect(status.locator('.offline-detail')).toBeHidden();
+  expect(calls.at(-1)?.[0]).toBe('prepare_score');
 });
 
 const previous: Entry = {

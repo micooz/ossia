@@ -3,7 +3,10 @@ import { expect, test, type Page } from '@playwright/test';
 import type { Entry } from '../../src/bridge.ts';
 import type { ConnectionAction } from '../../src/library/useConnections.ts';
 
-type Action = ConnectionAction | { action: 'cancel' | 'retry' };
+type Action =
+  | ConnectionAction
+  | { action: 'open'; id: string; savedAt: number }
+  | { action: 'cancel' | 'retry' };
 type Args = Record<string, unknown>;
 type Handler = (args: Args) => unknown;
 
@@ -453,4 +456,32 @@ test('offline libraries use remembered names and stable numbers without ID fragm
   });
   const names = (((await snapshot())?.sources ?? []) as Args[]).map((item) => item.name);
   expect(names.join(' ')).not.toContain(unnamedId.slice(0, 6));
+});
+
+test('native queue failures appear above the active score and clear after automatic recovery', async ({
+  page,
+}) => {
+  const entry = scores[0]!;
+  let failed = true;
+  const { send, calls } = await library(page, {
+    list_scores: () => [entry],
+    sync_score: () => (failed ? 'unauthorized' : undefined),
+    open_saved: () => ({
+      entry,
+      edition: entry.id,
+      cached: false,
+      render: {
+        renderKey: entry.id,
+        manifest: { sourceHash: entry.id, pages: [{ page: 1, path: '1.svg' }] },
+      },
+    }),
+  });
+  await send({ action: 'open', id: entry.id, savedAt: entry.savedAt });
+  const detail = page.locator('.offline-detail');
+  await expect(detail).toContainText('重新授权');
+  await expect(page.locator('.offline-status button')).toHaveCount(0);
+  failed = false;
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(detail).toBeHidden();
+  expect(calls('open_saved')).toHaveLength(1);
 });

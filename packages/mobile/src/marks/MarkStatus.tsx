@@ -8,34 +8,27 @@ import type { useMarks } from '../marks/useMarks.ts';
 export function MarkStatus({ state }: { state: ReturnType<typeof useMarks> }) {
   const { t } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
-  const { view, error, failed, saving, checked } = state;
+  const { view, error, failed, saving } = state;
   if (!view) return <span role="alert">{t('marksFailed')}</span>;
   const conflict = view.conflicts[0];
   const problem = messageKey(error);
   function status() {
     if (failed) return t('marksUnsaved');
-    if (saving) return t('marksSaving');
-    if (!view?.syncable) return t('marksLocal');
+    if (!view?.syncable) return null;
     if (error && problem !== 'unavailable') {
       if (problem === 'sourceChanged' || problem === 'versionChanged' || problem === 'incompatible')
         return t(problem);
       return t(view.pending && error === 'rejected' ? 'marksRejected' : 'marksRetry');
     }
     if (view.pending) return t('marksPending');
-    if (conflict) return null;
-    if (error) return t('marksLocal');
-    return t(checked ? 'marksSynced' : 'marksChecking');
+    return null;
   }
-  if (!failed && !saving && !error && !view.pending && !conflict) return null;
+  const text = status();
+  if (!text && !conflict) return null;
   return (
     <>
       <span className="mark-status" role={failed ? 'alert' : undefined}>
-        {status()}
-        {(failed || (!!error && view.syncable && problem !== 'versionChanged')) && (
-          <button type="button" onClick={state.retry}>
-            {t(failed ? 'retrySave' : 'retrySync')}
-          </button>
-        )}
+        {text}
         {conflict && (
           <button
             type="button"

@@ -78,9 +78,9 @@ export function ExportDialog({ onClose, ...source }: ExportSource & { onClose: (
       exporting={page !== null}
       preview={{ ...preview, strokes: marks.strokes }}
       failure={
-        failed && (
+        (failed || preview.previewError) && (
           <div className="export-error" role="alert">
-            {t('exportFailed')}
+            {t(preview.previewError ? 'previewFailed' : 'exportFailed')}
           </div>
         )
       }

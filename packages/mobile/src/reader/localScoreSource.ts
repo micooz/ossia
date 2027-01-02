@@ -12,7 +12,13 @@ export function localScore({ entry, render, edition }: Opened) {
   const base = 'score://localhost/' + edition + '/';
   async function read(key: string, file: string, signal?: AbortSignal) {
     if (key !== renderKey) throw new Error('Score changed');
-    const response = await fetch(base + file, { signal });
+    // Retry a transient native read once, keeping both attempts on the pinned edition.
+    const request = () => fetch(base + file, { signal });
+    let response = await request().catch((error: unknown) => {
+      if (signal?.aborted || !(error instanceof TypeError)) throw error;
+      return null;
+    });
+    if (!response || response.status >= 500) response = await request();
     if (!response.ok) throw new Error('Missing score resource');
     return response;
   }
