@@ -10,7 +10,6 @@ import { TooltipHintsDisabled } from './ui/tooltip.tsx';
 export function ScoreHeaderActions({
   versionControl,
   touchOnly,
-  preferCompactVersion = false,
   actions,
   qrOpen,
   overflowOpen,
@@ -18,7 +17,6 @@ export function ScoreHeaderActions({
 }: {
   versionControl: ReactNode;
   touchOnly: boolean;
-  preferCompactVersion?: boolean;
   actions: ReactElement[];
   qrOpen: boolean;
   overflowOpen: boolean;
@@ -51,19 +49,14 @@ export function ScoreHeaderActions({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const compactVersion = !!versionControl && rightWidth < 72;
   const actionWidth = 36;
-  // Keep export beside the overflow button when only the version icon fits.
   const versionLabelWidth = 104;
-  const reservedWidth =
-    preferCompactVersion && rightWidth < versionLabelWidth + 2 * actionWidth
-      ? actionWidth
-      : versionLabelWidth;
   const visibleActions = !versionControl
     ? actions.length
     : rightWidth >= (touchOnly ? actionWidth : versionLabelWidth) + actionWidth * 4
       ? 4
       : Math.max(
           0,
-          Math.min(3, Math.floor((rightWidth - reservedWidth - actionWidth) / actionWidth)),
+          Math.min(3, Math.floor((rightWidth - versionLabelWidth - actionWidth) / actionWidth)),
         );
   const hasOverflow = compactVersion || visibleActions < actions.length;
   const settingsInOverflow = actions

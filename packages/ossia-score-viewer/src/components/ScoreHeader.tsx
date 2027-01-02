@@ -84,11 +84,9 @@ export function ScoreHeader({
     <>
       <header
         className="bar score-topbar"
-        data-stack-tools={
-          (!comparisonActions && (touchOnly || !!scoreInfo || mode === 'mobile')) || undefined
-        }
+        data-stack-tools={(!comparisonActions && (touchOnly || mode !== 'editor')) || undefined}
         data-version={!!versionControl || undefined}
-        data-score-info={scoreInfo ? true : undefined}
+        data-published={published || undefined}
         data-comparing={comparisonActions ? true : undefined}
       >
         <div className="score-document-controls">
@@ -102,7 +100,6 @@ export function ScoreHeader({
           <ScoreHeaderActions
             versionControl={versionControl}
             touchOnly={touchOnly}
-            preferCompactVersion={!!scoreInfo}
             actions={buttons}
             qrOpen={qrOpen}
             overflowOpen={overflowOpen}

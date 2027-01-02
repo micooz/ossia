@@ -185,9 +185,6 @@
   margin: 0;
 }
 
-.score-document-controls .score-title-selector {
-  margin-inline-end: auto;
-}
 .score-title-selector .score-title-trigger {
   justify-content: flex-start;
 }
@@ -210,8 +207,13 @@
   .score-topbar[data-stack-tools][data-version] {
     grid-template-columns: minmax(0, 1fr) clamp(144px, 50cqi, 248px);
   }
-  .score-topbar[data-stack-tools][data-score-info] {
-    grid-template-columns: minmax(0, 1fr) clamp(108px, 100% - 260px, 248px);
+  /* Reserve one button each for the version and overflow menus. */
+  .score-topbar[data-published][data-version] {
+    grid-template-columns: minmax(0, 1fr) 72px;
+  }
+  .score-topbar[data-published] .topbar-right {
+    inline-size: 72px;
+    justify-self: end;
   }
   .score-topbar[data-stack-tools] .topbar-right {
     grid-column: 2;
@@ -230,6 +232,37 @@
   }
   .score-title-trigger:only-child .score-title-menu-icon {
     display: none;
+  }
+}
+@media (pointer: fine) {
+  @container reader (480px <= width <= 550px) {
+    .score-topbar[data-published] .score-document-controls {
+      gap: 2px;
+    }
+    .score-topbar[data-published] .score-title-trigger {
+      padding-inline: 0;
+    }
+    .score-topbar[data-published] .score-title-menu-icon {
+      display: none;
+    }
+  }
+  @container reader (480px <= width <= 800px) {
+    /* Give the title extra room while keeping both menus within reach. */
+    .score-topbar[data-published][data-version] {
+      grid-template-columns: minmax(0, 1fr) max-content max(72px, 50% - 200px);
+      padding-block: 0.65rem;
+    }
+    .score-topbar[data-published] .topbar-right {
+      grid-column: 3;
+    }
+    .score-topbar[data-published] .score-feature-slot {
+      grid-area: 1/2;
+    }
+    .score-topbar[data-published] .score-loop-hint {
+      left: auto;
+      right: 0;
+      transform: none;
+    }
   }
 }
 @container reader (max-width: 359px) {

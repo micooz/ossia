@@ -546,6 +546,7 @@ test.describe('mobile catalog', () => {
       return detail;
     }
     const page = await openScore('en');
+    await page.getByRole('button', { name: 'More actions' }).tap();
     await expect(page.getByRole('button', { name: 'Export' })).toBeInViewport({ ratio: 1 });
     await expect(page.locator('.overlay.interactive').first()).toBeInViewport({ ratio: 0.99 });
     await page.getByRole('button', { name: 'Export' }).tap();
@@ -556,7 +557,7 @@ test.describe('mobile catalog', () => {
     await catalog.locator('.language-trigger').tap();
     await catalog.getByRole('button', { name: '简体中文' }).tap();
     const chinese = await openScore('zh');
-    await expect(chinese.getByRole('button', { name: '导出' })).toBeVisible();
+    await expect(chinese.getByRole('button', { name: '更多操作' })).toBeVisible();
     const annotate = chinese.locator('.score-annotation-toggle');
     await annotate.tap();
     await expect(annotate).toHaveAttribute('aria-pressed', 'true');
@@ -712,6 +713,48 @@ test('copy the title and open the current score from its row action', async ({ p
   await link.click();
   await expect(await opened).toHaveURL(score);
   await expect(page).toHaveURL(score);
+});
+
+test('keep credits beside the score and collapse published actions on narrow screens', async ({
+  page,
+}) => {
+  await page.goto('/zh/scores/fur-elise/');
+  const titleButton = page.locator('.score-title-trigger');
+  const credits = page.getByRole('button', { name: '版权信息' });
+  const version = page.locator('.topbar-right .score-version-trigger');
+  const label = version.locator('.score-selector-label');
+  await expect(credits).toBeVisible();
+  const titleBox = (await titleButton.boundingBox())!;
+  const gap = (await credits.boundingBox())!.x - titleBox.x - titleBox.width;
+  expect(gap).toBeGreaterThanOrEqual(0);
+  expect(gap).toBeLessThan(10);
+
+  for (const width of [800, 698, 651, 550, 498, 480, 375]) {
+    await page.setViewportSize({ width, height: 760 });
+    await expect(page.getByRole('button', { name: '更多操作' })).toBeVisible();
+    await expect(version).toBeVisible();
+    await expect(label).toBeHidden();
+    await expect(page.locator('.topbar-export, .topbar-qr')).toHaveCount(0);
+    const cc = (await credits.boundingBox())!;
+    const labelBox = (await titleButton.locator('.score-title-label').boundingBox())!;
+    expect(labelBox.width).toBeGreaterThan(32);
+    expect(labelBox.x + labelBox.width).toBeLessThan(cc.x);
+    const tools = (await page.locator('.score-feature-toolbar').boundingBox())!;
+    if (width >= 480) {
+      expect(tools.x + tools.width).toBeLessThanOrEqual((await version.boundingBox())!.x);
+      expect(cc.x + cc.width).toBeLessThanOrEqual(tools.x);
+      expect(cc.y).toBeLessThan(tools.y + tools.height);
+      expect(cc.y + cc.height).toBeGreaterThan(tools.y);
+    }
+  }
+  await page.getByRole('button', { name: '更多操作' }).click();
+  await expect(page.locator('.topbar-export')).toBeVisible();
+  await expect(page.locator('.topbar-qr')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 1280, height: 760 });
+  await expect(label).toBeVisible();
+  await expect(page.locator('.topbar-right .topbar-export')).toBeVisible();
+  await expect(page.locator('.topbar-right .topbar-qr')).toBeVisible();
 });
 
 test('display one source citation in both languages and distinguish the edition license', async ({
