@@ -1,9 +1,7 @@
 {
   "identifier": "library",
   "description": "Only the bundled reader can open score links and access local scores.",
-  "windows": [
-    "main"
-  ],
+  "windows": ["main"],
   "permissions": [
     "allow-list-libraries",
     "allow-probe-library",
