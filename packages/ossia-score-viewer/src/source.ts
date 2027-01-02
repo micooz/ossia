@@ -51,30 +51,21 @@ export function createStaticSource(
     )
       throw new Error('Invalid or unsupported score manifest');
     const { slug, title, revision } = data;
-    // Published sound overrides can change without a new engraving. Key the
-    // shared page and playback caches by the entire public snapshot.
-    const render = { ...data.render, renderKey: revision };
-    async function resource(file: string, key: string, pageSignal?: AbortSignal) {
-      if (key !== render.renderKey) throw new Error('Score revision changed');
+    async function resource(file: string, pageSignal?: AbortSignal) {
       const path = new URL(file, url);
       path.searchParams.set('v', revision);
       const response = await fetch(path, { signal: pageSignal ?? signal });
       if (!response.ok) throw new Error(`${file} (HTTP ${response.status})`);
       return response;
     }
-    async function read<T extends ScorePlayback | RenderGeometry>(
-      file: string,
-      key: string,
-    ): Promise<T> {
-      const result: T = await (await resource(file, key)).json();
-      if (
-        result.renderKey !== data.render.renderKey ||
-        result.sourceHash !== render.manifest.sourceHash
-      )
-        throw new Error(`Inconsistent score data in ${file}`);
-      return { ...result, renderKey: revision };
-    }
+    const { render, api } = createSnapshotSource(
+      data.render,
+      revision,
+      resource,
+      (page) => `pages/${page}.svg`,
+    );
     return {
+      ...api,
       slug,
       title,
       revision,
@@ -89,10 +80,39 @@ export function createStaticSource(
         data.import.bytes > 0
           ? new URL('score.ossia?v=' + data.import.sha256, url)
           : undefined,
-      geometry: (key) => read<RenderGeometry>('geometry.json', key),
-      playback: (key) => read<ScorePlayback>('playback.json', key),
-      page: async (key, page, pageSignal) =>
-        (await resource(`pages/${page}.svg`, key, pageSignal)).blob(),
     };
   };
+}
+
+/** A new sound assignment can change the snapshot without changing the engraving.
+ * Validate the original identity before mapping a resource to its cache key. */
+export function createSnapshotSource(
+  original: RenderReference,
+  renderKey: string,
+  resource: (file: string, signal?: AbortSignal) => Promise<Response>,
+  pagePath: (page: number) => string,
+) {
+  async function read(key: string, file: string, signal?: AbortSignal) {
+    if (key !== renderKey) throw new Error('Score revision changed');
+    return resource(file, signal);
+  }
+  async function data<T extends ScorePlayback | RenderGeometry>(
+    key: string,
+    file: string,
+  ): Promise<T> {
+    const result: T = await (await read(key, file)).json();
+    if (
+      result.renderKey !== original.renderKey ||
+      !result.sourceHash ||
+      result.sourceHash !== original.manifest.sourceHash
+    )
+      throw new Error(`Inconsistent score data in ${file}`);
+    return { ...result, renderKey };
+  }
+  const api: ScoreSource = {
+    geometry: (key) => data<RenderGeometry>(key, 'geometry.json'),
+    playback: (key) => data<ScorePlayback>(key, 'playback.json'),
+    page: async (key, page, signal) => (await read(key, pagePath(page), signal)).blob(),
+  };
+  return { render: { ...original, renderKey }, api };
 }

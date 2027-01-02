@@ -58,3 +58,16 @@ test('reject unsupported formats before loading any score files', async () => {
   );
   expect(load).toHaveBeenCalledTimes(1);
 });
+
+test('reject other snapshot keys before reading pages and forward cancellation', async () => {
+  const load = vi.fn(async (path: URL, _init?: RequestInit) =>
+    path.href === url.href ? Response.json(manifest) : new Response('<svg/>'),
+  );
+  vi.stubGlobal('fetch', load);
+  const source = await createStaticSource(url)(new AbortController().signal);
+  const { signal } = new AbortController();
+  await expect(source.page('old', 1, signal)).rejects.toThrow('revision changed');
+  expect(load).toHaveBeenCalledTimes(1);
+  await source.page(source.render.renderKey, 1, signal);
+  expect(load.mock.calls[1]?.[1]?.signal).toBe(signal);
+});
