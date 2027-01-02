@@ -699,6 +699,10 @@ test('copy the title and open the current score from its row action', async ({ p
   await expect(page.locator('body')).toHaveAttribute('data-copied', title.zh);
   await expect(page.getByRole('menu')).toHaveCount(0);
   await trigger.click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  const button = (await trigger.boundingBox())!;
+  const arrow = (await trigger.locator('.score-title-chevron').boundingBox())!;
+  expect(button.x + button.width - arrow.x - arrow.width).toBeLessThanOrEqual(12);
   const current = page.getByRole('menuitemradio', { name: title.zh });
   await current.locator('.ui-menu-item-title').hover();
   await expect(page.getByRole('tooltip')).toHaveText(title.zh);

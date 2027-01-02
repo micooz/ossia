@@ -991,7 +991,9 @@ test('the shared score bar keeps title, practice tools and actions accessible af
       .boundingBox())!;
     expect(first.x - left.x).toBeLessThanOrEqual(12);
     const slot = (await bar.locator('h1').boundingBox())!;
-    expect(left.width).toBeCloseTo(slot.width, 0);
+    expect(left.x).toBeCloseTo(slot.x, 0);
+    const arrow = (await title.locator('.score-title-chevron').boundingBox())!;
+    expect(left.x + left.width - arrow.x - arrow.width).toBeLessThanOrEqual(12);
     const center = (await play.boundingBox())!;
     const right = (await download.boundingBox())!;
     expect(left.x + left.width).toBeLessThanOrEqual(right.x);

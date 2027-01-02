@@ -185,9 +185,8 @@
   margin: 0;
 }
 
-.score-document-controls .score-title-selector,
-.score-title-selector .score-title-trigger {
-  inline-size: 100%;
+.score-document-controls .score-title-selector {
+  margin-inline-end: auto;
 }
 .score-title-selector .score-title-trigger {
   justify-content: flex-start;
