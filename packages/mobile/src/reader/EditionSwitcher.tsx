@@ -1,4 +1,7 @@
-import { ScoreVersionSelector } from '@ossia/viewer/components/ScoreVersionSelector.tsx';
+import {
+  ScoreVersionLabel,
+  ScoreVersionSelector,
+} from '@ossia/viewer/components/ScoreVersionSelector.tsx';
 import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
@@ -75,6 +78,7 @@ export function EditionSwitcher({
   }
   return (
     <ScoreVersionSelector
+      status={{ pending: busy ? t('opening') : undefined, error }}
       versionLabel={label(active ?? current)}
       open={open}
       onOpenChange={(value) => {
@@ -96,21 +100,17 @@ export function EditionSwitcher({
                 void select(item);
               }}
             >
-              <span className="mobile-version-name">
-                {label(item)} <OfflineIcon entry={item} />
-              </span>
-              <span className="ui-menu-item-description">
-                {new Date(item.versionCreatedAt ?? item.savedAt).toLocaleString(language)}
-              </span>
-              {item.versionSummary && (
-                <span className="ui-menu-item-description">{item.versionSummary}</span>
-              )}
-              {item.retained && <span className="ui-menu-item-description">{t('retained')}</span>}
+              <ScoreVersionLabel
+                title={label(item)}
+                suffix={<OfflineIcon entry={item} />}
+                date={new Date(item.versionCreatedAt ?? item.savedAt).toLocaleString(language)}
+                summary={item.versionSummary ?? undefined}
+                note={item.retained ? t('retained') : undefined}
+              />
             </DropdownMenuRadioItem>
           );
         })}
       </DropdownMenuRadioGroup>
-      {error && <p role="alert">{error}</p>}
     </ScoreVersionSelector>
   );
 }

@@ -220,7 +220,7 @@
   color: var(--accent-text);
   background: var(--topbar-hover);
 }
-.score-title-menu .score-title-loading-item {
+.score-title-loading-item {
   display: flex;
   align-items: center;
   justify-content: center;

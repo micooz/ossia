@@ -1,6 +1,7 @@
 import { ChevronDown, History } from 'lucide-react';
 import { useRef, type ReactNode } from 'react';
 
+import { ScoreSelectorStatus, type SelectorStatus } from './ScoreSelectorStatus.tsx';
 import { Button } from './ui/button.tsx';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from './ui/dropdown-menu.tsx';
 import { TooltipHint } from './ui/tooltip.tsx';
@@ -10,12 +11,14 @@ export function ScoreVersionSelector({
   versionLabel,
   open,
   onOpenChange,
+  status,
   children,
   compact = false,
 }: {
   versionLabel: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  status?: SelectorStatus;
   children: ReactNode;
   compact?: boolean;
 }) {
@@ -48,6 +51,7 @@ export function ScoreVersionSelector({
         </TooltipHint>
       </DropdownMenuTrigger>
       <DropdownMenuContent
+        aria-busy={!!status?.pending}
         align={compact ? 'end' : 'start'}
         collisionPadding={12}
         className={compact ? undefined : 'score-version-menu'}
@@ -61,7 +65,34 @@ export function ScoreVersionSelector({
         }}
       >
         {children}
+        {status && <ScoreSelectorStatus {...status} />}
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+export function ScoreVersionLabel({
+  title,
+  suffix,
+  date,
+  summary,
+  note,
+}: {
+  title: string;
+  suffix?: ReactNode;
+  date?: string;
+  summary?: string;
+  note?: string;
+}) {
+  return (
+    <>
+      <span className="ui-menu-item-title">
+        {title}
+        {suffix}
+      </span>
+      {date && <span className="ui-menu-item-description">{date}</span>}
+      {summary && <span className="ui-menu-item-description">{summary}</span>}
+      {note && <span className="ui-menu-item-description">{note}</span>}
+    </>
   );
 }

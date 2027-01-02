@@ -1,7 +1,5 @@
 import { ScoreTitleSelector } from '@ossia/viewer/components/ScoreTitleSelector.tsx';
-import { DropdownMenuItem } from '@ossia/viewer/components/ui/dropdown-menu.tsx';
 import { describe } from '@ossia/viewer/errors.ts';
-import { LoaderCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import type { DocumentSummary } from '../../generated/protocol.ts';
@@ -71,26 +69,11 @@ export function ScoreTitleMenu({
       open={open}
       onOpenChange={setOpen}
       onSelect={(item) => onSelect(item.id)}
-    >
-      {!documents && loading ? (
-        <div className="score-title-loading-item" role="status">
-          <LoaderCircle className="score-title-loading-spinner" aria-hidden="true" size={15} />
-          <span>{t('loading')}</span>
-        </div>
-      ) : null}
-      {error && (
-        <>
-          <p className="score-title-error" role="alert">
-            {t('scoreListFailed', { error })}
-          </p>
-          <DropdownMenuItem
-            className="score-title-retry-item"
-            onSelect={() => setAttempt((value) => value + 1)}
-          >
-            <span className="ui-menu-item-title">{t('retry')}</span>
-          </DropdownMenuItem>
-        </>
-      )}
-    </ScoreTitleSelector>
+      status={{
+        pending: !documents && loading ? t('loading') : undefined,
+        error: error && t('scoreListFailed', { error }),
+        retry: { label: t('retry'), run: () => setAttempt((value) => value + 1) },
+      }}
+    />
   );
 }

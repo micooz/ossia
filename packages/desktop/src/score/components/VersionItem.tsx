@@ -1,3 +1,5 @@
+import { ScoreVersionLabel } from '@ossia/viewer/components/ScoreVersionSelector.tsx';
+
 import type { Version } from '../../generated/protocol.ts';
 import { useI18n } from '../../i18n.tsx';
 
@@ -5,13 +7,9 @@ import { useI18n } from '../../i18n.tsx';
 export function VersionItem(props: { version: Version } | { draft: string; hint: string }) {
   const { t } = useI18n();
   return (
-    <>
-      <span className="ui-menu-item-title">
-        {'version' in props ? `${t('version')} ${props.version.seq}` : props.draft}
-      </span>
-      <span className="ui-menu-item-description">
-        {'version' in props ? props.version.summary || props.version.origin : props.hint}
-      </span>
-    </>
+    <ScoreVersionLabel
+      title={'version' in props ? `${t('version')} ${props.version.seq}` : props.draft}
+      summary={'version' in props ? props.version.summary || props.version.origin : props.hint}
+    />
   );
 }

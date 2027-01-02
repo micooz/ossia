@@ -15,7 +15,7 @@ import { PublishedExport } from './PublishedExport.tsx';
 import { ScoreHeader } from './ScoreHeader.tsx';
 import { ScoreInfoDialog } from './ScoreInfoDialog.tsx';
 import { ScoreTitleSelector } from './ScoreTitleSelector.tsx';
-import { ScoreVersionSelector } from './ScoreVersionSelector.tsx';
+import { ScoreVersionLabel, ScoreVersionSelector } from './ScoreVersionSelector.tsx';
 import { DropdownMenuRadioGroup, DropdownMenuRadioItem } from './ui/dropdown-menu.tsx';
 
 export interface PublishedControls {
@@ -64,7 +64,7 @@ export function PublishedHeader({
       >
         <DropdownMenuRadioGroup value="published">
           <DropdownMenuRadioItem value="published">
-            {t('viewerOnlineVersion')}
+            <ScoreVersionLabel title={t('viewerOnlineVersion')} />
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
       </ScoreVersionSelector>

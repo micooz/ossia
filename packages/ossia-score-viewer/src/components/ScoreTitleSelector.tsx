@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { useI18n } from '../i18n.tsx';
 import { copyText } from '../utils/clipboard.ts';
+import { ScoreSelectorStatus, type SelectorStatus } from './ScoreSelectorStatus.tsx';
 import { Button } from './ui/button.tsx';
 import {
   DropdownMenu,
@@ -19,6 +20,7 @@ interface ScoreOption {
   title: string;
   href?: string;
   description?: ReactNode;
+  error?: string;
 }
 
 /** Score picker shared by the local library and the published catalog. */
@@ -30,7 +32,7 @@ export function ScoreTitleSelector<T extends ScoreOption>({
   onSelect,
   open,
   onOpenChange,
-  children,
+  status,
   busy = false,
   copyable = true,
 }: {
@@ -43,7 +45,7 @@ export function ScoreTitleSelector<T extends ScoreOption>({
   onSelect: (item: T, event: Event) => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  children?: ReactNode;
+  status?: SelectorStatus;
 }) {
   const { t } = useI18n();
   const [copyStatus, setCopyStatus] = useState<{ kind: 'success' | 'error' } | null>(null);
@@ -106,7 +108,7 @@ export function ScoreTitleSelector<T extends ScoreOption>({
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="start"
-          aria-busy={busy}
+          aria-busy={busy || !!status?.pending}
           collisionPadding={12}
           className="score-title-menu"
           onPointerDown={(event) => {
@@ -166,6 +168,7 @@ export function ScoreTitleSelector<T extends ScoreOption>({
                     <span className="ui-menu-item-title">{item.title}</span>
                   </TooltipHint>
                   {item.description}
+                  {item.error && <span role="alert">{item.error}</span>}
                 </DropdownMenuRadioItem>
                 {item.href && (
                   <TooltipHint label={t('openScoreInNewTab')} side="right">
@@ -183,7 +186,7 @@ export function ScoreTitleSelector<T extends ScoreOption>({
               </div>
             ))}
           </DropdownMenuRadioGroup>
-          {children}
+          {status && <ScoreSelectorStatus {...status} />}
         </DropdownMenuContent>
       </DropdownMenu>
       {copyable && (

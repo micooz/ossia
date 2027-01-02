@@ -65,19 +65,17 @@ export function ScoreSwitcher({
         id: entry.id,
         entry,
         title: title(entry),
+        error: error?.id === entry.id ? error.message : undefined,
         description: (
-          <>
-            <span className="ui-menu-item-description">
-              {entry.kind === 'public'
-                ? t('public')
-                : nativeLibrary || entry.libraryId
-                  ? t('pages', { count: entry.pages })
-                  : new URL(entry.url).host}
-              {entry.archived &&
-                ' · ' + t('archived') + ' · ' + new Date(entry.savedAt).toLocaleString(language)}
-            </span>
-            {error?.id === entry.id && <span role="alert">{error.message}</span>}
-          </>
+          <span className="ui-menu-item-description">
+            {entry.kind === 'public'
+              ? t('public')
+              : nativeLibrary || entry.libraryId
+                ? t('pages', { count: entry.pages })
+                : new URL(entry.url).host}
+            {entry.archived &&
+              ' · ' + t('archived') + ' · ' + new Date(entry.savedAt).toLocaleString(language)}
+          </span>
         ),
       }))}
       onSelect={({ entry }, event) => {
@@ -85,8 +83,7 @@ export function ScoreSwitcher({
         event.preventDefault();
         void select(entry);
       }}
-    >
-      {busy && <p role="status">{t('opening')}</p>}
-    </ScoreTitleSelector>
+      status={{ pending: busy ? t('opening') : undefined }}
+    />
   );
 }
