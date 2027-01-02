@@ -11,10 +11,12 @@ import { TooltipHint } from './ui/tooltip.tsx';
 export function ScoreQrCode({
   url,
   publicLink,
+  fromDevice,
   open,
   onOpenChange,
 }: {
   url: string | null;
+  fromDevice?: boolean;
   publicLink?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -51,7 +53,7 @@ export function ScoreQrCode({
               focusScorePage();
             }}
           >
-            <ScoreQrPanel url={url} publicLink={publicLink} />
+            <ScoreQrPanel url={url} publicLink={publicLink} fromDevice={fromDevice} />
           </PopoverPrimitive.Content>
         </PopoverPrimitive.Portal>
       )}

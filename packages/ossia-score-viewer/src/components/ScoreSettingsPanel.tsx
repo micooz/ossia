@@ -1,6 +1,14 @@
 import * as Popover from '@radix-ui/react-popover';
 import { Info, Settings, X } from 'lucide-react';
-import { createContext, useContext, useId, useState, useEffect, useMemo } from 'react';
+import {
+  type ReactNode,
+  createContext,
+  useContext,
+  useId,
+  useState,
+  useEffect,
+  useMemo,
+} from 'react';
 
 import { reverbPresets, type Reverb } from '../generated/protocol.ts';
 import type {
@@ -40,10 +48,12 @@ export function ScoreSettingsPanel({
   parts,
   onError,
 }: {
-  onLanguageChange: (language: UiLanguage) => void | Promise<unknown>;
+  onLanguageChange?: (language: UiLanguage) => void | Promise<unknown>;
   publishedReverb?: PublishedReverb;
   settings?: {
     settings: ScoreSettings | null;
+    /** Hosts with on-demand samples manage their own catalog and report download state. */
+    download?: { hint: string; reverbHint: string; status: ReactNode };
     notes: PlaybackNote[] | undefined;
     save: (change: ScoreSettingChange) => Promise<void>;
   };
@@ -60,14 +70,14 @@ export function ScoreSettingsPanel({
   const [saving, setSaving] = useState(false);
   const [savingLanguage, setSavingLanguage] = useState(false);
   const [catalog, setCatalog] = useState<Awaited<ReturnType<typeof soundCatalog>>>();
-  const editable = !!settings;
+  const useCatalog = !!settings && !settings.download;
   useEffect(() => {
-    if (!open || !editable) return;
+    if (!open || !useCatalog) return;
     const refresh = () => void soundCatalog().then(setCatalog).catch(onError);
     refresh();
     window.addEventListener('focus', refresh);
     return () => window.removeEventListener('focus', refresh);
-  }, [open, editable, onError]);
+  }, [open, useCatalog, onError]);
   const notes = settings?.notes;
   const savedSettings = settings?.settings;
   const unavailableByPart = useMemo(() => {
@@ -162,7 +172,8 @@ export function ScoreSettingsPanel({
                     ))}
                   </select>
                   <p hidden={!showHints} id={`${controlsId}-reverb-hint`}>
-                    {t(publishedReverb ? 'publishedReverbHint' : 'reverbHint')}
+                    {settings?.download?.reverbHint ??
+                      t(publishedReverb ? 'publishedReverbHint' : 'reverbHint')}
                   </p>
                 </div>
               )}
@@ -244,36 +255,39 @@ export function ScoreSettingsPanel({
                   id={`${controlsId}-sound-hint`}
                   className="score-settings-install"
                 >
-                  {t(settings ? 'soundGuide' : 'scoreSettingsInstall')}
+                  {settings?.download?.hint ?? t(settings ? 'soundGuide' : 'scoreSettingsInstall')}
                 </p>
               )}
+              {settings?.download?.status}
             </section>
             <section className="shared-dialog-group">
               <h3>{t('appearance')}</h3>
-              <div className="score-appearance-row">
-                <label htmlFor={`${controlsId}-language`}>{t('interfaceLanguage')}</label>
-                <select
-                  aria-describedby={`${controlsId}-language-hint`}
-                  className="settings-select"
-                  id={`${controlsId}-language`}
-                  value={language}
-                  disabled={savingLanguage}
-                  onChange={(event) => {
-                    const next = event.currentTarget.value as UiLanguage;
-                    setSavingLanguage(true);
-                    void Promise.resolve()
-                      .then(() => onLanguageChange(next))
-                      .catch(onError)
-                      .finally(() => setSavingLanguage(false));
-                  }}
-                >
-                  <option value="en-US">English</option>
-                  <option value="zh-CN">简体中文</option>
-                </select>
-                <p hidden={!showHints} id={`${controlsId}-language-hint`}>
-                  {t(settings ? 'scoreLanguageHint' : 'scoreLocalLanguageHint')}
-                </p>
-              </div>
+              {onLanguageChange && (
+                <div className="score-appearance-row">
+                  <label htmlFor={`${controlsId}-language`}>{t('interfaceLanguage')}</label>
+                  <select
+                    aria-describedby={`${controlsId}-language-hint`}
+                    className="settings-select"
+                    id={`${controlsId}-language`}
+                    value={language}
+                    disabled={savingLanguage}
+                    onChange={(event) => {
+                      const next = event.currentTarget.value as UiLanguage;
+                      setSavingLanguage(true);
+                      void Promise.resolve()
+                        .then(() => onLanguageChange(next))
+                        .catch(onError)
+                        .finally(() => setSavingLanguage(false));
+                    }}
+                  >
+                    <option value="en-US">English</option>
+                    <option value="zh-CN">简体中文</option>
+                  </select>
+                  <p hidden={!showHints} id={`${controlsId}-language-hint`}>
+                    {t(settings ? 'scoreLanguageHint' : 'scoreLocalLanguageHint')}
+                  </p>
+                </div>
+              )}
               <div className="score-appearance-row score-controls-row">
                 <label htmlFor={`${controlsId}-controls`}>{t('showScoreControls')}</label>
                 <button

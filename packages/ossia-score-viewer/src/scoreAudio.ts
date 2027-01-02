@@ -151,6 +151,10 @@ export class ScoreAudio {
       });
       this.loaded = await this.loading;
       this.loaded.master.gain.value = this.volumeGain;
+    } else if (this.base && instruments.some((id) => !this.loaded?.catalog.instruments[id])) {
+      // Mobile can add verified sound banks while this edition stays open.
+      const state = this.loaded;
+      state.catalog = await soundCatalog(this.base);
     } else if (
       !this.base &&
       language &&

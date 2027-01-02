@@ -38,6 +38,7 @@ type ExportDialogProps = {
   failure: ReactNode;
   measureAvailability?: number | null | 'error';
 } & (
+  | { mode: 'local'; onExport: () => void; footer: ReactNode; annotationControl: ReactNode }
   | { mode: 'preview'; downloadHref: string; onDownload?: () => void }
   | {
       mode: 'export';
@@ -61,11 +62,12 @@ type ExportDialogProps = {
 /** The editor creates files on demand. Published scores can offer a package with optional local marks. */
 export function ExportDialog(props: ExportDialogProps) {
   const { open, onClose, settings, scoreReverb, preview, measureAvailability } = props;
+  const local = props.mode === 'local' ? props : undefined;
   const editor = props.mode === 'export' ? props : undefined;
   const onDownload = props.mode === 'preview' ? props.onDownload : undefined;
   const downloadPackage = settings.format === 'ossia' ? onDownload : undefined;
   // Keep preview-only settings, including the PDF password, outside forms.
-  const canSubmit = !!editor || !!downloadPackage;
+  const canSubmit = !!local || !!editor || !!downloadPackage;
   const SettingsPanel = canSubmit ? 'form' : 'section';
   const { exporting } = props;
   const drawing = editor?.drawing;
@@ -124,7 +126,7 @@ export function ExportDialog(props: ExportDialogProps) {
       pageEnd >= pageStart &&
       pageEnd <= pageCount);
   const canExport =
-    (editor?.enabled ?? !!downloadPackage) &&
+    (local ? pageCount > 0 : (editor?.enabled ?? !!downloadPackage)) &&
     (format !== 'ossia' ||
       !packageOptions.includeDrawing ||
       (!drawing?.saving && (!drawing?.dirty || drawing.error))) &&
@@ -134,7 +136,10 @@ export function ExportDialog(props: ExportDialogProps) {
     (!(format === 'pdf' && pageRangeEnabled) || pageCount > 0) &&
     (!visual || validPageRange) &&
     (!['midi', 'wav'].includes(format) || validMeasureRange) &&
-    (!includeDrawing || !visual || (drawing?.ready && !drawing.error && !drawing.saving));
+    (!!local ||
+      !includeDrawing ||
+      !visual ||
+      (drawing?.ready && !drawing.error && !drawing.saving));
 
   useEffect(() => {
     const element = dialog.current;
@@ -251,6 +256,9 @@ export function ExportDialog(props: ExportDialogProps) {
       />
       <div className="export-dialog-body">
         <ExportFormats
+          formats={local ? ['pdf', 'png'] : undefined}
+          losslessPng={!!local}
+          disabled={!!local && exporting}
           packages={!!editor || !!onDownload}
           format={format}
           chooseFormat={(format) => updateSettings({ format })}
@@ -263,7 +271,8 @@ export function ExportDialog(props: ExportDialogProps) {
           onSubmit={(event) => {
             event.preventDefault();
             if (canExport && !exporting && dialog.current?.matches('[open]:not([data-closing])')) {
-              if (downloadPackage) {
+              if (local) local.onExport();
+              else if (downloadPackage) {
                 downloadPackage();
               } else {
                 editor?.onExport({ pdfOutline, pdfPassword, reverb });
@@ -404,7 +413,7 @@ export function ExportDialog(props: ExportDialogProps) {
               disabled={exporting}
             />
           )}
-          {format === 'pdf' && (
+          {!local && format === 'pdf' && (
             <div className="export-field">
               <label htmlFor="export-pdf-password">{t('pdfPassword')}</label>
               <div className="export-password">
@@ -437,13 +446,14 @@ export function ExportDialog(props: ExportDialogProps) {
           {format === 'png' && (
             <ExportPngFields
               width={width}
-              pngQuality={pngQuality}
+              pngQuality={local ? undefined : pngQuality}
               updateSettings={updateSettings}
             />
           )}
           {visual && pageControls}
           {visual && drawingControls}
-          {format === 'pdf' && (
+          {local?.annotationControl}
+          {!local && format === 'pdf' && (
             <div className="export-repeat-option">
               <label className="export-check" htmlFor="export-pdf-outline">
                 <Checkbox

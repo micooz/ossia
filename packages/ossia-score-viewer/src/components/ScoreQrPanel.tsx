@@ -5,7 +5,15 @@ import { useI18n } from '../i18n.tsx';
 import './score-qr-panel.css';
 
 /** Shared content for the library preview and the score toolbar popover. */
-export function ScoreQrPanel({ url, publicLink }: { url: string; publicLink?: boolean }) {
+export function ScoreQrPanel({
+  url,
+  publicLink,
+  fromDevice,
+}: {
+  url: string;
+  fromDevice?: boolean;
+  publicLink?: boolean;
+}) {
   const { t } = useI18n();
   return (
     <>
@@ -24,7 +32,9 @@ export function ScoreQrPanel({ url, publicLink }: { url: string; publicLink?: bo
           fgColor="#111111"
         />
       </div>
-      <p>{t(publicLink ? 'qrCodePublic' : 'qrCodeSameNetwork')}</p>
+      <p>
+        {t(publicLink ? 'qrCodePublic' : fromDevice ? 'qrCodeSourceNetwork' : 'qrCodeSameNetwork')}
+      </p>
     </>
   );
 }

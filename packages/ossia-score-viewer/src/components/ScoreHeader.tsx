@@ -8,13 +8,14 @@ import { ScoreSettingsPanel } from './ScoreSettingsPanel.tsx';
 
 interface ScoreActions {
   qrUrl: string | null;
+  publicLink?: boolean;
   settings: ComponentProps<typeof ScoreSettingsPanel>;
   exportDisabled?: boolean;
   renderExport: (props: { open: boolean; onClose: () => void }) => ReactNode;
 }
 
 interface ScoreHeaderProps {
-  mode: 'published' | 'editor';
+  mode: 'published' | 'editor' | 'mobile';
   documentControls: ReactNode;
   children: ReactNode;
   versionControl: ReactNode;
@@ -48,9 +49,9 @@ export function ScoreHeader({
     }
   }, [qrUrl, hasActions]);
 
-  const buttons = [<ScoreHelpDialog key="help" localAnnotations={published} />];
+  const buttons = [];
   if (available) {
-    buttons.unshift(
+    buttons.push(
       <ScoreExportButton
         key="export"
         disabled={available.exportDisabled}
@@ -60,16 +61,21 @@ export function ScoreHeader({
           setExportOpen(true);
         }}
       />,
+    );
+    buttons.push(
       <ScoreQrCode
         key="qr"
         url={available.qrUrl}
-        publicLink={published}
+        publicLink={available.publicLink ?? published}
+        fromDevice={mode === 'mobile'}
         open={qrOpen}
         onOpenChange={setQrOpen}
       />,
-      <ScoreSettingsPanel key="settings" {...available.settings} />,
     );
+    buttons.push(<ScoreSettingsPanel key="settings" {...available.settings} />);
   }
+
+  buttons.push(<ScoreHelpDialog key="help" localAnnotations={published} />);
 
   return (
     <>

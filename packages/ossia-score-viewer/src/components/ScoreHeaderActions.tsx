@@ -48,7 +48,7 @@ export function ScoreHeaderActions({
     };
   }, []);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const compactVersion = rightWidth < 72;
+  const compactVersion = !!versionControl && rightWidth < 72;
   const actionWidth = 36;
   // Keep export beside the overflow button when only the version icon fits.
   const versionLabelWidth = 104;
@@ -57,8 +57,9 @@ export function ScoreHeaderActions({
       ? actionWidth
       : versionLabelWidth;
   const touchOnly = useTouchOnlyInput();
-  const visibleActions =
-    rightWidth >= (touchOnly ? actionWidth : versionLabelWidth) + actionWidth * 4
+  const visibleActions = !versionControl
+    ? actions.length
+    : rightWidth >= (touchOnly ? actionWidth : versionLabelWidth) + actionWidth * 4
       ? 4
       : Math.max(
           0,

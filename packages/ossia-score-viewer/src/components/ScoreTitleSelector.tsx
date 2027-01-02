@@ -17,11 +17,12 @@ import { TooltipHint } from './ui/tooltip.tsx';
 interface ScoreOption {
   id: string;
   title: string;
-  href: string;
+  href?: string;
+  description?: ReactNode;
 }
 
 /** Score picker shared by the local library and the published catalog. */
-export function ScoreTitleSelector({
+export function ScoreTitleSelector<T extends ScoreOption>({
   title,
   selectedId,
   items,
@@ -29,11 +30,15 @@ export function ScoreTitleSelector({
   open,
   onOpenChange,
   children,
+  busy = false,
+  copyable = true,
 }: {
   title: string;
-  selectedId: string;
-  items: ScoreOption[];
-  onSelect: (item: ScoreOption) => void;
+  selectedId?: string;
+  busy?: boolean;
+  copyable?: boolean;
+  items: T[];
+  onSelect: (item: T, event: Event) => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children?: ReactNode;
@@ -77,6 +82,7 @@ export function ScoreTitleSelector({
             <Button
               type="button"
               variant="ghost"
+              disabled={busy}
               size="sm"
               className="score-title-trigger score-selector-trigger"
               aria-label={`${t('chooseScore')}: ${title}`}
@@ -97,6 +103,7 @@ export function ScoreTitleSelector({
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="start"
+          aria-busy={busy}
           collisionPadding={12}
           className="score-title-menu"
           onPointerDown={(event) => {
@@ -143,65 +150,73 @@ export function ScoreTitleSelector({
           <DropdownMenuLabel>{t('chooseScore')}</DropdownMenuLabel>
           <DropdownMenuRadioGroup value={selectedId}>
             {items.map((item) => (
-              <div className="score-title-row" key={item.id}>
+              <div className={item.href ? 'score-title-row' : undefined} key={item.id}>
                 <DropdownMenuRadioItem
                   ref={item.id === selectedId ? selectedItemRef : undefined}
                   value={item.id}
-                  onSelect={() => {
-                    if (item.id !== selectedId) onSelect(item);
+                  disabled={busy}
+                  onSelect={(event) => {
+                    if (item.id !== selectedId) onSelect(item, event);
                   }}
                 >
                   <TooltipHint label={item.title} side="right">
                     <span className="ui-menu-item-title">{item.title}</span>
                   </TooltipHint>
+                  {item.description}
                 </DropdownMenuRadioItem>
-                <TooltipHint label={t('openScoreInNewTab')} side="right">
-                  <a
-                    className="score-title-open"
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener"
-                    aria-label={`${t('openScoreInNewTab')}: ${item.title}`}
-                  >
-                    <ExternalLink size={15} aria-hidden="true" />
-                  </a>
-                </TooltipHint>
+                {item.href && (
+                  <TooltipHint label={t('openScoreInNewTab')} side="right">
+                    <a
+                      className="score-title-open"
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener"
+                      aria-label={`${t('openScoreInNewTab')}: ${item.title}`}
+                    >
+                      <ExternalLink size={15} aria-hidden="true" />
+                    </a>
+                  </TooltipHint>
+                )}
               </div>
             ))}
           </DropdownMenuRadioGroup>
           {children}
         </DropdownMenuContent>
       </DropdownMenu>
-      <button
-        type="button"
-        className="score-title-copy"
-        aria-label={t('copyScoreName')}
-        onClick={async () => {
-          try {
-            await copyText(title);
-            setCopyStatus({ kind: 'success' });
-          } catch {
-            setCopyStatus({ kind: 'error' });
-          }
-        }}
-      >
-        {copyStatus?.kind === 'success' ? (
-          <Check aria-hidden="true" size={17} />
-        ) : (
-          <Copy aria-hidden="true" size={17} />
-        )}
-      </button>
-      <span
-        className="score-title-copy-status"
-        data-success={copyStatus?.kind === 'success'}
-        role="status"
-      >
-        {copyStatus?.kind === 'success'
-          ? t('scoreNameCopied')
-          : copyStatus?.kind === 'error'
-            ? t('copyScoreNameFailed')
-            : ''}
-      </span>
+      {copyable && (
+        <>
+          <button
+            type="button"
+            className="score-title-copy"
+            aria-label={t('copyScoreName')}
+            onClick={async () => {
+              try {
+                await copyText(title);
+                setCopyStatus({ kind: 'success' });
+              } catch {
+                setCopyStatus({ kind: 'error' });
+              }
+            }}
+          >
+            {copyStatus?.kind === 'success' ? (
+              <Check aria-hidden="true" size={17} />
+            ) : (
+              <Copy aria-hidden="true" size={17} />
+            )}
+          </button>
+          <span
+            className="score-title-copy-status"
+            data-success={copyStatus?.kind === 'success'}
+            role="status"
+          >
+            {copyStatus?.kind === 'success'
+              ? t('scoreNameCopied')
+              : copyStatus?.kind === 'error'
+                ? t('copyScoreNameFailed')
+                : ''}
+          </span>
+        </>
+      )}
     </div>
   );
 }

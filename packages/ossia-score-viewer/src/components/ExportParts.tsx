@@ -119,16 +119,23 @@ export function ExportReverb({
 export function ExportFormats({
   format,
   packages,
+  losslessPng,
+  formats,
+  disabled,
   chooseFormat,
 }: {
   format: ExportFormat;
   packages: boolean;
+  losslessPng?: boolean;
+  formats?: readonly ExportFormat[];
+  disabled?: boolean;
   chooseFormat: (next: ExportFormat) => void;
 }) {
   const { t } = useI18n();
   return (
     <nav className="export-formats" aria-label={t('exportFormatHeading')}>
       {FORMATS.map((option) => {
+        if (formats && !formats.includes(option.value)) return null;
         if (!packages && option.value === 'ossia') return null;
         const Icon = option.icon;
         return (
@@ -136,6 +143,7 @@ export function ExportFormats({
             key={option.value}
             type="button"
             className="export-format"
+            disabled={disabled}
             aria-pressed={format === option.value}
             onClick={() => chooseFormat(option.value)}
           >
@@ -147,7 +155,13 @@ export function ExportFormats({
                   <span className="export-format-badge">{t('musicXmlBeta')}</span>
                 )}
               </span>
-              <small>{t(option.description)}</small>
+              <small>
+                {t(
+                  losslessPng && option.value === 'png'
+                    ? 'pngLosslessDescription'
+                    : option.description,
+                )}
+              </small>
             </span>
           </button>
         );
@@ -182,7 +196,7 @@ export function ExportPngFields({
   updateSettings,
 }: {
   width: number;
-  pngQuality: number;
+  pngQuality?: number;
   updateSettings: (changes: { width: number } | { pngQuality: number }) => void;
 }) {
   const { t } = useI18n();
@@ -202,23 +216,25 @@ export function ExportPngFields({
           onChange={(event) => updateSettings({ width: Number(event.target.value) })}
         />
       </label>
-      <div className="export-field">
-        <span>
-          {t('pngQuality')} {pngQuality}%
-        </span>
-        <div className="export-quality-slider">
-          <span className="export-quality-disabled" aria-hidden="true" />
-          <Slider
-            id="export-quality"
-            aria-label={t('pngQuality')}
-            min={PNG_QUALITY_MIN}
-            max={PNG_QUALITY_MAX}
-            step={1}
-            value={[pngQuality]}
-            onValueChange={([value]) => updateSettings({ pngQuality: value ?? PNG_QUALITY_MIN })}
-          />
+      {pngQuality !== undefined && (
+        <div className="export-field">
+          <span>
+            {t('pngQuality')} {pngQuality}%
+          </span>
+          <div className="export-quality-slider">
+            <span className="export-quality-disabled" aria-hidden="true" />
+            <Slider
+              id="export-quality"
+              aria-label={t('pngQuality')}
+              min={PNG_QUALITY_MIN}
+              max={PNG_QUALITY_MAX}
+              step={1}
+              value={[pngQuality]}
+              onValueChange={([value]) => updateSettings({ pngQuality: value ?? PNG_QUALITY_MIN })}
+            />
+          </div>
         </div>
-      </div>
+      )}
     </>
   );
 }

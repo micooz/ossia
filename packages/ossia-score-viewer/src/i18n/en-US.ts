@@ -166,6 +166,7 @@ export const enUS = {
   exportExpandRepeatsHint:
     'Follow written repeats and alternate endings. Uncheck to keep the original MIDI.',
   midiDescription: 'For music software',
+  pngLosslessDescription: 'One lossless image per page',
   pngDescription: 'Lossy compressed image',
   svgDescription: 'Lossless vector image',
   musicXmlDescription: 'Editable sheet music',
@@ -221,6 +222,8 @@ export const enUS = {
   helpViewTouchZoom: 'Pinch to zoom the score.',
   qrCodeAction: 'QR code',
   qrCodeRequiresLan: 'Enable LAN access in desktop settings first',
+  qrCodeSourceNetwork:
+    'Scan to open the source score. Keep the host computer online and on the same local network as the scanning device.',
   qrCodeSameNetwork: 'Keep the device and this computer on the same local network.',
   qrCodeLabel: 'QR code for the current score: {url}',
   helpMetronomeTouch:
