@@ -25,7 +25,7 @@ enum ScoreScanner {
                 let scanner = ScannerController()
                 scanner.modalPresentationStyle = .fullScreen
                 scanner.labels = labels
-                scanner.request = invoke
+                scanner.request = ScanRequest(invoke)
                 host.present(scanner, animated: true)
             }
         }
@@ -35,7 +35,7 @@ enum ScoreScanner {
 // Keep preview and controls in the same native view hierarchy, above the web view.
 private final class ScannerController: UIViewController, AVCaptureMetadataOutputObjectsDelegate {
     var labels: Labels!
-    var request: Invoke?
+    var request: ScanRequest?
     private let session = AVCaptureSession()
     private let queue = DispatchQueue(label: "dev.ossia.mobile.scanner")
     private let preview = AVCaptureVideoPreviewLayer()
@@ -141,11 +141,25 @@ private final class ScannerController: UIViewController, AVCaptureMetadataOutput
     }
 
     private func finish(content: String? = nil, error: String? = nil) {
-        guard let request else { return }
-        self.request = nil
+        guard let complete = request?.takeCompletion(content: content, error: error) else { return }
         NotificationCenter.default.removeObserver(self)
         queue.async { [session] in session.stopRunning() }
-        dismiss(animated: true) {
+        dismiss(animated: true, completion: complete)
+    }
+}
+
+// Claim the first scan, cancellation or camera failure before dismissal starts.
+final class ScanRequest {
+    private var pending: Invoke?
+
+    init(_ invoke: Invoke) {
+        pending = invoke
+    }
+
+    func takeCompletion(content: String? = nil, error: String? = nil) -> (() -> Void)? {
+        guard let request = pending else { return nil }
+        pending = nil
+        return {
             if let error {
                 request.reject(error)
             } else if let content {

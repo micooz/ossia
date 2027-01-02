@@ -5,6 +5,28 @@ import Network
 struct NearbyLibrary: Identifiable, Equatable {
     let name, url: String
     var id: String { url }
+
+    init?(name: String, port: Int, addresses: [Data]) {
+        guard (1...65535).contains(port) else { return nil }
+        for data in addresses where data.count >= MemoryLayout<sockaddr_in>.size {
+            let address = data.withUnsafeBytes { $0.loadUnaligned(as: sockaddr_in.self) }
+            guard address.sin_family == AF_INET else { continue }
+            let ip = UInt32(bigEndian: address.sin_addr.s_addr)
+            // Use the same private IPv4 address space as source/link.rs.
+            guard ip >> 24 == 10 || ip >> 20 == 0xac1 || ip >> 16 == 0xc0a8 else { continue }
+            let host = withUnsafeBytes(of: address.sin_addr) { $0.map(String.init).joined(separator: ".") }
+            self.name = name
+            url = "http://\(host):\(port)"
+            return
+        }
+        return nil
+    }
+
+    static func sortedUnique(_ results: some Sequence<NearbyLibrary>) -> [NearbyLibrary] {
+        var seen = Set<String>()
+        return results.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            .filter { seen.insert($0.url).inserted }
+    }
 }
 
 // Resolve Bonjour candidates without opening a connection. The Rust client still
@@ -69,24 +91,14 @@ final class NearbyLibraries: NSObject, ObservableObject, NetServiceDelegate {
 
     func netServiceDidResolveAddress(_ sender: NetService) {
         guard let endpoint = services.first(where: { $0.value === sender })?.key,
-              (1...65535).contains(sender.port) else { return }
-        for data in sender.addresses ?? [] where data.count >= MemoryLayout<sockaddr_in>.size {
-            let address = data.withUnsafeBytes { $0.loadUnaligned(as: sockaddr_in.self) }
-            guard address.sin_family == AF_INET else { continue }
-            let ip = UInt32(bigEndian: address.sin_addr.s_addr)
-            // Use the same private IPv4 address space as source/link.rs.
-            guard ip >> 24 == 10 || ip >> 20 == 0xac1 || ip >> 16 == 0xc0a8 else { continue }
-            let host = withUnsafeBytes(of: address.sin_addr) { $0.map(String.init).joined(separator: ".") }
-            results[endpoint] = NearbyLibrary(name: sender.name, url: "http://\(host):\(sender.port)")
-            publish()
-            break
-        }
+              let library = NearbyLibrary(name: sender.name, port: sender.port,
+                                          addresses: sender.addresses ?? []) else { return }
+        results[endpoint] = library
+        publish()
     }
 
     private func publish() {
-        var seen = Set<String>()
-        libraries = results.values.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-            .filter { seen.insert($0.url).inserted }
+        libraries = NearbyLibrary.sortedUnique(results.values)
     }
 
     deinit { browser?.cancel() }
