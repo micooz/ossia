@@ -237,6 +237,7 @@ cargo test --locked --manifest-path packages/mobile/src-tauri/Cargo.toml
 cargo clippy --locked --manifest-path packages/mobile/src-tauri/Cargo.toml --all-targets -- -D warnings
 ```
 
+Run the [Swift unit tests](ios.md#run-swift-unit-tests) on macOS.
 The Playwright suite uses Chrome and simulates the Tauri bridge. Rust tests
 also read the repository's published scores. To check a running desktop
 backend, set `OSSIA_TEST_SCORE_URL` to an existing local score URL with

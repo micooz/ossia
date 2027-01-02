@@ -32,7 +32,23 @@ The self-hosted and GitHub-hosted Macs use the same
 `bash scripts/ci/check-macos.sh mobile` runs Rust formatting, Clippy and tests.
 In a fresh checkout with dependencies installed, `bash scripts/ci/check-macos.sh ios`
 generates the Xcode project and checks the unsigned device archive for the
-executable and bundled notices. It does not export an IPA.
+executable and bundled notices, then runs the Swift tests on Mac Catalyst.
+It does not export an IPA.
+
+## Run Swift unit tests
+
+After the first iOS build supplies the local Tauri Swift package, run from
+`packages/mobile` on a Mac with Xcode installed.
+
+```sh
+cd src-tauri/native/ios
+xcodebuild -scheme tauri-plugin-ossia-native -destination 'platform=macOS,variant=Mac Catalyst' test -parallel-testing-enabled NO
+```
+
+The [Swift Testing suite](src-tauri/native/ios/Tests) exercises the native plugin
+without a simulator runtime. For an installed iOS simulator, replace the destination
+with `platform=iOS Simulator,id=<UDID>` from `xcrun simctl list devices available`.
+Check actual swipe gestures, camera capture and Bonjour discovery on device.
 
 Run the following in `packages/mobile` to compile the frontend and archive the
 app for physical devices without signing or installing it.

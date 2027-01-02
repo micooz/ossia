@@ -32,6 +32,8 @@ case "${1:-all}" in
     test -s "$app/Notices.json"
     test ! -e "$app/embedded.mobileprovision"
     test ! -e "$app/_CodeSignature"
+    cd src-tauri/native/ios
+    xcodebuild -scheme tauri-plugin-ossia-native -destination 'platform=macOS,variant=Mac Catalyst' test -parallel-testing-enabled NO
     ;;
   sounds)
     node scripts/audio/packs.mjs "${OSSIA_TEST_SOUND_PACKS:?}"
