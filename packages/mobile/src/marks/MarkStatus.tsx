@@ -26,6 +26,7 @@ export function MarkStatus({ state }: { state: ReturnType<typeof useMarks> }) {
     if (error) return t('marksLocal');
     return t(checked ? 'marksSynced' : 'marksChecking');
   }
+  if (!failed && !saving && !error && !view.pending && !conflict) return null;
   return (
     <>
       <span className="mark-status" role={failed ? 'alert' : undefined}>

@@ -48,25 +48,62 @@ private scores, enable LAN access on the computer and allow local network
 access on the device. Check the app's Wi-Fi permission separately on devices
 with per-app wireless data settings.
 
+For a standalone Rust and Swift check, set the deployment target to match
+the Xcode project. Run this from `packages/mobile`.
+
+```sh
+IPHONEOS_DEPLOYMENT_TARGET=16.0 cargo check --locked --manifest-path src-tauri/Cargo.toml --lib --target aarch64-apple-ios
+```
+
+## Verify discovery and pairing
+
+1. Use a fresh test installation and a desktop library with LAN access.
+   Check the connection screen, Bonjour discovery (`_ossia._tcp`), manual
+   address entry and QR scanning. Check denied local network access and
+   camera permission separately, then restore both permissions.
+2. Select the computer and verify that pairing starts without another
+   confirmation. Check the inline address field with the keyboard open.
+   Verify that each address field rejects the other kind of URL.
+   Cancel, deny and let a request
+   expire. Confirm the catalog stays private. On a new attempt compare all
+   six digits and approve a matching request on the desktop.
+3. Import a subset of the catalog. Check that only those scores appear.
+   Relaunch and confirm that Keychain access survives. Revoke the device on
+   the computer. Local scores should still open and browsing the remote
+   catalog should require approval again.
+4. Connect a second desktop library with a same-title score. Scan that
+   score's link and confirm the library name before importing. Check the
+   selected library and switch back to verify the first copy is unchanged.
+
 ## Verify the native library
 
-Check the icon and Ossia wordmark on the Scores tab. On iPad switch between
-the grid and list. Check first-page previews in both layouts, including a
-landscape page and a damaged download. Relaunch to confirm that the layout
-persists. Storage management should stay in list mode. Search by title or source, then
-open a saved score. Drag from the left edge and cancel partway through.
-Check that the score stays in position. Complete the swipe and check the query
-and scroll position. In fullscreen the toolbar must clear the first staff.
-Check that leaving is blocked during a failed mark save. Check scan
-cancellation and retry after an interrupted download. Use the Settings
-tab to check offline files and inspect storage protection without deleting scores.
+Check the alignment of the Ossia wordmark, search field and score list on
+iPhone and iPad. On iPad switch between the list and grid and relaunch to
+check persistence. Check previews for landscape pages and damaged downloads.
+Search by title, check the empty result and clear the query. Sort by import
+and modification time in both directions. Change an annotation and check the
+order again. Tap the active sort field twice to restore the original order.
+Verify that long titles leave space for status icons. In both layouts, tap
+the warning icon to inspect its message, then tap the title to open the score.
+Check that the version trigger is on the right and the score reaches the bottom
+edge. Verify that update notifications leave the playhead in place.
+
+Open a saved score, drag from the left edge and cancel partway through.
+Check that the score stays in position. Complete the swipe and check the
+query and scroll position. In fullscreen the toolbar must clear the first
+staff. Check that leaving is blocked during a failed mark save.
+
+Switch the system language between English and Simplified Chinese. Check light
+and dark appearance on both tabs and in the reader. In Settings check the
+local score count, space used, offline legal documents, license search,
+version and destinations of external links.
 
 ## Verify offline playback on a device
 
 1. Open a multi-page score from the desktop or the website. Leave the first
-   page visible without pressing Play. Wait for **Ready to play offline**.
+   page visible without pressing Play. Wait for the double check mark.
 2. Quit Ossia, stop the desktop service and disconnect the device from the
-   network. Launch Ossia from its icon and run **Check offline files**.
+   network. Launch Ossia from its icon and open the local library.
 3. Open the saved score, navigate to the last page and start playback there.
    Check audible output and cursor movement. Test a selection loop and tempo.
 4. Leave the app during playback. On return, verify that playback stays
@@ -80,11 +117,11 @@ tab to check offline files and inspect storage protection without deleting score
 
 1. Keep Wi-Fi connected to the desktop and isolate the LAN from the internet.
    Scan a private score, let playback finish preparing and start playing.
-2. Change and compile the score on the computer. Tap **Check for updates**.
+2. Change and compile the score on the computer. Return Ossia to the foreground.
    Check the cursor and tempo while the new edition downloads. Return to
    the library and reopen the score to see the change.
 3. Turn off desktop LAN access. Verify that reopening the local copy still
-   works. Retry the check and verify the connection advice. Repeat with
+   works. Pull down on the library to retry synchronization. Repeat with
    Local Network permission denied, then restore the original settings.
 4. Point the old address at another library. Check that the update stops.
    Scan a new QR code from the original library at a different address.
@@ -108,22 +145,26 @@ tab to check offline files and inspect storage protection without deleting score
 
 ## Verify versions and storage
 
-1. In an isolated desktop library, prepare two scores that share a sound.
-   Mark a measure, a note and a page with ink on the device. Disconnect
-   the source, change a mark and check that removal is blocked.
-2. Save a new version with identical engraving. Reconnect, wait for the
-   update and reopen. Compare both editions after a cold start. Verify
-   the original marks, the copied count and the desktop result after sync.
-3. Reflow a score and check target pins and page boundaries. Change the
-   source so a marked measure moves. Check that ambiguous marks and ink
-   on changed pages stay on the original. Switch back to a previously
-   opened version and check that deleted marks do not reappear.
-4. In **Manage storage**, cancel removal, then confirm removal of an
-   unmarked test copy. Disconnect, restart and play the other score.
-   Check that local-only marks and unresolved conflicts prevent removal.
-5. Interrupt a download and use **Clear unused files**. Retry from the
-   source. On a low-storage test device check that a failed replacement
-   leaves the previous playable copy and its edits available.
+1. Prepare a test score with two saved versions and a compiled draft.
+   Import it and wait for the queue to finish. Check for one library row
+   and a version menu in the reader. Disconnect and reopen each edition.
+   The draft should open by default.
+2. Choose a historical version. Verify that it accepts pen strokes and
+   prevents new Agent annotations. Reconnect and confirm the ink appears
+   only on that version on the computer. Repeat with identical engraving
+   across versions.
+3. In an isolated library, remove two historical versions on the computer
+   while the device is offline. Give one an unsynced local stroke first.
+   Reconnect with the reader closed. Check that the clean version disappears
+   and the independent local drawing remains readable.
+4. Import two more scores sharing the first score's sound. Disconnect and
+   add an unsynced mark. Select two whole scores for removal and check the
+   warning about local changes and the unaffected desktop. Cancel and verify
+   all editions remain. Confirm with disposable fixtures and verify that
+   the third score still plays offline and all desktop scores remain.
+5. Interrupt a download, then reconnect and retry. On a low-storage test
+   device check the error state and confirm that previously published
+   pages still open.
 
 ## macOS development
 

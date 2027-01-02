@@ -120,7 +120,9 @@ export function useMarks(score: Opened) {
     checked,
     error,
     retry: failed ? flush : sync,
-    annotate: (annotations: SelectionAnnotation[]) => edit({ ...current.current, annotations }),
+    annotate: (annotations: SelectionAnnotation[]) => {
+      if (!score.entry.archived) edit({ ...current.current, annotations });
+    },
     resolve: (id: string, local: boolean) => edit(current.current, { id, local }),
   };
 }

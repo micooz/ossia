@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 
-import { refreshScore, type Entry, type Opened } from '../bridge.ts';
+import { nativeLibrary, refreshScore, type Entry, type Opened } from '../bridge.ts';
 import { messageKey } from '../i18n.ts';
 import { useForeground } from '../useForeground.ts';
 
@@ -54,7 +54,14 @@ export function useScoreUpdates(score: Opened | null, busy: boolean, refresh: ()
   }
 
   useForeground(() => {
-    if (!score || score.entry.archived || busy || document.hidden || notice?.status === 'updated')
+    if (
+      nativeLibrary ||
+      !score ||
+      score.entry.archived ||
+      busy ||
+      document.hidden ||
+      notice?.status === 'updated'
+    )
       return;
     if (score.entry.offline?.state !== 'preparing') void check(score.entry);
   });

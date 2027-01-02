@@ -1,8 +1,10 @@
 import { ScoreTitleSelector } from '@ossia/viewer/components/ScoreTitleSelector.tsx';
 import { useState } from 'react';
 
-import type { Entry } from '../bridge.ts';
+import { nativeLibrary, type Entry } from '../bridge.ts';
 import { messageKey, useI18n } from '../i18n.ts';
+import { currentScores, sourceId, scoreId } from '../library/editions.ts';
+import { OfflineIcon } from '../library/OfflineStatus.tsx';
 
 import './ScoreSwitcher.css';
 
@@ -22,17 +24,18 @@ export function ScoreSwitcher({
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<{ id: string; message: string }>();
   const title = (entry: Entry) => (language === 'zh-CN' ? entry.title.zh : entry.title.en);
-  // An update can move the pinned edition to an archive under a different entry ID.
-  const selected = entries?.find(
-    (entry) =>
-      entry.savedAt === current.savedAt &&
-      (entry.id === current.id || (entry.markKey && entry.markKey === current.markKey)),
+  const items = currentScores(entries ?? []).filter(
+    (item) => (!nativeLibrary && !current.libraryId) || sourceId(item) === sourceId(current),
   );
-  if (!entries?.length || (entries.length === 1 && selected))
+  const selected = items.find((item) => scoreId(item) === scoreId(current));
+  if (!items.length || (items.length === 1 && selected))
     return (
-      <span className="topbar-title" dir="auto">
-        {title(current)}
-      </span>
+      <>
+        <span className="topbar-title" dir="auto">
+          {title(current)}
+        </span>
+        <OfflineIcon entry={current} />
+      </>
     );
 
   async function select(entry: Entry) {
@@ -48,6 +51,7 @@ export function ScoreSwitcher({
   return (
     <ScoreTitleSelector
       title={title(current)}
+      titleSuffix={<OfflineIcon entry={current} />}
       selectedId={selected?.id}
       busy={busy}
       copyable={false}
@@ -57,14 +61,18 @@ export function ScoreSwitcher({
         setOpen(next);
         setError(undefined);
       }}
-      items={entries.map((entry) => ({
+      items={items.map((entry) => ({
         id: entry.id,
         entry,
         title: title(entry),
         description: (
           <>
             <span className="ui-menu-item-description">
-              {entry.kind === 'public' ? t('public') : new URL(entry.url).host}
+              {entry.kind === 'public'
+                ? t('public')
+                : nativeLibrary || entry.libraryId
+                  ? t('pages', { count: entry.pages })
+                  : new URL(entry.url).host}
               {entry.archived &&
                 ' · ' + t('archived') + ' · ' + new Date(entry.savedAt).toLocaleString(language)}
             </span>

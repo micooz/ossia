@@ -7,7 +7,7 @@ struct LibraryView: View {
     var body: some View {
         TabView {
             NavigationStack {
-                ScoreList(model: model, managing: false)
+                ScoreList(model: model)
             }
             .environment(\.horizontalSizeClass, width)
             .tabItem { Label(model.state["scores"], systemImage: "music.note.list") }
@@ -18,8 +18,11 @@ struct LibraryView: View {
             .environment(\.horizontalSizeClass, width)
             .tabItem { Label(model.state["settings"], systemImage: "gearshape") }
         }
+        // UIKit only owns the reader transition. Each tab supplies its own navigation bar.
+        .toolbar(.hidden, for: .navigationBar)
         // Keep the tabs at the bottom on iPad, without narrowing either page.
         .environment(\.horizontalSizeClass, .compact)
+        .environment(\.locale, Locale(identifier: model.state.language))
     }
 }
 

@@ -1,0 +1,72 @@
+// The native library and reader use the same resolved app language.
+const labels = {
+  newScore: ['添加乐谱', 'Add scores'],
+  connectLibrary: ['连接乐谱库', 'Connect to a library'],
+  connectHelp: [
+    '在电脑上打开 Ossia，在设置中开启「局域网访问」，并确保两台设备连接到同一网络。',
+    'Open Ossia on your computer and turn on LAN access in Settings. Connect both devices to the same network.',
+  ],
+  nearby: ['附近的乐谱库', 'Nearby libraries'],
+  discovering: ['正在查找附近的乐谱库…', 'Looking for nearby libraries…'],
+  notFoundNearby: ['未发现附近的乐谱库', 'No nearby libraries found'],
+  networkDenied: [
+    '请在系统设置中允许 Ossia 访问本地网络。',
+    'Allow Ossia to access the local network in Settings.',
+  ],
+  openSettings: ['打开系统设置', 'Open Settings'],
+  enterAddress: ['输入地址', 'Enter address'],
+  scoreAddress: ['输入乐谱地址', 'Enter score address'],
+  addressHint: ['输入电脑上的乐谱地址', 'Enter the score address from your computer'],
+  libraryAddress: ['输入电脑上的乐谱库地址', 'Enter the library address from your computer'],
+  scanLibrary: ['扫码连接', 'Scan to connect'],
+  connectAction: ['连接', 'Connect'],
+  confirmSource: ['确认来源', 'Confirm source'],
+  continueAction: ['继续', 'Continue'],
+  pairingTitle: ['在电脑上确认连接', 'Confirm on your computer'],
+  pairingHint: [
+    '核对电脑上显示的配对码，确认一致后允许连接。',
+    'Make sure this code matches the one in Ossia on your computer, then allow the connection there.',
+  ],
+  waitingApproval: ['等待电脑确认…', 'Waiting for approval…'],
+  switchLibrary: ['切换乐谱库', 'Switch library'],
+  reauthorize: ['重新授权', 'Request access'],
+  needsAuth: ['重新请求授权', 'Request access again'],
+  sourceOffline: ['离线', 'Offline'],
+  importComputer: ['从电脑端导入', 'Import from computer'],
+  browseCatalog: ['导入更多', 'Import more'],
+  importAction: ['导入', 'Import'],
+  savedHere: ['已导入', 'Imported'],
+  noRemote: ['此乐谱库暂无乐谱', 'This library has no scores'],
+  noImported: ['尚未导入乐谱', 'No scores imported yet'],
+  changeSearch: ['试试其他关键词', 'Try another search term'],
+  clearAddress: ['清空地址', 'Clear address'],
+  clearQuery: ['清空搜索', 'Clear search'],
+  libraryOptions: ['排序', 'Sort'],
+  importedAt: ['导入时间', 'Import date'],
+  modifiedAt: ['修改时间', 'Modification date'],
+  newestFirst: ['最新到最旧', 'Newest first'],
+  oldestFirst: ['最旧到最新', 'Oldest first'],
+  selectScores: ['选择', 'Select'],
+  selectAllScores: ['全选', 'Select all'],
+  deselectScores: ['取消全选', 'Deselect all'],
+  selectedCount: ['已选 {count} 份', '{count} selected'],
+  removeHere: ['从此设备移除', 'Remove from device'],
+  removeTitle: ['移除所选乐谱？', 'Remove selected scores?'],
+  removeCount: [
+    '将从此设备移除所选的 {count} 份乐谱及其所有版本，不会删除电脑上的乐谱。',
+    'Selected scores ({count}) and all their versions will be removed from this device. Scores on your computer will stay intact.',
+  ],
+  atRisk: [
+    '其中 {count} 份含可能无法恢复的此设备上的标记。移除后这些标记将丢失。',
+    'Local marks on {count} of these scores may be unrecoverable. Removing the scores will delete those marks.',
+  ],
+  markAttention: ['标记与版本', 'Marks and versions'],
+  statusDetails: ['查看状态', 'View status'],
+  closeDetails: ['好', 'OK'],
+} as const;
+
+export function nativeLabels(language: string) {
+  return Object.fromEntries(
+    Object.entries(labels).map(([key, values]) => [key, values[language === 'zh-CN' ? 0 : 1]]),
+  );
+}

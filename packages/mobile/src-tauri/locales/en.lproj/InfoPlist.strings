@@ -1,2 +1,2 @@
-"NSCameraUsageDescription" = "Scan an Ossia QR code to open a score.";
-"NSLocalNetworkUsageDescription" = "Connect to your computer on the local network to read the Ossia score you choose.";
+"NSCameraUsageDescription" = "Scan an Ossia QR code to connect to a library or open a score.";
+"NSLocalNetworkUsageDescription" = "Find nearby Ossia libraries and connect to your computer to sync the scores you choose.";

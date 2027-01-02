@@ -548,7 +548,7 @@ test('an update arriving during playback leaves the active score and transport u
 test('late updates only change the library after switching scores', async ({ page }) => {
   await library(page, 'updating');
   await page.getByRole('button', { name: /First/ }).tap();
-  await expect(page.locator('.offline-status')).toContainText('正在检查');
+  await expect.poll(() => page.evaluate(() => !!window.practice.release)).toBe(true);
   await page.getByRole('button', { name: '乐谱', exact: true }).tap();
   await page.getByRole('button', { name: /Second/ }).tap();
   await page.evaluate(() => window.practice.release!());
@@ -591,7 +591,7 @@ test('offline note and ink survive reopening and sync on reconnect without remou
     window.practice.connected = true;
     window.dispatchEvent(new Event('online'));
   });
-  await expect(page.getByText('标记已同步')).toBeVisible();
+  await expect(page.locator('.mark-status')).toBeHidden();
   await expect(play).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -610,7 +610,7 @@ test('a refused upload stays editable and can be corrected', async ({ page }) =>
     window.practice.rejectUpload = false;
   });
   await page.locator('.page-host').first().tap();
-  await expect(page.getByText('标记已同步')).toBeVisible();
+  await expect(page.locator('.mark-status')).toBeHidden();
   await expect(page.locator('.score-freehand-layer circle')).toHaveCount(2);
 });
 
@@ -623,7 +623,7 @@ test('conflict review can defer or apply the local deletion', async ({ page }) =
   await expect(page.getByText('已删除')).toBeVisible();
   await page.getByRole('button', { name: '稍后处理' }).tap();
   await review.tap();
-  await page.getByRole('button', { name: '采用本机删除' }).tap();
+  await page.getByRole('button', { name: '采用此设备的删除操作' }).tap();
   await expect(review).toHaveCount(0);
   await expect(page.getByText('标记待同步')).toBeVisible();
   await expect(page.locator('.score-annotation-badge')).toHaveCount(0);
@@ -647,7 +647,7 @@ test('public ink is local and a failed write stays editable until retry succeeds
     window.dispatchEvent(new Event('online'));
   });
   await page.getByRole('button', { name: '重试保存' }).tap();
-  await expect(page.getByText('标记保存在本机')).toBeVisible();
+  await expect(page.locator('.mark-status')).toBeHidden();
   await expect(page.getByRole('heading').getByRole('button')).toBeEnabled();
   await expect(page.locator('.score-freehand-layer circle')).toHaveCount(1);
   expect(await page.evaluate(() => window.practice.syncs)).toBe(0);
@@ -670,15 +670,14 @@ test('version changes leave only the update retry when publishing runs out of sp
   expect(await page.evaluate(() => window.practice.syncs)).toBe(1);
 });
 
-test('network failures have distinct controls for marks and score updates', async ({ page }) => {
+test('offline marks can retry without initiating a score update', async ({ page }) => {
   await library(page, 'marks');
   await page.getByRole('button', { name: /First/ }).tap();
   const status = page.locator('.offline-status');
-  await status.getByRole('button', { name: '检查更新' }).tap();
-  await expect(status.getByRole('button', { name: '重试更新' })).toBeVisible();
+  await expect(status.getByRole('button', { name: '检查更新' })).toHaveCount(0);
   await status.getByRole('button', { name: '重试同步' }).tap();
   await expect.poll(() => page.evaluate(() => window.practice.syncs)).toBe(2);
-  expect(await page.evaluate(() => window.practice.updates)).toBe(2);
+  expect(await page.evaluate(() => window.practice.updates)).toBe(1);
 });
 
 test('hide and restore reading controls across scores without hiding practice tools', async ({

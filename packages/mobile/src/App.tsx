@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import {
   closeScore,
@@ -16,15 +16,17 @@ import { LibraryPage } from './library/LibraryPage.tsx';
 import { NativeLibrary } from './library/NativeLibrary.tsx';
 import { OfflineStatus } from './library/OfflineStatus.tsx';
 import { useLibrary } from './library/useLibrary.ts';
+import { useOfflineQueue } from './library/useOfflineQueue.ts';
 import { usePlaybackPreparation } from './library/usePlaybackPreparation.ts';
 import { usePendingMarks } from './marks/usePendingMarks.ts';
+import { EditionSwitcher, editionOptions } from './reader/EditionSwitcher.tsx';
 import { Reader } from './reader/Reader.tsx';
 import { ScoreSwitcher } from './reader/ScoreSwitcher.tsx';
 import { useScoreUpdates } from './reader/useScoreUpdates.ts';
 
 import './library/library.css';
 
-/** Start from the device index. Refresh only the score selected by the user. */
+/** Start from the device index. Keep the displayed edition pinned during background sync. */
 export default function App() {
   const { language, t } = useI18n();
   const library = useLibrary();
@@ -34,6 +36,7 @@ export default function App() {
   const leftReader = useRef(false);
   const [pending, setPending] = useState<'scan' | 'open' | 'dialog' | 'close' | null>(null);
   const busy = pending !== null || checking;
+  const queue = useOfflineQueue(library);
   const updates = useScoreUpdates(score, busy, library.refresh);
   const { progress, prepare, isPreparing } = usePlaybackPreparation(
     setEntries,
@@ -42,6 +45,19 @@ export default function App() {
   );
   usePendingMarks(entries, score?.entry.markKey, setEntries);
   const form = useImportDialog();
+
+  useEffect(() => {
+    if (!nativeLibrary) return;
+    setScore((current) => {
+      if (!current) return current;
+      const item = entries?.find(
+        (e) => e.id === current.entry.id && e.savedAt === current.entry.savedAt,
+      );
+      return item?.offline?.state === 'playable' && current.entry.offline?.state !== 'playable'
+        ? { ...current, entry: item }
+        : current;
+    });
+  }, [entries]);
 
   async function open(target: string | Entry, reconnect = false) {
     setPending(form.dialog.current?.open ? 'dialog' : 'open');
@@ -78,6 +94,12 @@ export default function App() {
       const local = typeof target !== 'string' && !reconnect;
       if (!local) updates.reset(opened);
       if (
+        nativeLibrary &&
+        !opened.entry.archived &&
+        (opened.entry.libraryId || opened.entry.kind === 'public')
+      ) {
+        queue.background(opened.entry, true);
+      } else if (
         !opened.entry.archived &&
         !opened.cached &&
         (offline?.state === 'preparing' ||
@@ -116,6 +138,17 @@ export default function App() {
       .finally(() => setPending((current) => (current === 'close' ? null : current)));
   }
 
+  async function check(entry: Entry) {
+    if (!nativeLibrary) return updates.check(entry, true);
+    updates.report(entry, 'refreshing');
+    try {
+      await queue.schedule(entry.id, true);
+      updates.report(entry, 'current');
+    } catch (error) {
+      updates.report(entry, messageKey(error));
+    }
+  }
+
   async function scan() {
     setPending('scan');
     let result;
@@ -130,6 +163,7 @@ export default function App() {
     if (result !== null) await open(result);
   }
 
+  const editions = score && editionOptions(score.entry, entries);
   return (
     <>
       {nativeLibrary ? (
@@ -141,7 +175,7 @@ export default function App() {
           onReturn={leaveReader}
           progress={progress}
           form={form}
-          scan={scan}
+          queue={queue}
           open={open}
         />
       ) : (
@@ -166,16 +200,28 @@ export default function App() {
           key={score.edition}
           score={score}
           locale={language}
+          versionControl={
+            editions && (
+              <EditionSwitcher current={score.entry} {...editions} busy={busy} onSelect={open} />
+            )
+          }
           switcher={
             <ScoreSwitcher current={score.entry} entries={entries} busy={busy} onSelect={open} />
           }
           status={(marks) => (
             <OfflineStatus
               entry={score.entry}
-              progress={progress[score.entry.id]}
+              progress={queue.progress[score.entry.id] ?? progress[score.entry.id]}
               busy={busy}
-              update={updates.notice?.status}
-              onCheck={() => void updates.check(score.entry, true)}
+              update={
+                nativeLibrary &&
+                entries?.some(
+                  (item) => item.id === score.entry.id && item.savedAt !== score.entry.savedAt,
+                )
+                  ? 'updated'
+                  : updates.notice?.status
+              }
+              onCheck={() => void check(score.entry)}
               onPrepare={() => void open(score.entry, true)}
             >
               {marks}

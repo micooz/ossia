@@ -1,6 +1,5 @@
 .mobile-reader {
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
-    env(safe-area-inset-left);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
   background: var(--score-bed);
 }
 
@@ -15,6 +14,16 @@
   margin: 0;
   min-width: 0;
   display: flex;
+}
+
+.mobile-reader .offline-icon {
+  flex: none;
+  color: var(--accent-text);
+}
+
+.mobile-reader h1 > .offline-icon {
+  margin-inline-start: 5px;
+  align-self: center;
 }
 
 .mobile-reader .reader-back {
@@ -44,7 +53,7 @@
 
 @media (max-width: 800px) {
   .mobile-reader.ossia-viewer .score-topbar {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) min(46%, 230px);
     column-gap: 4px;
   }
 
@@ -154,4 +163,25 @@
   align-self: center;
   margin-block: 4px;
   max-inline-size: 100%;
+}
+
+/* Keep background sync out of the reading area until it needs attention. */
+.mobile-reader > .offline-status:not([data-notice]):not(:has(.mark-status, [role='alert'])) {
+  display: none;
+}
+
+/* A new edition must not move the score during playback. */
+.mobile-reader > .offline-status[data-updated]:not(:has(.mark-status, [role='alert'])) {
+  position: absolute;
+  z-index: 3;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  bottom: calc(68px + env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: 90%;
+  min-height: 0;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: 6px 14px;
+  pointer-events: none;
 }

@@ -24,6 +24,7 @@ interface ScoreOption {
 /** Score picker shared by the local library and the published catalog. */
 export function ScoreTitleSelector<T extends ScoreOption>({
   title,
+  titleSuffix,
   selectedId,
   items,
   onSelect,
@@ -34,6 +35,7 @@ export function ScoreTitleSelector<T extends ScoreOption>({
   copyable = true,
 }: {
   title: string;
+  titleSuffix?: ReactNode;
   selectedId?: string;
   busy?: boolean;
   copyable?: boolean;
@@ -93,6 +95,7 @@ export function ScoreTitleSelector<T extends ScoreOption>({
                 size={17}
               />
               <span className="topbar-title score-title-label score-selector-label">{title}</span>
+              {titleSuffix}
               <ChevronDown
                 className="score-title-chevron score-selector-chevron"
                 aria-hidden="true"

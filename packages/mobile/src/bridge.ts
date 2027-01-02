@@ -37,6 +37,16 @@ export interface Entry {
   kind: 'private' | 'public';
   pages: number;
   savedAt: number;
+  libraryId?: string | null;
+  scoreId?: string | null;
+  importedAt?: number;
+  modifiedAt?: number;
+  draft?: boolean;
+  versionId?: string | null;
+  sequence?: number | null;
+  retained?: boolean;
+  versionSummary?: string | null;
+  versionCreatedAt?: string | null;
   markKey?: string;
   marksPending?: boolean;
   archived?: boolean;

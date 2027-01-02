@@ -30,12 +30,14 @@ export function Reader({
   score,
   locale,
   switcher,
+  versionControl,
   onBack,
   status,
 }: {
   score: Opened;
   locale: UiLanguage;
   switcher: ReactNode;
+  versionControl: ReactNode;
   onBack: () => void;
   status: (marks: ReactNode) => ReactNode;
 }) {
@@ -75,7 +77,7 @@ export function Reader({
     playbackEnabled: playback.available,
     fullscreen,
     drawingAvailable: marks.controller.ready,
-    annotationAvailable: marks.controller.ready,
+    annotationAvailable: marks.controller.ready && !entry.archived,
     annotationMode,
     setAnnotationMode,
   });
@@ -105,7 +107,7 @@ export function Reader({
             <>
               <ScoreHeader
                 mode="mobile"
-                versionControl={null}
+                versionControl={!marks.saving && !marks.failed && versionControl}
                 documentControls={
                   <>
                     <Button
@@ -142,7 +144,7 @@ export function Reader({
                           ? '首次使用新音色时，需要连接乐谱来源下载采样。'
                           : 'Connect to the score source to download a new sound the first time you use it.',
                         reverbHint: zh
-                          ? '混响设置仅用于本机播放这首乐谱。'
+                          ? '混响设置仅用于此设备上播放这份乐谱。'
                           : 'Reverb applies to this score on this device.',
                         status: error ? (
                           <p role="alert">{error}</p>
@@ -183,7 +185,7 @@ export function Reader({
           {failed && (
             <p className="error" role="alert">
               {zh
-                ? '无法读取本机乐谱资源，请重新扫描乐谱二维码。'
+                ? '无法读取此设备乐谱资源，请重新扫描乐谱二维码。'
                 : 'Cannot read the saved score resources. Scan the score QR code again.'}
             </p>
           )}

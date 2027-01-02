@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useRef, useState, useEffect } from 'react';
 
 import { listScores, verifyScores, type Entry, type Opened } from '../bridge.ts';
 import { useI18n } from '../i18n.ts';
@@ -6,6 +6,7 @@ import { useI18n } from '../i18n.ts';
 /** Own the visible index, its search query and integrity check results. */
 export function useLibrary() {
   const { t } = useI18n();
+  const revision = useRef(0);
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [listFailed, setListFailed] = useState(false);
   const [query, setQuery] = useState('');
@@ -13,13 +14,13 @@ export function useLibrary() {
   const [checkResult, setCheckResult] = useState('');
   useEffect(() => {
     if (listFailed) return;
-    let current = true;
+    const request = ++revision.current;
     listScores().then(
-      (items) => current && setEntries(items),
-      () => current && setListFailed(true),
+      (items) => request === revision.current && setEntries(items),
+      () => request === revision.current && setListFailed(true),
     );
     return () => {
-      current = false;
+      ++revision.current;
     };
   }, [listFailed]);
 
@@ -42,7 +43,15 @@ export function useLibrary() {
   }
 
   function refresh() {
-    return listScores().then(setEntries, () => setListFailed(true));
+    const request = ++revision.current;
+    return listScores().then(
+      (items) => {
+        if (request === revision.current) setEntries(items);
+      },
+      () => {
+        if (request === revision.current) setListFailed(true);
+      },
+    );
   }
 
   async function openedScore(opened: Opened, imported: boolean) {

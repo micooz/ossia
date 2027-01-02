@@ -17,3 +17,30 @@
   font-size: 13px;
   color: var(--bad);
 }
+
+.mobile-version-name {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 24px;
+}
+.score-version-menu:has(.mobile-version-name) .ui-menu-item-description {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 800px) {
+  .mobile-reader .score-version-trigger .score-selector-label,
+  .mobile-reader .score-version-trigger .score-selector-chevron {
+    display: none;
+  }
+  .mobile-reader .score-version-trigger {
+    flex: none;
+    width: 32px;
+    padding: 0;
+  }
+  .mobile-reader .score-version-trigger .score-version-menu-icon {
+    display: block;
+  }
+}

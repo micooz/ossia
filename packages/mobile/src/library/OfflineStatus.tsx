@@ -1,13 +1,22 @@
 import { Button } from '@ossia/viewer/components/ui/button.tsx';
 import { translate } from '@ossia/viewer/i18n.tsx';
 import { soundNames, soundReasons } from '@ossia/viewer/sounds.ts';
-import { CircleAlert, CircleCheck, Download, FileCheck2 } from 'lucide-react';
+import { Check, CheckCheck, CircleAlert, Clock3 } from 'lucide-react';
 
 import type { Entry, Issue } from '../bridge.ts';
 import { useI18n } from '../i18n.ts';
 import type { UpdateStatus } from '../reader/useScoreUpdates.ts';
 
-/** The same file check drives the row in the library and the open score. */
+/** Use identical indicators on the selected score and each saved edition. */
+export function OfflineIcon({ entry }: { entry: Entry }) {
+  const { t } = useI18n();
+  const state = entry.offline?.state ?? 'readable';
+  const Icon = { playable: CheckCheck, readable: Check, preparing: Clock3, damaged: CircleAlert }[
+    state
+  ];
+  return <Icon className="offline-icon" size={16} aria-label={t(state)} />;
+}
+
 export function OfflineStatus({
   entry,
   progress,
@@ -27,12 +36,6 @@ export function OfflineStatus({
 }) {
   const { language, t } = useI18n();
   const { state, issues } = entry.offline ?? { state: 'readable', issues: [] };
-  const Icon = {
-    playable: CircleCheck,
-    readable: FileCheck2,
-    damaged: CircleAlert,
-    preparing: Download,
-  }[state];
   const downloading = state === 'preparing';
   const ready = state === 'playable';
   const label = downloading && !progress && !onPrepare ? t('pending') : t(state);
@@ -51,7 +54,7 @@ export function OfflineStatus({
   }
   const labelNode = (
     <span className="offline-label" data-state={state}>
-      <Icon size={15} aria-hidden />
+      <OfflineIcon entry={entry} />
       {label}
       {downloading && progress && progress[1] > 0 && (
         <span>
@@ -73,27 +76,37 @@ export function OfflineStatus({
   ) {
     tips.push(t('fixSounds'));
   }
-  if (update && !checking) {
+  if (update && !checking && update !== 'current') {
     if (update === 'unavailable')
       tips.push(t(entry.kind === 'private' ? 'offlinePrivate' : 'offlinePublic'));
     else tips.push(t(update));
   }
+  const retry = update && !checking && update !== 'current';
+  const canPrepare = !ready && !downloading;
+  const showAction =
+    !entry.archived &&
+    update !== 'updated' &&
+    update !== 'unverified' &&
+    (ready ? retry : canPrepare);
   function action() {
     if (checking) return t('refreshing');
     if (busy) return t('opening');
-    if (update && update !== 'current') return t(ready ? 'retryUpdate' : 'retryDownload');
-    if (ready) return t('checkUpdate');
-    return issues.length ? t('retryDownload') : t('prepare');
+    if (ready) return t('retryUpdate');
+    return retry || issues.length ? t('retryDownload') : t('prepare');
   }
 
   return (
-    <div className="offline-status">
+    <div
+      className="offline-status"
+      data-notice={tips.length || showAction || undefined}
+      data-updated={update === 'updated' || undefined}
+    >
       <div role="status">
-        {labelNode}
+        {!ready && labelNode}
         {children}
         {tips.length > 0 && <span className="offline-detail">{tips.join(' ')}</span>}
       </div>
-      {!entry.archived && !downloading && update !== 'updated' && update !== 'unverified' && (
+      {showAction && (
         <Button variant="ghost" disabled={busy || checking} onClick={ready ? onCheck : onPrepare}>
           {action()}
         </Button>

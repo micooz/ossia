@@ -3,8 +3,12 @@
 <plist version="1.0">
 <dict>
   <key>NSCameraUsageDescription</key>
-  <string>扫描 Ossia 乐谱二维码，打开对应的乐谱。</string>
+  <string>扫描 Ossia 二维码，连接乐谱库或打开乐谱。</string>
+  <key>NSBonjourServices</key>
+  <array>
+    <string>_ossia._tcp</string>
+  </array>
   <key>NSLocalNetworkUsageDescription</key>
-  <string>连接局域网内的电脑，读取你选择的 Ossia 乐谱。</string>
+  <string>发现附近的 Ossia 乐谱库，连接电脑并同步你选择的乐谱。</string>
 </dict>
 </plist>

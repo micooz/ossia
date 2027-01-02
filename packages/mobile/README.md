@@ -1,8 +1,15 @@
 # Ossia
 
-The mobile score library on iPhone and iPad starts from the device's own index. Opening a score
-by QR code saves the complete engraving for local reading,
-then prepares playback while the score is open or the user browses the library.
+Ossia opens the mobile score library on iPhone and iPad from the local index.
+On first launch, discover a nearby desktop library, scan a QR code or enter
+an address. Compare the six digits on both devices before approving the
+request on the computer. Choose scores from the catalog and import them
+together. A single-score link names its library before import and selects it
+after confirmation. From **+**, use **Scan to import** or **Enter score address**
+for a single score. **Connect to a library** lists nearby computers and accepts
+a library QR code or a library address in the same sheet. Selecting a computer
+starts the connection immediately. Only authorized devices can browse its catalog.
+
 The shared viewer provides pan, zoom, layout, view memory, a minimap, playback,
 selection loops, tempo controls, a metronome, annotations and drawing.
 Source edits and compilation remain on the computer.
@@ -21,10 +28,24 @@ The [source](src-tauri/src/source.rs) owns remote routes and resource validation
 before the [library](src-tauri/src/library/marks.rs) contacts the source.
 
 On iOS the [SwiftUI library](src-tauri/native/ios/Sources/App/LibraryView.swift)
-has two tabs. Scores provides search and QR import. Settings shows the app
-version, license, local score counts, offline checks and storage management. Both tabs stay hidden while reading.
-On iPad the layout button switches between a list and an adaptive grid.
-The device remembers the choice. Storage management always uses the list.
+has two tabs. **Scores** shows imported scores from the selected library,
+one row per score. Search titles in either language. Sort by import time or
+the last score or mark change. Tap the active field again to reverse the order.
+On iPad choose the list
+or adaptive grid. Layout and sorting persist across launches. A progress ring
+shows work in progress. One check means the pages are available offline and
+two mean playback is also ready. Tap the icons beside a title to inspect
+offline availability. In list view, warnings and mark issues replace the
+availability checks and have a separate target on the trailing edge. Tap the title to open the score.
+The reader shows availability next to the title and the version menu on
+the right. Sync runs automatically while the reader keeps its pinned edition.
+
+**Settings** shows the system language and appearance, local score count,
+space used, privacy and legal documents, open source licenses, app version
+and website and feedback links. English, Simplified Chinese, light and dark
+appearance follow iOS. Both tabs stay hidden while reading. Software notices
+cover modules in the production web bundle and the iOS runtime dependency
+graph. Downloadable sound licenses have their own section.
 
 The [iOS plugin](src-tauri/native/ios/Sources/App/OssiaNativePlugin.swift)
 connects Tauri to the app shell, scanner and document sharing. The
@@ -49,7 +70,7 @@ The [open reader](src/reader/Reader.tsx) owns playback and the current edit sess
 
 ## Links and storage
 
-- [Link](src-tauri/src/source/link.rs) accepts the desktop's HTTP score route on a
+- [Link](src-tauri/src/source/link.rs) accepts desktop HTTP or HTTPS library and score URLs on a
   private IPv4 address with an explicit non-default port and the HTTPS
   `ossia.apporz.com` score pages in both languages. A loopback link points to
   the computer that generated it. Enable LAN access in the desktop app and
@@ -65,8 +86,8 @@ The [open reader](src/reader/Reader.tsx) owns playback and the current edit sess
   resumes preparation from its source.
 - Website scores use one canonical URL per slug. Private scores use the
   desktop database UUID and document ID. A new render updates the same
-  entry. If a link is unreachable and matches exactly one saved copy, the
-  reader can open it locally. For ambiguous links choose a saved entry.
+  entry. The same title or network address can belong to several libraries.
+  Older copies without a verified identity remain accessible locally.
 - [The resource protocol](src-tauri/src/protocol.rs) serves only the active
   edition's geometry, numbered pages, playback timeline, sound manifest and
   recordings. The [reader](src/reader/localScoreSource.ts) isolates resource cache keys by
@@ -74,9 +95,11 @@ The [open reader](src/reader/Reader.tsx) owns playback and the current edit sess
 
 ## Reading and sharing
 
-Tap the score title to switch between saved scores and retained editions.
-The menu shows each source and marks the open edition. Failed opens keep
-the current score visible. Finish saving local marks before switching.
+Tap the score title to switch scores. The [version menu](src/reader/EditionSwitcher.tsx)
+lists the current workspace, downloaded versions and retained local editions
+of this score. A compiled draft opens by default when present. Failed opens
+keep the current score visible. Finish saving local marks before switching.
+
 In **Score settings**, turn off **Show controls in the bottom right** to
 hide layout, zoom and minimap controls across scores on this device.
 Playback, practice and annotation tools remain available.
@@ -96,28 +119,29 @@ preserves each page's aspect ratio and removes temporary files after sharing.
 
 ## Reconnecting and updating
 
-The [native client](src-tauri/src/source/network.rs) checks the desktop
-library identity before sending a document ID. Subsequent reads require
-the [same library on every response](../ossia-backend/README.md).
-Use a trusted network. The UUID detects accidental address reuse. LAN HTTP
-provides no device authentication or encryption, and database copies share a UUID.
+The [pairing client](src-tauri/src/source/pairing.rs) reads the desktop's
+public identity over HTTP. It commits to a fresh request ID and the advertised
+TLS root before receiving the server challenge. It checks the returned
+challenge, ID and six-digit code. Compare the code on the computer and mobile
+device, then approve only a matching request. Approval grants reading and
+practice access. The app keeps the token and trusted root in the Apple Keychain.
+Private requests use HTTPS with that root and require the library identity on
+responses. Revoking access on the desktop leaves downloaded copies readable.
 
-After a change of IP address or port, scan a new QR code from the
-original desktop. A successful import updates the address for all verified
-entries from that database. A different database has separate entries.
-Private copies without a library ID remain local. Scanning again creates
-a separate verified entry. If the desktop lacks the identity endpoint,
-update it before fetching private scores.
+Use **+** to connect again after an address change. An authenticated catalog
+request verifies a known library at its new address before the local index
+changes. Another database gets a separate library. A changed TLS root for a
+known library stops the connection.
 
-Opening a saved score reads local files first. The app checks the selected
-score on open, return to the foreground and reconnection while playback
-preparation is idle. Tap **Check for updates** to retry manually. An unchanged
-private score only needs the identity, document context and settings.
-The [update worker](src-tauri/src/library/updates.rs) checks the title,
-render and instrument choices, or the website publication revision.
-It prepares new pages and playback files before replacing the index entry.
-The open reader keeps its original files and playback position. Reopen
-the score to use the replacement.
+The [iOS queue](src/library/useOfflineQueue.ts) checks imported scores on
+launch and on return to the foreground. Opening a score prioritizes its
+update. Pull down on the list to retry. A saved score opens locally first.
+The [sync worker](src-tauri/src/library/history.rs) publishes validated
+workspace pages, then prepares marks, playback and saved versions. It fetches
+history from newest to oldest. A failed download leaves completed editions
+available. If the desktop has no valid render for the current draft, retry
+after compiling it on the computer. The open reader keeps its original pages
+until the user switches versions or reopens the score.
 
 ## Offline annotations and drawing
 
@@ -133,9 +157,11 @@ on reconnection and periodically while open. The library also retries
 pending edits on other scores. **Marks pending sync** is independent of
 offline playback readiness. Website scores, retained old versions and
 copies without a verified version binding keep their marks on this device.
-Scan a new private QR code to get a version binding for an older copy.
+Scanning a fresh private link imports a verified copy separately from
+a legacy copy without a library ID.
 
-The client pins the database, document, head and render. It saves the
+For the current workspace, the client pins the database, document, head
+and render. It saves the
 last shared marks and any outbound operation before the request. A desktop
 receipt lets it recover from a lost response. If the original library
 explicitly rejects the content, the next edit can replace the refused upload. [Three-way merge](src-tauri/src/marks/merge.rs)
@@ -148,34 +174,23 @@ the device edit. Other marks continue syncing.
 
 ## Versions and storage
 
-When the head or render changes, the original score and its marks remain
-readable as a separate edition. Its row shows how many annotations and
-strokes were copied at publication. Later edits on that edition stay local.
-[Migration](src-tauri/src/library/migration.rs) seeds a new journal only
-once. Returning to an existing journal preserves its previous edits.
+The current workspace supports Agent annotations and drawing. Historical
+versions support drawing. Their annotations are read-only. Drawings sync to
+the matching desktop version even if several versions share the same pages.
+Changes to an unversioned layout can [migrate](src-tauri/src/library/migration.rs)
+annotations when the targets are unambiguous and ink when the corresponding
+page is unchanged. Each saved version keeps a separate journal.
 
-- An unchanged manifest retains annotations. Across layouts, every target
-  in a group must resolve in both geometries. Element IDs require the same
-  source. Across source changes, measure targets also require identical
-  page numbers and SVG digests for their occurrences.
-- Ink requires an identical SVG on the same page. A group with a changed
-  marquee page uses target pins instead. Conflicted annotations and drawing
-  pages stay with the original edition for review.
-- Verified private copies use the normal sync path for copied marks.
-  Website copies keep them on this device.
+When a desktop version disappears, two consistent history reads are required
+before removing its local copy. Open or syncing editions wait for a later
+check. Editions with pending edits, conflicts or unreadable journals stay
+on the device.
 
-Choose **Manage storage** in the library. **Remove local copy** checks
-the selected revision again after confirmation. It leaves the original
-source, shared recordings and other downloads intact. Local-only marks,
-pending edits, conflicts and unreadable journals block removal. A synced
-private copy can be removed. Downloads and open readers block cleanup.
-
-**Clear unused files** removes interrupted downloads, unreferenced edition
-directories and unused audio files. If any retained audio manifest is
-unreadable, [cleanup](src-tauri/src/library/storage.rs) keeps the audio
-cache. File sizes reflect bytes removed from the cache. The device may
-report a different change in free space. If storage is full, clear unused
-files before retrying. No score expires automatically.
+To free space, select scores in the library and confirm removal. This deletes
+all local editions of the chosen scores. The desktop library and recordings
+still used by other scores stay intact. The [removal check](src-tauri/src/library/removal.rs)
+warns about local-only or unsynced data and requires fresh confirmation if the
+selection changes before deletion. Confirming discards those local edits.
 
 ## Offline playback
 
@@ -187,7 +202,7 @@ Check the sound on the computer and retry.
 
 **Ready to play offline** requires a matching timeline and a complete set
 of verified recordings for each required instrument. No audition is needed.
-Use **Check offline files** to recheck the whole library locally. Backgrounding
+Backgrounding
 the app pauses playback. Tap Play to continue from the saved position.
 
 The [build script](src-tauri/src/playback/checksums.rs) reads the repository's
@@ -196,8 +211,8 @@ The [build script](src-tauri/src/playback/checksums.rs) reads the repository's
 and recording digests. Rebuild it to support new sound revisions.
 The [downloader](src-tauri/src/playback.rs) checks the score's own
 source for enabled sounds and stores each verified file by content hash.
-Retries and other scores reuse complete files. An incomplete replacement
-leaves the previous playable edition available.
+Retries and other scores reuse complete files. Playback preparation can
+resume after pages are available.
 
 Open **Score settings** to change the sound of each part and adjust reverb.
 These choices stay on this device for the downloaded edition. **Automatic**
@@ -227,7 +242,18 @@ exists only in the test.
 cargo test --locked --manifest-path packages/mobile/src-tauri/Cargo.toml --lib live_desktop -- --ignored --nocapture
 ```
 
-To exercise a playable LAN or published link, set `OSSIA_TEST_SCORE_URL`
+For a paired LAN test, use only an isolated desktop home with LAN access
+and a fixture named `practice` containing two saved versions with identical
+engraving and no marks. Create an empty `mobile-integration-fixture` file
+in that home. The test uses local IPC to approve its own request, downloads
+the score, writes ink on the older version and revokes its test client.
+It uses an in-memory credential store. Verify Keychain persistence on iOS.
+
+```sh
+OSSIA_TEST_PAIRING_HOME="$FIXTURE_HOME" cargo test --locked --manifest-path packages/mobile/src-tauri/Cargo.toml --lib paired_read_and_revoke -- --ignored --nocapture
+```
+
+To exercise a playable published link, set `OSSIA_TEST_SCORE_URL`
 to the same URL used on a device. The second test requires a new directory
 and leaves a verified library there for inspection.
 

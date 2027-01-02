@@ -107,6 +107,8 @@ async function launch(page: Page, replies: Reply) {
             return window.recordCommand(name, JSON.parse(JSON.stringify(args)));
           }
           await window.recordCommand(name, args);
+          if (name === 'storage_bytes') return 12000;
+          if (name === 'list_libraries') return [];
           if (name === 'close_score') return;
           if (name === 'clean_storage') {
             const result = cleanup?.shift();
@@ -182,7 +184,7 @@ test('a denied camera explains permission without offering text import', async (
   await launch(page, { lists: [[]], cameraError: 'cameraDenied' });
   await expect(page.getByRole('heading', { name: 'Ossia' })).toBeVisible();
   await expect(page.getByRole('button', { name: '粘贴链接' })).toHaveCount(0);
-  await page.getByRole('button', { name: '扫码' }).click();
+  await page.getByRole('button', { name: '扫码导入' }).click();
   await expect(page.getByRole('alert')).toContainText('允许使用相机');
   await expect(page.getByRole('textbox')).toHaveCount(0);
 });
@@ -193,7 +195,7 @@ test('a scanned address is trimmed and retried without exposing it', async ({ pa
     qr: ' ' + first.url + ' ',
     links: ['unavailable', opened(first)],
   });
-  await page.getByRole('button', { name: '扫码' }).click();
+  await page.getByRole('button', { name: '扫码导入' }).click();
   await expect(page.getByRole('alert')).toContainText('无法连接');
   await page.getByRole('button', { name: '重试' }).click();
   await expect(page.getByRole('heading', { name: first.title.zh })).toBeVisible();
@@ -221,7 +223,7 @@ test('an interrupted refresh can be retried and a new private edition leaves the
     links: ['interrupted', opened(newer), 'ambiguous'],
     saved: [opened(first)],
   });
-  await page.getByRole('button', { name: '扫码' }).click();
+  await page.getByRole('button', { name: '扫码导入' }).click();
   await expect(page.getByRole('alert')).toContainText('无法连接');
   await expect(page.getByRole('textbox')).toHaveCount(0);
   await page.getByRole('button', { name: '重试' }).click();
@@ -232,8 +234,8 @@ test('an interrupted refresh can be retried and a new private edition leaves the
     'datetime',
     new Date(newer.savedAt).toISOString(),
   );
-  await page.getByRole('button', { name: '扫码' }).click();
-  await expect(page.getByRole('alert')).toContainText('多个本机版本');
+  await page.getByRole('button', { name: '扫码导入' }).click();
+  await expect(page.getByRole('alert')).toContainText('此设备保存了该链接的多个版本');
   await page.getByRole('button', { name: '取消' }).click();
   await items.last().getByRole('button').click();
   await expect(page.getByRole('heading', { name: first.title.zh })).toBeVisible();
@@ -251,7 +253,7 @@ test('scanning an existing public score updates its local entry without duplicat
     qr: published.url,
     links: [opened(published)],
   });
-  await page.getByRole('button', { name: '扫码' }).click();
+  await page.getByRole('button', { name: '扫码导入' }).click();
   await expect(page.getByRole('heading', { name: published.title.zh })).toBeVisible();
   await page.getByRole('button', { name: '乐谱', exact: true }).click();
   await expect(page.getByRole('listitem')).toHaveCount(1);
@@ -275,8 +277,8 @@ test('camera cancellation preserves search and only explicit repair contacts the
   await search.fill('ETUDE');
   await expect(page.getByRole('listitem')).toHaveCount(2);
   await search.fill('192.168.1.9');
-  await page.getByRole('button', { name: '扫码' }).click();
-  await expect(page.getByRole('button', { name: '扫码' })).toBeEnabled();
+  await page.getByRole('button', { name: '扫码导入' }).click();
+  await expect(page.getByRole('button', { name: '扫码导入' })).toBeEnabled();
   await expect(page.getByRole('dialog')).toBeHidden();
   expect(calls.at(-1)?.[0]).toBe('plugin:ossia-native|scan');
   await expect(search).toHaveValue('192.168.1.9');
@@ -293,8 +295,8 @@ test('camera cancellation preserves search and only explicit repair contacts the
 
 test('a non-text QR code reports an invalid link rather than a cancellation', async ({ page }) => {
   const calls = await launch(page, { lists: [[]], qr: '', links: ['invalid'] });
-  await page.getByRole('button', { name: '扫码' }).click();
-  await expect(page.getByRole('alert')).toContainText('二维码没有指向具体乐谱');
+  await page.getByRole('button', { name: '扫码导入' }).click();
+  await expect(page.getByRole('alert')).toContainText('请输入 Ossia 乐谱库地址或乐谱链接');
   expect(calls.at(-1)).toEqual(['open_link', { url: '' }]);
 });
 
@@ -306,7 +308,7 @@ test('unsupported QR text stays out of the WebView address and the failure messa
     qr: 'https://example.org/private',
     links: ['unsupported'],
   });
-  await page.getByRole('button', { name: '扫码' }).click();
+  await page.getByRole('button', { name: '扫码导入' }).click();
   await expect(page.getByRole('alert')).toContainText('仅支持 Ossia');
   await expect(page.getByRole('dialog')).not.toContainText('example.org');
   await page.getByRole('button', { name: '取消' }).click();
@@ -341,14 +343,14 @@ for (const [width, height] of [
       qr: first.url.replace('192.168.1.8', '127.0.0.1'),
       links: ['loopback'],
     });
-    await page.getByRole('button', { name: '扫码' }).tap();
+    await page.getByRole('button', { name: '扫码导入' }).tap();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toContainText('局域网访问');
     await expect(dialog.getByRole('textbox')).toHaveCount(0);
     await expect(dialog.getByRole('button', { name: '重试' })).toHaveCount(0);
     await dialog.getByRole('button', { name: '取消' }).tap();
     await expect(dialog).toBeHidden();
-    await expect(page.getByRole('button', { name: '扫码' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: '扫码导入' })).toBeEnabled();
   });
 }
 
@@ -373,7 +375,7 @@ test('preflight downgrades the saved copy and reports unavailable instruments wi
   });
   await expect(page.getByRole('listitem')).toContainText('可离线播放');
   await page.getByRole('button', { name: '检查离线文件' }).click();
-  await expect(page.getByRole('status')).toContainText('0 首可离线播放');
+  await expect(page.getByRole('status')).toContainText('0 份可离线播放');
   await page.getByRole('button', { name: /可离线查看/ }).click();
   await expect(page.getByText(/小提琴 · 已停用/)).toContainText('文件损坏');
   expect(calls.map((call) => call[0])).toEqual([
@@ -421,7 +423,7 @@ test('new LAN address replaces all rows from this library after a single scan', 
     qr: moved[0]!.url,
     links: [opened(moved[0]!)],
   });
-  await page.getByRole('button', { name: '扫码' }).click();
+  await page.getByRole('button', { name: '扫码导入' }).click();
   await page.getByRole('button', { name: '乐谱', exact: true }).click();
   await expect(page.getByRole('listitem')).toHaveCount(3);
   await expect(page.getByText(/192.168.1.12/)).toHaveCount(2);
@@ -435,14 +437,13 @@ test('new LAN address replaces all rows from this library after a single scan', 
   ]);
 });
 
-test('offline open is quiet, manual errors preserve playback and reconnect rechecks the source', async ({
+test('offline open is quiet, background failures preserve playback and reconnect rechecks the source', async ({
   page,
 }) => {
   const calls = await launch(page, {
     lists: [[ready]],
     saved: [opened(ready)],
     refresh: [
-      'unavailable',
       'unavailable',
       'incompatible',
       'sourceChanged',
@@ -452,20 +453,19 @@ test('offline open is quiet, manual errors preserve playback and reconnect reche
   });
   await page.getByRole('button', { name: /练习曲/ }).click();
   const status = page.locator('.offline-status');
-  await expect(status).toContainText('检查更新');
-  await expect(status).not.toContainText('本地网络');
-  await status.getByRole('button').click();
-  await expect(status).toContainText('本地网络');
+  await expect(page.getByRole('button', { name: '检查更新' })).toHaveCount(0);
+  await expect(page.locator('h1 .offline-icon')).toBeVisible();
+  await expect(status).toBeHidden();
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await expect(status).toContainText('请先更新电脑');
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
-  await expect(status).toContainText('谱库不匹配');
+  await expect(status).toContainText('乐谱库不匹配');
   await status.getByRole('button', { name: '重试' }).click();
-  await expect(status).toContainText('已保留本机版本');
+  await expect(status).toContainText('已保留此设备上的版本');
   await status.getByRole('button', { name: '重试' }).click();
-  await expect(status).toContainText('已是最新版');
-  await expect(status).toContainText('可离线播放');
-  expect(calls.slice(2)).toEqual(Array(6).fill(['refresh_score', { id: ready.id }]));
+  await expect(status).toBeHidden();
+  await expect(page.locator('h1 .offline-icon')).toHaveAttribute('aria-label', '可离线播放');
+  expect(calls.slice(2)).toEqual(Array(5).fill(['refresh_score', { id: ready.id }]));
 });
 
 test('legacy copies stay readable but ask for a new link before any download', async ({ page }) => {
@@ -492,7 +492,7 @@ test('a changed source during preparation and retry never reimports the bare URL
   });
   await page.getByRole('button', { name: /练习曲/ }).click();
   const status = page.locator('.offline-status');
-  await expect(status).toContainText('谱库不匹配');
+  await expect(status).toContainText('乐谱库不匹配');
   await status.getByRole('button', { name: '重试' }).click();
   await expect(status).toContainText('请先更新电脑');
   expect(calls.at(-1)).toEqual(['reopen_score', { id: first.id }]);
@@ -501,7 +501,7 @@ test('a changed source during preparation and retry never reimports the bare URL
 
 test.describe('Public score', () => {
   test.use({ locale: 'en-US', viewport: { width: 820, height: 1180 }, colorScheme: 'dark' });
-  test('manual retry mentions the website and keeps the old score until reopened', async ({
+  test('automatic reconnection updates the website score and keeps the old score until reopened', async ({
     page,
   }) => {
     const old = { ...published, offline: ready.offline };
@@ -513,13 +513,13 @@ test.describe('Public score', () => {
     await launch(page, {
       lists: [[old], [newer]],
       saved: [opened(old), opened(newer)],
-      refresh: ['unavailable', 'unavailable', { entry: newer, updated: true }],
+      refresh: ['unavailable', { entry: newer, updated: true }],
     });
     await page.getByRole('button', { name: /Serenade/ }).click();
     const status = page.locator('.offline-status');
-    await status.getByRole('button', { name: 'Check for updates' }).click();
-    await expect(status).toContainText('Ossia website');
-    await status.getByRole('button', { name: 'Retry' }).click();
+    await expect(page.locator('h1 .offline-icon')).toBeVisible();
+    await expect(status).toBeHidden();
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
     await expect(status).toContainText('New version ready');
     await expect(page.getByRole('heading', { name: 'Serenade', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Scores', exact: true }).click();
@@ -538,11 +538,11 @@ test('a cached link clears its connection warning when the original library retu
     links: [{ ...opened(ready), cached: true }],
     refresh: [{ entry: ready, updated: false }],
   });
-  await page.getByRole('button', { name: '扫码' }).tap();
+  await page.getByRole('button', { name: '扫码导入' }).tap();
   const status = page.locator('.offline-status');
-  await expect(status).toContainText('已打开本机保存的版本');
+  await expect(status).toContainText('已打开此设备保存的版本');
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
-  await expect(status.getByRole('button', { name: '检查更新' })).toBeEnabled();
+  await expect(status).toBeHidden();
   await expect(status).not.toContainText('无法连接来源');
   expect(calls.at(-1)).toEqual(['refresh_score', { id: ready.id }]);
 });
@@ -557,11 +557,11 @@ test('a cached link offers a pinned retry when a previous download was interrupt
     links: [{ ...opened(pending), cached: true }],
     reopen: [opened(ready)],
   });
-  await page.getByRole('button', { name: '扫码' }).tap();
+  await page.getByRole('button', { name: '扫码导入' }).tap();
   const status = page.locator('.offline-status');
   await expect(status).toContainText('可离线查看');
   await status.getByRole('button', { name: '重试' }).tap();
-  await expect(status).toContainText('可离线播放');
+  await expect(page.locator('h1 .offline-icon')).toHaveAttribute('aria-label', '可离线播放');
   expect(calls.at(-1)).toEqual(['reopen_score', { id: ready.id }]);
 });
 
@@ -575,9 +575,9 @@ const previous: Entry = {
 };
 const pending: Entry = { ...first, protected: true, marksPending: true };
 
-test('the title menu checks the pinned archive after a background update', async ({ page }) => {
+test('the version menu checks the pinned archive after a background update', async ({ page }) => {
   const old = { ...first, savedAt: previous.savedAt, markKey: previous.id };
-  const retained = { ...previous, markKey: old.markKey };
+  const retained = { ...previous, scoreId: first.id, markKey: old.markKey };
   const latest = { ...first, markKey: first.id };
   await launch(page, {
     lists: [[old], [latest, retained], [latest, retained]],
@@ -586,7 +586,7 @@ test('the title menu checks the pinned archive after a background update', async
   });
   await page.getByRole('button', { name: /练习曲/ }).tap();
   await expect(page.locator('.offline-status')).toContainText('新版已就绪');
-  const title = page.getByRole('heading').getByRole('button');
+  const title = page.locator('.score-version-trigger');
   await title.tap();
   const archive = page.getByRole('menuitemradio', { name: /旧版/ });
   await expect(archive).toBeChecked();
@@ -619,7 +619,7 @@ test('storage protects local marks and confirms the selected revision before rem
   await dialog.getByText('取消').click();
   expect(calls).toHaveLength(1);
   await rows.last().getByRole('button').click();
-  await dialog.getByRole('button', { name: '移除本机副本' }).click();
+  await dialog.getByRole('button', { name: '移除此设备上的副本' }).click();
   await expect(page.getByRole('status')).toContainText('1.25');
   await expect(rows).toHaveCount(2);
   await page.getByRole('button', { name: '清理无用文件' }).click();
@@ -637,7 +637,7 @@ test('a full disk leaves storage management reachable even before first import',
   page,
 }) => {
   await launch(page, { lists: [[], []], qr: first.url, links: ['noSpace'], cleanup: [3200] });
-  await page.getByRole('button', { name: '扫码' }).click();
+  await page.getByRole('button', { name: '扫码导入' }).click();
   await expect(page.getByRole('alert')).toContainText('存储空间不足');
   await expect(page.getByRole('textbox')).toHaveCount(0);
   await page.getByText('取消').click();
@@ -653,10 +653,10 @@ test('a replacement during confirmation cannot be removed using the older revisi
   const newer = { ...first, savedAt: first.savedAt + 1000, protected: true, marksPending: true };
   const calls = await launch(page, { lists: [[first], [newer]], cleanup: ['versionChanged'] });
   await page.getByRole('button', { name: '管理存储' }).click();
-  await page.getByRole('button', { name: /移除本机副本/ }).click();
+  await page.getByRole('button', { name: /移除此设备上的副本/ }).click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByRole('button', { name: '移除本机副本' }).click();
-  await expect(dialog.getByRole('alert')).toContainText('本机版本已变化');
+  await dialog.getByRole('button', { name: '移除此设备上的副本' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('此设备上的版本已变化');
   await dialog.getByRole('button', { name: '取消' }).click();
   await expect(page.getByRole('button', { name: /标记受保护/ })).toBeDisabled();
   expect(calls.filter(([name]) => name === 'clean_storage')).toEqual([
